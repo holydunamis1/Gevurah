@@ -3,11 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gevurah/core/catalog/struggle_catalog.dart';
 import 'package:gevurah/core/input/input_strategy.dart';
 import 'package:gevurah/core/input/one_tap_strategy.dart';
-import 'package:gevurah/core/models/exchange_record.dart';
+import 'package:gevurah/core/logic/fight_rules.dart';
 import 'package:gevurah/core/models/fight_config.dart';
 import 'package:gevurah/core/models/player_state.dart';
 import 'package:gevurah/core/models/stance.dart';
 import 'package:gevurah/game/fight_controller.dart';
+import 'package:gevurah/game/tuning.dart';
 import 'package:gevurah/screens/ten_count_screen.dart';
 
 import '../screens/screens_test.dart' show Rigging, host, makeApp;
@@ -61,74 +62,108 @@ void main() {
       expect(r.app.fight.value!.state.player.stamina, greaterThan(PlayerState.maxStamina * 100));
     });
 
-    test('a tap between exchanges is a free punch that never finishes the struggle', () async {
+    test('a punch wears the struggle down but never finishes it', () async {
       final Rigging r = await makeApp();
       r.app.fight.start(easyConfig());
       final int start = r.app.fight.value!.state.weight;
-      expect(start, StruggleCatalog.career.first.weight * 3);
-      final _Clock clock = _Clock();
-      final FightController c = FightController(fight: r.app.fight, input: OneTapStrategy(), nowMs: clock.read, autoCounter: true);
-      int punches = 0;
-      c.events.listen((FightEvent e) {
-        if (e is PlayerPunched) {
-          punches++;
-        }
-      });
-      c.begin();
-      for (int i = 0; i < 200; i++) {
-        clock.now += 300;
-        c.gesture(RawGesture.tap(clock.now));
-        c.tick();
-        if (c.phase != ControllerPhase.lead) {
-          break;
-        }
-      }
-      expect(punches, greaterThan(0));
-      expect(r.app.fight.value!.state.weight, lessThan(start));
+      expect(start, StruggleCatalog.career.first.weight * FightTuning.easyWeightFactor);
       expect(r.app.fight.punch(100000), isTrue);
       expect(r.app.fight.value!.state.weight, 1);
       expect(r.app.fight.punch(3), isFalse, reason: 'the last blow is a counter');
       expect(r.app.fight.value!.finished, isFalse);
     });
 
-    test('taps alone win a bout: blocks bring automatic counters', () async {
+    test('between exchanges both boxers trade jabs on their own', () async {
+      final Rigging r = await makeApp();
+      r.app.fight.start(easyConfig());
+      final int start = r.app.fight.value!.state.weight;
+      final _Clock clock = _Clock();
+      final FightController c = FightController(fight: r.app.fight, input: OneTapStrategy(), nowMs: clock.read, autoCounter: true, restMs: GameTuning.easyRestMs);
+      final List<FightEvent> seen = <FightEvent>[];
+      c.events.listen(seen.add);
+      c.begin();
+      // The first lead is short and has no jabs; the second rest has them.
+      for (int i = 0; i < 2000 && !seen.any((FightEvent e) => e is OpponentJabbed); i++) {
+        clock.now += 8;
+        c.tick();
+      }
+      expect(seen.whereType<PlayerPunched>(), isNotEmpty);
+      expect(seen.whereType<OpponentJabbed>(), isNotEmpty);
+      expect(r.app.fight.value!.state.weight, lessThan(start));
+      await c.dispose();
+    });
+
+    test('the TAP moment: a tap throws one Power Punch, a tap outside it does nothing', () async {
       final Rigging r = await makeApp();
       r.app.fight.start(easyConfig());
       final _Clock clock = _Clock();
-      final List<double> taps = <double>[];
-      final FightController c = FightController(fight: r.app.fight, input: OneTapStrategy(), nowMs: clock.read, autoCounter: true);
-      c.events.listen((FightEvent e) {
-        if (e is TelegraphStarted) {
-          taps.add(clock.now + e.telegraphMs);
-        } else if (e is FightPaused) {
-          if (e.reason == PauseReason.corner) {
-            r.app.fight.endCorner();
-            c.resume();
-          } else if (e.reason == PauseReason.tenCount) {
-            r.app.fight.rise(3);
-            c.resume();
-          }
-        }
-      });
+      final FightController c = FightController(fight: r.app.fight, input: OneTapStrategy(), nowMs: clock.read, autoCounter: true, restMs: GameTuning.easyRestMs);
+      final List<FightEvent> seen = <FightEvent>[];
+      c.events.listen(seen.add);
       c.begin();
-      for (int i = 0; i < 400000; i++) {
+      c.gesture(RawGesture.tap(clock.now));
+      expect(seen.whereType<PowerPunched>(), isEmpty, reason: 'no moment yet: nothing happens');
+      for (int i = 0; i < 20000 && c.phase != ControllerPhase.tapMoment; i++) {
         clock.now += 8;
         c.tick();
-        for (final double at in List<double>.of(taps)) {
-          if (clock.now >= at) {
-            taps.remove(at);
-            c.gesture(RawGesture.tap(at));
-          }
-        }
-        if (r.app.fight.value!.finished && c.phase == ControllerPhase.paused) {
+        if (c.phase == ControllerPhase.paused) {
           break;
         }
       }
-      final history = r.app.fight.value!.history;
-      expect(r.app.fight.value!.finished, isTrue);
-      expect(history.any((ExchangeRecord e) => e.counter != OpeningAction.none), isTrue, reason: 'a good block throws a counter by itself');
-      expect(r.app.fight.value!.won, isTrue);
+      expect(c.phase, ControllerPhase.tapMoment);
+      expect(seen.whereType<TapMomentStarted>(), hasLength(1));
+      final int before = r.app.fight.value!.state.weight;
+      c.gesture(RawGesture.tap(clock.now));
+      c.gesture(RawGesture.tap(clock.now));
+      expect(seen.whereType<PowerPunched>(), hasLength(1), reason: 'one Power Punch per moment');
+      expect(r.app.fight.value!.state.weight, before - GameTuning.powerPunchDamage);
+      for (int i = 0; i < 400 && c.phase == ControllerPhase.tapMoment; i++) {
+        clock.now += 8;
+        c.tick();
+      }
+      expect(seen.whereType<TapMomentEnded>(), hasLength(1));
       await c.dispose();
+    });
+
+    test('a bout plays itself, and a player who taps at every moment wins', () async {
+      Future<bool> play({required bool tap}) async {
+        final Rigging r = await makeApp();
+        r.app.fight.start(easyConfig());
+        final _Clock clock = _Clock();
+        final FightController c = FightController(fight: r.app.fight, input: OneTapStrategy(), nowMs: clock.read, autoCounter: true, restMs: GameTuning.easyRestMs);
+        bool countered = false;
+        c.events.listen((FightEvent e) {
+          if (e is TapMomentStarted && tap) {
+            c.gesture(RawGesture.tap(clock.now));
+          } else if (e is OpeningOpened) {
+            countered = true;
+          } else if (e is FightPaused) {
+            if (e.reason == PauseReason.corner) {
+              r.app.fight.endCorner();
+              c.resume();
+            } else if (e.reason == PauseReason.tenCount) {
+              r.app.fight.rise(3);
+              c.resume();
+            }
+          }
+        });
+        c.begin();
+        for (int i = 0; i < 400000; i++) {
+          clock.now += 8;
+          c.tick();
+          if (r.app.fight.value!.finished && c.phase == ControllerPhase.paused) {
+            break;
+          }
+        }
+        expect(r.app.fight.value!.finished, isTrue);
+        expect(countered, isTrue, reason: 'a good block throws a counter by itself');
+        final bool won = r.app.fight.value!.won;
+        await c.dispose();
+        return won;
+      }
+
+      await play(tap: false);
+      expect(await play(tap: true), isTrue);
     });
   });
 

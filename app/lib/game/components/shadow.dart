@@ -5,6 +5,7 @@ import 'package:flame/components.dart';
 
 import '../../theme/tokens.dart';
 import '../tuning.dart';
+import 'boxer_art.dart';
 import 'character.dart';
 
 enum ShadowState { idle, tell, lunge, flinch, down, dissolve, rise }
@@ -148,6 +149,15 @@ class Shadow extends PositionComponent {
     _enter(ShadowState.rise);
   }
 
+  bool _open = false;
+
+  /// The TAP moment: the opponent drops his guard and glows gold until it ends.
+  void open(bool on) {
+    _open = on;
+  }
+
+  bool get isOpen => _open;
+
   void settle() {
     _tell = 0;
     _enter(ShadowState.idle);
@@ -180,6 +190,11 @@ class Shadow extends PositionComponent {
     double scale = 1;
     double glow = 0;
     final double time = reduceMotion ? 0 : _clock / 1000;
+    final CharacterSpec? spec = character;
+    if (spec != null) {
+      _renderBoxer(canvas, spec, a, time);
+      return;
+    }
     switch (_state) {
       case ShadowState.idle:
         scale = reduceMotion ? 1 : 1 + 0.02 * math.sin(_clock / 500);
@@ -207,20 +222,6 @@ class Shadow extends PositionComponent {
     canvas.save();
     canvas.translate(size.x / 2 + dx, size.y / 2 + dy);
     canvas.scale(scale);
-    final CharacterSpec? spec = character;
-    if (spec != null) {
-      final bool hurt = _state == ShadowState.flinch || _state == ShadowState.down || _state == ShadowState.dissolve;
-      final double lunge = _state == ShadowState.lunge ? (_stateMs / GameTuning.lungeMs).clamp(0.0, 1.0) : 0;
-      if (a < 1) {
-        canvas.saveLayer(null, Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: a));
-      }
-      CharacterPainter.paint(canvas, spec, r, CharacterMood(tell: reduceMotion ? 0 : _tell, hurt: hurt, lunge: reduceMotion ? 0 : lunge, time: time), glow: palette.tellGlow);
-      if (a < 1) {
-        canvas.restore();
-      }
-      canvas.restore();
-      return;
-    }
     final Path outline = shape.path(r, time: time);
     if (glow > 0) {
       canvas.drawPath(
@@ -232,6 +233,82 @@ class Shadow extends PositionComponent {
       );
     }
     canvas.drawPath(outline, Paint()..color = palette.shadowTint.withValues(alpha: 0.92 * a));
+    canvas.restore();
+  }
+
+  /// The human-style cartoon boxer. It stands on the floor line (the bottom of
+  /// this component), faces left towards the player and is drawn mirrored.
+  void _renderBoxer(Canvas canvas, CharacterSpec spec, double alpha, double time) {
+    final bool still = reduceMotion;
+    double lean = 0;
+    double frontX = 0.20;
+    double frontY = 0.02;
+    double backX = 0.10;
+    double backY = 0.08;
+    double step = 0;
+    double glow = 0;
+    double fall = 0;
+    double rise = 0;
+    bool hurt = false;
+    final double bob = still || _state != ShadowState.idle ? 0 : 0.012 * math.sin(_clock / 260);
+    switch (_state) {
+      case ShadowState.idle:
+        break;
+      case ShadowState.tell:
+        glow = _tell;
+        lean = -0.12 * _tell;
+        frontX = 0.20 - 0.34 * _tell;
+        frontY = 0.02 - 0.12 * _tell;
+        backX = 0.10 + 0.05 * _tell;
+      case ShadowState.lunge:
+        final double t = (_stateMs / GameTuning.lungeMs).clamp(0.0, 1.0);
+        final double k = math.sin(t * math.pi);
+        glow = 1 - t;
+        step = still ? 0 : 0.50 * k;
+        lean = 0.14 * k;
+        frontX = 0.64;
+        frontY = -0.02;
+      case ShadowState.flinch:
+        final double t = (_stateMs / GameTuning.flinchMs).clamp(0.0, 1.0);
+        final double k = math.sin(t * math.pi);
+        lean = -0.16 * k;
+        step = still ? 0 : -0.10 * k;
+        hurt = true;
+        frontX = 0.12;
+        frontY = -0.10;
+      case ShadowState.down:
+        fall = 1;
+        hurt = true;
+      case ShadowState.dissolve:
+        fall = 1;
+        hurt = true;
+      case ShadowState.rise:
+        rise = (_stateMs / GameTuning.riseMs).clamp(0.0, 1.0);
+        fall = 1 - rise;
+        hurt = true;
+    }
+    if (_open && _state == ShadowState.idle) {
+      glow = 1;
+      frontX = 0.04;
+      frontY = 0.20;
+      backX = 0.02;
+      backY = 0.22;
+    }
+    final BoxerPose pose = BoxerPose(lean: lean, frontX: frontX, frontY: frontY, backX: backX, backY: backY, step: step, hurt: hurt, glow: glow, bob: bob);
+    canvas.save();
+    canvas.translate(size.x / 2, size.y);
+    canvas.scale(-1, 1);
+    if (fall > 0) {
+      canvas.rotate(-1.45 * (still ? 1 : fall));
+      canvas.translate(0, size.y * 0.02);
+    }
+    if (alpha < 1) {
+      canvas.saveLayer(null, Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: alpha));
+    }
+    OpponentArt.paint(canvas, spec, pose, size.y, time, glow: _open ? const Color(0xFFFFC107) : palette.tellGlow);
+    if (alpha < 1) {
+      canvas.restore();
+    }
     canvas.restore();
   }
 }

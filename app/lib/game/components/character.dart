@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'boxer_art.dart';
+
 /// How a struggle's body is shaped.
 enum BodyKind { round, tall, wide, blob, spiky, cloud, square }
 
@@ -140,8 +142,8 @@ abstract final class CharacterPainter {
       canvas.drawRect(Rect.fromLTRB(0, -u * 2, u * 2, u * 2), Paint()..color = s.belly);
       canvas.restore();
     }
-    _drawFace(canvas, s, u, m);
-    _drawExtras(canvas, s, u, m);
+    drawFace(canvas, s, u, m);
+    drawExtras(canvas, s, u, m);
   }
 
   static Path _bodyPath(BodyKind kind, double u, double time) {
@@ -209,7 +211,7 @@ abstract final class CharacterPainter {
     }
   }
 
-  static void _drawFace(Canvas canvas, CharacterSpec s, double u, CharacterMood m) {
+  static void drawFace(Canvas canvas, CharacterSpec s, double u, CharacterMood m) {
     final Paint white = Paint()..color = const Color(0xFFFFFFFF);
     final Paint ink = Paint()..color = const Color(0xFF1B1B1F);
     final Paint line = Paint()
@@ -313,7 +315,7 @@ abstract final class CharacterPainter {
     }
   }
 
-  static void _drawExtras(Canvas canvas, CharacterSpec s, double u, CharacterMood m) {
+  static void drawExtras(Canvas canvas, CharacterSpec s, double u, CharacterMood m) {
     final Paint fill = Paint()..color = s.accent;
     final Paint pale = Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.9);
     final Paint blue = Paint()..color = const Color(0xFF4FC3F7);
@@ -405,5 +407,61 @@ abstract final class CharacterPainter {
           break;
       }
     }
+  }
+}
+
+/// Turns a [CharacterSpec] into a human-style cartoon boxer: the struggle's
+/// colour is the skin, its accent the trunks and gloves, and its face and
+/// extras show what it is.
+abstract final class OpponentArt {
+  /// No opponent is taller than this many player heights, so he fits the screen.
+  static double _cap(double k) => k > 1.16 ? 1.16 : k;
+
+  static BoxerBuild buildOf(CharacterSpec s) {
+    final double k = s.size;
+    switch (s.kind) {
+      case BodyKind.round:
+        return BoxerBuild(heightK: k, shoulderW: 0.42, waistW: 0.30, belly: 0.8, muscle: false, headR: 0.12);
+      case BodyKind.tall:
+        return BoxerBuild(heightK: _cap(1.10 * k), shoulderW: 0.34, waistW: 0.18, legW: 0.07, armW: 0.065, headR: 0.10, muscle: false);
+      case BodyKind.wide:
+        return BoxerBuild(heightK: k, shoulderW: 0.56, waistW: 0.34, legW: 0.10, armW: 0.11, headR: 0.11);
+      case BodyKind.blob:
+        return BoxerBuild(heightK: k, shoulderW: 0.40, waistW: 0.30, belly: 0.5, muscle: false, headR: 0.12, hunch: 0.06);
+      case BodyKind.spiky:
+        return BoxerBuild(heightK: k, shoulderW: 0.46, waistW: 0.24, headR: 0.105);
+      case BodyKind.cloud:
+        return BoxerBuild(heightK: _cap(1.12 * k), shoulderW: 0.58, waistW: 0.38, belly: 0.4, legW: 0.11, armW: 0.12, headR: 0.12, muscle: false);
+      case BodyKind.square:
+        return BoxerBuild(heightK: k, shoulderW: 0.50, waistW: 0.40, armW: 0.10, headR: 0.11, muscle: false);
+    }
+  }
+
+  static BoxerLook lookOf(CharacterSpec s) {
+    return BoxerLook(
+      skin: s.body,
+      trunks: BoxerArt.shade(s.accent, 0.10),
+      stripe: s.belly,
+      glove: s.accent,
+      hair: BoxerArt.shade(s.accent, 0.40),
+      build: buildOf(s),
+      crestHair: s.kind == BodyKind.spiky,
+    );
+  }
+
+  /// Draws the opponent at height [h], facing +x (the scene mirrors it).
+  static void paint(Canvas canvas, CharacterSpec s, BoxerPose pose, double h, double time, {required Color glow}) {
+    BoxerArt.paint(
+      canvas,
+      lookOf(s),
+      pose,
+      h,
+      glowColor: glow,
+      face: (Canvas c, double hr) {
+        final CharacterMood m = CharacterMood(hurt: pose.hurt, time: time);
+        CharacterPainter.drawFace(c, s, hr * 1.1, m);
+        CharacterPainter.drawExtras(c, s, hr * 1.1, m);
+      },
+    );
   }
 }

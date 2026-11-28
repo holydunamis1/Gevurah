@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flame/game.dart';
@@ -319,8 +320,9 @@ void main() {
       await t.pump(const Duration(milliseconds: 16));
       expect(game.backgroundColor(), pal.bgPrimary);
       expect(game.fightWorld.size.x, 360);
-      expect(game.fightWorld.fighter.position.x, closeTo(360 * GameTuning.playerX, 0.01));
-      expect(game.fightWorld.shadow.position.x, closeTo(360 * GameTuning.shadowX, 0.01));
+      final double figH = math.min(640 * GameTuning.figureHeight, 360 * GameTuning.figureMaxWidth);
+      expect(game.fightWorld.fighter.position.x, closeTo(180 - figH * GameTuning.separation / 2, 0.01));
+      expect(game.fightWorld.shadow.position.x, closeTo(180 + figH * GameTuning.separation / 2, 0.01));
       r.controller.begin();
       r.clock.now = GameTuning.resumeLeadMs + 1;
       await t.pump(const Duration(milliseconds: 16));

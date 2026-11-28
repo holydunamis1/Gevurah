@@ -22,12 +22,32 @@ abstract final class GameTuning {
   /// A short breath between exchanges.
   static const double interExchangeMs = 250;
 
-  /// The one-tap game's rest between exchanges, when the player may punch.
-  static const double easyRestMs = 1600;
+  /// A round of the one-tap game, as the clock shows it.
+  static const int roundSeconds = 90;
 
-  /// A free punch's damage and the shortest gap between two of them.
-  static const int freePunchDamage = 3;
-  static const double freePunchGapMs = 230;
+  /// The one-tap game's rest between exchanges, when the boxers trade jabs.
+  static const double easyRestMs = 2200;
+
+  /// When, in the rest, each filler jab lands (player, opponent, player).
+  static const List<double> fillerAtMs = <double>[500, 1050, 1600];
+  static const int fillerDamage = 1;
+
+  /// The TAP moment: how often, how long, the first one, the pause after a tap.
+  static const double tapEveryMs = 9000;
+  static const double firstTapAfterMs = 5000;
+  static const double tapWindowMs = 1500;
+  static const double tapCelebrateMs = 450;
+  static const double afterTapLeadMs = 800;
+  static const int powerPunchDamage = 10;
+
+  /// The boxer's automatic answers: chance of a miss and of a perfect answer
+  /// in tier 1, and how each changes per tier.
+  static const double autoMissBase = 0.04;
+  static const double autoMissPerTier = 0.07;
+  static const double autoPerfectBase = 0.62;
+  static const double autoPerfectPerTier = 0.07;
+  static const double autoAnswerLeadMs = 220;
+  static const List<double> autoOffsetsMs = <double>[0, 25, 50, 75, 100, 130, 160, 200];
 
   /// The wait before the first telegraph, and after a corner, ten-count or pause.
   static const double resumeLeadMs = 700;
@@ -50,7 +70,12 @@ abstract final class GameTuning {
   static const double floorY = 0.80;
   static const double playerX = 0.26;
   static const double shadowX = 0.74;
-  static const double figureHeight = 0.42;
+  static const double figureHeight = 0.58;
+
+  /// The figures never grow wider than this share of the scene's width, and
+  /// stand this many figure heights apart so their gloves reach.
+  static const double figureMaxWidth = 0.46;
+  static const double separation = 1.0;
 
   // Sound ids, played through the audio port. The files are in assets/audio.
   static const String soundTell = 'tell';
@@ -67,6 +92,7 @@ abstract final class GameTuning {
   static const String soundWin = 'win';
   static const String soundLose = 'lose';
   static const String soundMusic = 'music';
+  static const String soundTapVoice = 'tap_voice';
   static const List<String> allSounds = <String>[
     soundTell,
     soundTellHeavy,
@@ -82,6 +108,7 @@ abstract final class GameTuning {
     soundWin,
     soundLose,
     soundMusic,
+    soundTapVoice,
   ];
 
   /// The tell's sound by move. A fake and a bait sound like the strike they

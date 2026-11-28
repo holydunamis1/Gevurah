@@ -1435,8 +1435,12 @@
   "@rewardUnavailable": {
     "description": "Shown when no rewarded ad could be shown"
   },
-  "fightCue": "Tap to punch! Tap when they swing to block!",
+  "fightCue": "Your boxer fights for you. Tap when TAP! appears!",
   "@fightCue": {
     "description": "One-line cue shown over the first fight until the player has answered a few moves"
+  },
+  "fightTapNow": "TAP!",
+  "@fightTapNow": {
+    "description": "The big word and button shown for a moment when the opponent is open and a tap throws a Power Punch"
   }
 }

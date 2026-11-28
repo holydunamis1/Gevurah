@@ -158,6 +158,10 @@ class _FightScreenState extends State<FightScreen> {
       case ResponseRegistered():
       case OpeningOpened():
       case PlayerPunched():
+      case OpponentJabbed():
+      case TapMomentStarted():
+      case PowerPunched():
+      case TapMomentEnded():
       case ExchangeResolved():
         {}
     }
@@ -229,6 +233,7 @@ class _FightScreenState extends State<FightScreen> {
       pause: l.hudPause,
       roundLabel: view.config.mode == FightMode.endurance ? l.enduranceRound : (int round) => l.roundLabel(round, 3),
       moveName: l.moveName,
+      tapNow: l.fightTapNow,
     );
     return ColoredBox(
       color: theme.palette.bgPrimary,

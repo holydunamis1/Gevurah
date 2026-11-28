@@ -10,6 +10,7 @@ import '../core/models/fight_state.dart';
 import '../core/models/move_def.dart';
 import '../core/ports/audio_port.dart';
 import '../core/ports/haptics_port.dart';
+import '../core/logic/seeded_rng.dart';
 import '../providers/fight_provider.dart';
 import 'tuning.dart';
 
@@ -40,9 +41,29 @@ class OpeningOpened extends FightEvent {
   const OpeningOpened();
 }
 
-/// The player threw a free punch between exchanges.
+/// The player's boxer threw a punch of his own between exchanges (the one-tap game).
 class PlayerPunched extends FightEvent {
   const PlayerPunched();
+}
+
+/// The opponent threw a jab between exchanges (the one-tap game); it is blocked.
+class OpponentJabbed extends FightEvent {
+  const OpponentJabbed();
+}
+
+/// The TAP moment began: the opponent is open for [GameTuning.tapWindowMs].
+class TapMomentStarted extends FightEvent {
+  const TapMomentStarted();
+}
+
+/// The player tapped in the TAP moment: a Power Punch.
+class PowerPunched extends FightEvent {
+  const PowerPunched();
+}
+
+/// The TAP moment is over.
+class TapMomentEnded extends FightEvent {
+  const TapMomentEnded();
 }
 
 /// An exchange was decided.
@@ -66,7 +87,7 @@ class FightResumed extends FightEvent {
   const FightResumed();
 }
 
-enum ControllerPhase { idle, lead, waitingResponse, opening, settling, resolving, paused }
+enum ControllerPhase { idle, lead, tapMoment, waitingResponse, opening, settling, resolving, paused }
 
 /// Connects the fight provider to the scene. It owns the one clock the bout
 /// runs on (`nowMs`), turns input timestamps into beat offsets through the
@@ -99,7 +120,12 @@ class FightController {
   /// The pause between exchanges.
   final double restMs;
 
-  double _lastPunchMs = -1000;
+  double _leadStart = 0;
+  int _filler = 0;
+  double _lastTapEnd = 0;
+  bool _tapUsed = false;
+  ResponseEvent? _autoPlan;
+  bool _autoSent = false;
 
   final StreamController<FightEvent> _events = StreamController<FightEvent>.broadcast(sync: true);
   Stream<FightEvent> get events => _events.stream;
@@ -180,12 +206,15 @@ class FightController {
       unawaited(a.preload(GameTuning.allSounds));
       unawaited(a.play(GameTuning.soundBell));
     }
+    _lastTapEnd = nowMs() - (GameTuning.tapEveryMs - GameTuning.firstTapAfterMs);
     _enterLead(GameTuning.resumeLeadMs);
   }
 
   void _enterLead(double ms) {
     _phase = ControllerPhase.lead;
-    _until = nowMs() + ms;
+    _leadStart = nowMs();
+    _filler = 0;
+    _until = _leadStart + ms;
   }
 
   /// Advances the phases by the clock. Safe to call every frame.
@@ -200,10 +229,22 @@ class FightController {
       case ControllerPhase.paused:
         return;
       case ControllerPhase.lead:
+        _fillers(now);
         if (now >= _until) {
           _startTelegraph(now);
         }
+      case ControllerPhase.tapMoment:
+        if (now >= _until) {
+          _lastTapEnd = now;
+          _emit(const TapMomentEnded());
+          _enterLead(GameTuning.afterTapLeadMs);
+        }
       case ControllerPhase.waitingResponse:
+        final ResponseEvent? plan = _autoPlan;
+        if (plan != null && !_autoSent && now >= _beat - GameTuning.autoAnswerLeadMs) {
+          _autoSent = true;
+          _onResponse(plan);
+        }
         if (now >= _beat + GameTuning.responseCloseMs) {
           _closeResponse(now);
         }
@@ -237,6 +278,8 @@ class FightController {
     _opening = null;
     _openingLost = false;
     input.beginResponse(_beat);
+    _autoSent = false;
+    _autoPlan = autoCounter ? _planAuto(v, move) : null;
     _phase = ControllerPhase.waitingResponse;
     _haptic(HapticKind.tellPulse);
     _sound(GameTuning.tellSound(move.kind));
@@ -247,6 +290,9 @@ class FightController {
   void gesture(RawGesture g) {
     switch (_phase) {
       case ControllerPhase.waitingResponse:
+        if (autoCounter) {
+          return;
+        }
         final ResponseEvent? r = input.onResponseGesture(g);
         if (r != null) {
           _onResponse(r);
@@ -256,8 +302,9 @@ class FightController {
         if (o != null) {
           _opening = o;
         }
+      case ControllerPhase.tapMoment:
+        _powerPunch();
       case ControllerPhase.lead:
-        _freePunch();
       case ControllerPhase.idle:
       case ControllerPhase.settling:
       case ControllerPhase.resolving:
@@ -266,25 +313,82 @@ class FightController {
     }
   }
 
-  /// A tap between exchanges throws a punch (the one-tap game only).
-  void _freePunch() {
+  /// Between exchanges both boxers trade jabs on their own: yours lands a
+  /// little, the opponent's is blocked.
+  void _fillers(double now) {
     if (!autoCounter) {
       return;
     }
-    final double now = nowMs();
-    if (now - _lastPunchMs < GameTuning.freePunchGapMs) {
-      return;
+    final double t = now - _leadStart;
+    if (_filler == 0 && t >= GameTuning.fillerAtMs[0]) {
+      _filler = 1;
+      _playerJab(GameTuning.fillerDamage);
+    } else if (_filler == 1 && t >= GameTuning.fillerAtMs[1]) {
+      _filler = 2;
+      _emit(const OpponentJabbed());
+      _sound(GameTuning.soundGuard);
+    } else if (_filler == 2 && t >= GameTuning.fillerAtMs[2]) {
+      _filler = 3;
+      _playerJab(GameTuning.fillerDamage);
     }
-    if (!fight.punch(GameTuning.freePunchDamage)) {
-      return;
-    }
-    _lastPunchMs = now;
+  }
+
+  void _playerJab(int damage) {
+    fight.punch(damage);
     _haptic(HapticKind.selection);
     final AudioPort? a = audio;
     if (a != null) {
-      unawaited(a.play(GameTuning.soundHit, volume: 0.6));
+      unawaited(a.play(GameTuning.soundHit, volume: 0.5));
     }
     _emit(const PlayerPunched());
+  }
+
+  /// The tap in the TAP moment: a Power Punch.
+  void _powerPunch() {
+    if (_tapUsed) {
+      return;
+    }
+    _tapUsed = true;
+    fight.punch(GameTuning.powerPunchDamage);
+    _haptic(HapticKind.perfect);
+    _sound(GameTuning.soundHit);
+    _sound(GameTuning.soundPerfect);
+    _until = nowMs() + GameTuning.tapCelebrateMs;
+    _emit(const PowerPunched());
+  }
+
+  void _startTapMoment(double now) {
+    _tapUsed = false;
+    _phase = ControllerPhase.tapMoment;
+    _until = now + GameTuning.tapWindowMs;
+    _sound(GameTuning.soundTapVoice);
+    _haptic(HapticKind.tellPulse);
+    _emit(const TapMomentStarted());
+  }
+
+  /// Chooses how the boxer answers this move. Early opponents are answered
+  /// well; later ones sometimes catch him. The same bout always plays the same.
+  ResponseEvent? _planAuto(FightView v, MoveDef move) {
+    if (move.kind == MoveKind.fake) {
+      return null;
+    }
+    final SeededRng rng = SeededRng(v.config.seed ^ (v.history.length * 7919 + 13));
+    final int tier = v.struggle.tier.clamp(1, 4);
+    final double missP = GameTuning.autoMissBase + GameTuning.autoMissPerTier * (tier - 1);
+    final double perfectP = GameTuning.autoPerfectBase - GameTuning.autoPerfectPerTier * (tier - 1);
+    final double roll = rng.nextDouble();
+    if (roll < missP) {
+      return null;
+    }
+    final Quality want = roll < missP + perfectP ? Quality.perfect : Quality.good;
+    final Response resp = move.kind == MoveKind.flurry || move.kind == MoveKind.ping ? Response.slip : Response.guard;
+    for (final double ms in GameTuning.autoOffsetsMs) {
+      final BeatOffset o = BeatOffset(ms);
+      if (fight.preview(response: resp, offset: o)?.quality == want) {
+        return ResponseEvent(resp, o);
+      }
+    }
+    return ResponseEvent(resp, const BeatOffset(0));
   }
 
   void _onResponse(ResponseEvent r) {
@@ -373,7 +477,11 @@ class FightController {
     } else if (v.state.phase == FightPhase.corner) {
       _pause(PauseReason.corner);
     } else {
-      _enterLead(restMs);
+      if (autoCounter && now - _lastTapEnd >= GameTuning.tapEveryMs) {
+        _startTapMoment(now);
+      } else {
+        _enterLead(restMs);
+      }
     }
   }
 

@@ -14,7 +14,10 @@ import '../../widgets/fight_meter.dart';
 import '../../widgets/icon_chip.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/tell_overlay.dart';
+import '../../core/input/input_strategy.dart';
+import '../../core/logic/fight_rules.dart';
 import '../fight_controller.dart';
+import '../tuning.dart';
 
 /// Every word the HUD shows, in the player's language. Supplied by the screen.
 class FightHudLabels {
@@ -26,6 +29,7 @@ class FightHudLabels {
     required this.pause,
     required this.roundLabel,
     required this.moveName,
+    this.tapNow = 'TAP!',
   });
 
   final String resolve;
@@ -37,6 +41,9 @@ class FightHudLabels {
   /// For example "Round 2 of 3".
   final String Function(int round) roundLabel;
   final String Function(MoveKind kind) moveName;
+
+  /// The word on the TAP moment's prompt and button.
+  final String tapNow;
 }
 
 /// The overlay HUD: three meters, the round, a Breath button, a pause button and
@@ -103,7 +110,7 @@ class FightHud extends StatelessWidget {
                   const SizedBox(height: Sp.sm),
               Row(
                 children: <Widget>[
-                  Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: AppChip(label: labels.roundLabel(s.round)))),
+                  Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: AppChip(label: simple ? '${labels.roundLabel(s.round)}  ${_clock(v)}' : labels.roundLabel(s.round)))),
                   const SizedBox(width: Sp.sm),
                   if (!simple) ...<Widget>[
                     _BreathButton(label: labels.breath, charges: p.breathCharges, locale: locale, onPressed: p.breathCharges > 0 ? controller.breathe : null, color: theme.palette.textPrimary),
@@ -113,7 +120,9 @@ class FightHud extends StatelessWidget {
                 ],
               ),
               Expanded(
-                child: Center(
+                child: simple
+                    ? _TapZone(controller: controller, word: labels.tapNow)
+                    : Center(
                   child: ValueListenableBuilder<ControllerPhase>(
                     valueListenable: controller.phaseNotifier,
                     builder: (BuildContext context, ControllerPhase phase, Widget? _) {
@@ -136,6 +145,112 @@ class FightHud extends StatelessWidget {
           },
         );
       },
+    );
+  }
+}
+
+/// The round clock for the one-tap game: 90 seconds a round, counted down by
+/// how many of the round's exchanges are done.
+String _clock(FightView v) {
+  final int done = v.history.where((r) => r.round == v.state.round).length;
+  final int total = FightTuning.exchangesPerRound;
+  final int sec = (GameTuning.roundSeconds * (total - done.clamp(0, total)) / total).round();
+  return '${sec ~/ 60}:${(sec % 60).toString().padLeft(2, '0')}';
+}
+
+/// The TAP moment's prompt: a big "TAP!" with a hand over the opponent and a
+/// large pulsing gold button at the bottom. Both appear only while the
+/// opponent is open, and a tap anywhere then throws the Power Punch.
+class _TapZone extends StatelessWidget {
+  const _TapZone({required this.controller, required this.word});
+
+  final FightController controller;
+  final String word;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTheme theme = AppTheme.of(context);
+    return ValueListenableBuilder<ControllerPhase>(
+      valueListenable: controller.phaseNotifier,
+      builder: (BuildContext context, ControllerPhase phase, Widget? _) {
+        if (phase != ControllerPhase.tapMoment) {
+          return const SizedBox.shrink();
+        }
+        return Stack(
+          children: <Widget>[
+            Align(
+              alignment: const Alignment(0.62, -0.55),
+              child: _Pulse(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(word, style: theme.text.display.copyWith(color: const Color(0xFFFFC107), fontWeight: FontWeight.w900)),
+                    const AppIcon(AppIcons.tap, size: 44, color: Color(0xFFFFC107)),
+                  ],
+                ),
+              ),
+            ),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Pressable(
+                semanticLabel: word,
+                onPressed: () => controller.gesture(RawGesture.tap(controller.nowMs())),
+                minWidth: 112,
+                minHeight: 112,
+                child: _Pulse(
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Color(0xFFFFC107),
+                      border: Border.fromBorderSide(BorderSide(color: Color(0xFFFFFFFF), width: 5)),
+                    ),
+                    child: SizedBox(
+                      width: 104,
+                      height: 104,
+                      child: Center(child: Text(word, style: theme.text.title1.copyWith(color: const Color(0xFF3E2723), fontWeight: FontWeight.w900))),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Grows and shrinks its child to draw the eye. Still with Reduce Motion.
+class _Pulse extends StatefulWidget {
+  const _Pulse({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_Pulse> createState() => _PulseState();
+}
+
+class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 380));
+
+  @override
+  void initState() {
+    super.initState();
+    _c.repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (BuildContext context, Widget? child) => Transform.scale(scale: 1 + 0.12 * _c.value, child: child),
+      child: widget.child,
     );
   }
 }

@@ -67,16 +67,17 @@ class FightWorld extends PositionComponent {
 
   void _layout() {
     ring.size = size;
-    final double figH = size.y * GameTuning.figureHeight;
+    final double figH = math.min(size.y * GameTuning.figureHeight, size.x * GameTuning.figureMaxWidth);
     final double floor = size.y * GameTuning.floorY;
+    final double sep = figH * GameTuning.separation;
     fighter
       ..size = Vector2(figH * 0.9, figH)
       ..anchor = Anchor.bottomCenter
-      ..position = Vector2(size.x * GameTuning.playerX, floor);
+      ..position = Vector2(size.x / 2 - sep / 2, floor);
     shadow
-      ..size = Vector2(size.x * 0.42, figH * 1.5)
+      ..size = Vector2(figH * 1.2, figH)
       ..anchor = Anchor.bottomCenter
-      ..position = Vector2(size.x * GameTuning.shadowX, floor + figH * 0.1);
+      ..position = Vector2(size.x / 2 + sep / 2, floor);
   }
 
   void _later(double ms, void Function() action) => _timers.add(_Timer(ms, action));
@@ -85,8 +86,8 @@ class FightWorld extends PositionComponent {
     add(Effect(kind: kind, color: color, reduceMotion: reduceMotion, radius: radius)..position = at);
   }
 
-  Vector2 get _shadowCenter => shadow.position + Vector2(0, -shadow.size.y * 0.5);
-  Vector2 get _fighterChest => fighter.position + Vector2(0, -fighter.size.y * 0.55);
+  Vector2 get _shadowCenter => shadow.position + Vector2(-shadow.size.y * 0.05, -shadow.size.y * 0.78);
+  Vector2 get _fighterChest => fighter.position + Vector2(0, -fighter.size.y * 0.62);
 
   void _onEvent(FightEvent e) {
     switch (e) {
@@ -105,11 +106,28 @@ class FightWorld extends PositionComponent {
         {}
       case PlayerPunched():
         fighter.show(FighterPose.jab);
-        _later(GameTuning.lungeMs * 0.6, () {
+        _later(GameTuning.lungeMs * 0.7, () {
           shadow.flinch();
-          _spawn(EffectKind.impact, _shadowCenter, palette.accent, radius: shadow.size.y * 0.22);
+          _spawn(EffectKind.impact, _shadowCenter, palette.accent, radius: shadow.size.y * 0.20);
         });
-        _shakeMs = _shakeTotalMs * 0.4;
+        _shakeMs = _shakeTotalMs * 0.3;
+      case OpponentJabbed():
+        shadow.lunge();
+        fighter.show(FighterPose.guard);
+        _later(GameTuning.lungeMs * 0.7, () => _spawn(EffectKind.perfect, _fighterChest, palette.success, radius: fighter.size.y * 0.3));
+      case TapMomentStarted():
+        shadow.open(true);
+      case PowerPunched():
+        shadow.open(false);
+        fighter.show(FighterPose.combo, holdMs: 520);
+        _later(GameTuning.lungeMs * 0.8, () {
+          shadow.flinch();
+          _spawn(EffectKind.impact, _shadowCenter, palette.warning, radius: shadow.size.y * 0.45);
+          _spawn(EffectKind.stars, _shadowCenter, palette.warning, radius: shadow.size.y * 0.35);
+        });
+        _shakeMs = _shakeTotalMs * 1.6;
+      case TapMomentEnded():
+        shadow.open(false);
       case ExchangeResolved(:final ExchangeRecord record):
         _onResolved(record);
       case FightPaused():

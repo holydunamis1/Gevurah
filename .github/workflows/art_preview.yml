@@ -1,0 +1,42 @@
+name: art_preview
+
+# Manual. Draws the fight scene to PNG files and commits them to the
+# `art-preview` branch so the art can be looked at without a phone.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+      - name: Draw
+        working-directory: app
+        env:
+          ART_PREVIEW: '1'
+        run: |
+          set -e
+          flutter pub get --enforce-lockfile
+          flutter gen-l10n
+          flutter test test/preview/art_preview_test.dart
+      - name: Publish
+        run: |
+          set -e
+          mkdir /tmp/pub
+          cp app/build/art_preview/*.png /tmp/pub/
+          cd /tmp/pub
+          git init -q
+          git checkout -q -b art-preview
+          git add .
+          git -c user.name=ci -c user.email=ci@example.com commit -qm "art preview ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" art-preview

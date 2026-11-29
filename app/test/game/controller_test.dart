@@ -80,10 +80,7 @@ class Rig {
       case FightResumed():
         {}
       case PlayerPunched():
-      case OpponentJabbed():
-      case TapMomentStarted():
       case PowerPunched():
-      case TapMomentEnded():
         {}
     }
   }

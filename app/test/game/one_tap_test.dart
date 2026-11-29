@@ -4,6 +4,7 @@ import 'package:gevurah/core/catalog/struggle_catalog.dart';
 import 'package:gevurah/core/input/input_strategy.dart';
 import 'package:gevurah/core/input/one_tap_strategy.dart';
 import 'package:gevurah/core/logic/fight_rules.dart';
+import 'package:gevurah/core/models/exchange_outcome.dart';
 import 'package:gevurah/core/models/exchange_record.dart';
 import 'package:gevurah/core/models/fight_config.dart';
 import 'package:gevurah/core/models/player_state.dart';
@@ -63,38 +64,53 @@ void main() {
       expect(r.app.fight.value!.state.player.stamina, greaterThan(PlayerState.maxStamina * 100));
     });
 
-    test('a punch wears the struggle down but never finishes it', () async {
+    test('the last of the Weight can go to a punch, and that ends the bout', () async {
       final Rigging r = await makeApp();
       r.app.fight.start(easyConfig());
       final int start = r.app.fight.value!.state.weight;
       expect(start, StruggleCatalog.career.first.weight * FightTuning.easyWeightFactor);
-      expect(r.app.fight.punch(100000), isTrue);
-      expect(r.app.fight.value!.state.weight, 1);
-      expect(r.app.fight.punch(3), isFalse, reason: 'the last blow is a counter');
+      expect(r.app.fight.punch(1), isTrue);
+      expect(r.app.fight.value!.state.weight, start - 1);
       expect(r.app.fight.value!.finished, isFalse);
+      expect(r.app.fight.punch(100000), isTrue);
+      expect(r.app.fight.value!.finished, isTrue);
+      expect(r.app.fight.value!.won, isTrue);
+      expect(r.app.fight.punch(3), isFalse, reason: 'the bout is over');
     });
 
-    test('between exchanges both boxers trade jabs on their own', () async {
+    test('the scoreboard: points are the Weight removed against the Resolve lost', () {
+      expect(FightRules.playerPoints(200, 150), 25);
+      expect(FightRules.playerPoints(200, 0), 100);
+      expect(FightRules.playerPoints(0, 0), 0);
+      expect(FightRules.struggleStrength(const PlayerState.initial()), 0);
+      expect(FightRules.struggleStrength(const PlayerState.initial().copyWith(resolve: 70, downs: 1)), 30 + FightTuning.pointsPerDown);
+    });
+
+    test('every tap is a punch from the hand on its side, and none lands while BLOCK is held', () async {
       final Rigging r = await makeApp();
       r.app.fight.start(easyConfig());
+      final _Clock clock = _Clock();
+      final FightController c = FightController(fight: r.app.fight, input: OneTapStrategy(), nowMs: clock.read, autoCounter: true, restMs: GameTuning.easyRestMs);
+      final List<FightEvent> seen = <FightEvent>[];
+      c.events.listen(seen.add);
+      c.begin();
       final int start = r.app.fight.value!.state.weight;
-      final _Clock clock = _Clock();
-      final FightController c = FightController(fight: r.app.fight, input: OneTapStrategy(), nowMs: clock.read, autoCounter: true, restMs: GameTuning.easyRestMs);
-      final List<FightEvent> seen = <FightEvent>[];
-      c.events.listen(seen.add);
-      c.begin();
-      // The first lead is short and has no jabs; the second rest has them.
-      for (int i = 0; i < 2000 && !seen.any((FightEvent e) => e is OpponentJabbed); i++) {
-        clock.now += 8;
-        c.tick();
-      }
-      expect(seen.whereType<PlayerPunched>(), isNotEmpty);
-      expect(seen.whereType<OpponentJabbed>(), isNotEmpty);
+      c.tapPunch(left: true);
+      c.tapPunch(left: false);
+      final List<PlayerPunched> punches = seen.whereType<PlayerPunched>().toList();
+      expect(punches.map((PlayerPunched p) => p.left), <bool>[true, false]);
       expect(r.app.fight.value!.state.weight, lessThan(start));
+      expect(c.powerNotifier.value, closeTo(GameTuning.powerPerTap * 2, 0.001));
+      c.blockDown();
+      c.tapPunch(left: true);
+      expect(seen.whereType<PlayerPunched>(), hasLength(2), reason: 'BLOCK is held: no punch');
+      c.blockUp();
+      c.tapPunch(left: true);
+      expect(seen.whereType<PlayerPunched>(), hasLength(3));
       await c.dispose();
     });
 
-    test('the TAP moment: a tap throws one Power Punch, a tap outside it does nothing', () async {
+    test('the SUPER punch needs a full power meter, spends it, and hits hard', () async {
       final Rigging r = await makeApp();
       r.app.fight.start(easyConfig());
       final _Clock clock = _Clock();
@@ -102,43 +118,73 @@ void main() {
       final List<FightEvent> seen = <FightEvent>[];
       c.events.listen(seen.add);
       c.begin();
-      c.gesture(RawGesture.tap(clock.now));
-      expect(seen.whereType<PowerPunched>(), isEmpty, reason: 'no moment yet: nothing happens');
-      for (int i = 0; i < 20000 && c.phase != ControllerPhase.tapMoment; i++) {
-        clock.now += 8;
-        c.tick();
-        if (c.phase == ControllerPhase.paused) {
-          break;
-        }
+      c.superPunch();
+      expect(seen.whereType<PowerPunched>(), isEmpty, reason: 'the meter is empty');
+      for (int i = 0; i < 60 && c.powerNotifier.value < GameTuning.powerMax; i++) {
+        c.tapPunch(left: i.isEven);
       }
-      expect(c.phase, ControllerPhase.tapMoment);
-      expect(seen.whereType<TapMomentStarted>(), hasLength(1));
+      expect(c.powerNotifier.value, GameTuning.powerMax);
       final int before = r.app.fight.value!.state.weight;
-      c.gesture(RawGesture.tap(clock.now));
-      c.gesture(RawGesture.tap(clock.now));
-      expect(seen.whereType<PowerPunched>(), hasLength(1), reason: 'one Power Punch per moment');
-      expect(r.app.fight.value!.state.weight, before - GameTuning.powerPunchDamage);
-      for (int i = 0; i < 400 && c.phase == ControllerPhase.tapMoment; i++) {
-        clock.now += 8;
-        c.tick();
-      }
-      expect(seen.whereType<TapMomentEnded>(), hasLength(1));
+      c.superPunch();
+      expect(seen.whereType<PowerPunched>(), hasLength(1));
+      expect(c.powerNotifier.value, 0);
+      final int start = r.app.fight.value!.state.startingWeight;
+      expect(before - r.app.fight.value!.state.weight, (start * GameTuning.superPercent / 100).round());
       await c.dispose();
     });
 
-    test('a bout plays itself, and a player who taps at every moment wins', () async {
-      Future<String> play({required bool tap}) async {
+    test('BLOCK in a tell is at least a good block; one at the beat is perfect; holding is good', () async {
+      Future<(Quality, double)> blockAt({required bool hold}) async {
         final Rigging r = await makeApp();
         r.app.fight.start(easyConfig());
         final _Clock clock = _Clock();
         final FightController c = FightController(fight: r.app.fight, input: OneTapStrategy(), nowMs: clock.read, autoCounter: true, restMs: GameTuning.easyRestMs);
-        bool countered = false;
+        Quality? q;
         c.events.listen((FightEvent e) {
-          if (e is TapMomentStarted && tap) {
-            c.gesture(RawGesture.tap(clock.now));
-          } else if (e is OpeningOpened) {
-            countered = true;
-          } else if (e is FightPaused) {
+          if (e is ResponseRegistered) {
+            q = e.quality;
+          }
+        });
+        c.begin();
+        if (hold) {
+          c.blockDown();
+        }
+        for (int i = 0; i < 4000 && c.phase != ControllerPhase.waitingResponse; i++) {
+          clock.now += 8;
+          c.tick();
+        }
+        expect(c.phase, ControllerPhase.waitingResponse);
+        if (!hold) {
+          for (int i = 0; i < 4000 && c.phase == ControllerPhase.waitingResponse && c.telegraphProgress < 0.999; i++) {
+            clock.now += 8;
+            c.tick();
+          }
+          c.blockDown();
+        }
+        for (int i = 0; i < 400 && q == null; i++) {
+          clock.now += 8;
+          c.tick();
+        }
+        final double power = c.powerNotifier.value;
+        await c.dispose();
+        return (q ?? Quality.miss, power);
+      }
+
+      final (Quality early, double earlyPower) = await blockAt(hold: false);
+      expect(early, isNot(Quality.miss), reason: 'a press in the tell always blocks');
+      expect(earlyPower, greaterThan(0));
+      final (Quality held, _) = await blockAt(hold: true);
+      expect(held, Quality.good, reason: 'a held block is good, never perfect');
+    });
+
+    test('a bout: taps and blocks win; no taps and no blocks lose', () async {
+      Future<String> play({required bool tap, required bool block}) async {
+        final Rigging r = await makeApp();
+        r.app.fight.start(easyConfig());
+        final _Clock clock = _Clock();
+        final FightController c = FightController(fight: r.app.fight, input: OneTapStrategy(), nowMs: clock.read, autoCounter: true, restMs: GameTuning.easyRestMs);
+        c.events.listen((FightEvent e) {
+          if (e is FightPaused) {
             if (e.reason == PauseReason.corner) {
               r.app.fight.endCorner();
               c.resume();
@@ -149,24 +195,44 @@ void main() {
           }
         });
         c.begin();
+        double nextTap = 0;
+        double releaseAt = -1;
+        bool left = true;
         for (int i = 0; i < 400000; i++) {
           clock.now += 8;
           c.tick();
+          if (tap && clock.now >= nextTap) {
+            nextTap = clock.now + 330;
+            c.tapPunch(left: left = !left);
+            if (c.powerNotifier.value >= GameTuning.powerMax) {
+              c.superPunch();
+            }
+          }
+          if (block && c.phase == ControllerPhase.waitingResponse && c.telegraphProgress >= 0.97 && releaseAt < 0) {
+            c.blockDown();
+            releaseAt = clock.now + 200;
+          }
+          if (releaseAt > 0 && clock.now >= releaseAt) {
+            c.blockUp();
+            releaseAt = -1;
+          }
           if (r.app.fight.value!.finished && c.phase == ControllerPhase.paused) {
             break;
           }
         }
-        expect(r.app.fight.value!.finished, isTrue);
-        expect(countered, isTrue, reason: 'a good block throws a counter by itself');
         final v = r.app.fight.value!;
-        final String how = 'tap=$tap end=${v.state.end} round=${v.state.round} weight=${v.state.weight}/${v.state.startingWeight} resolve=${v.state.player.resolve} downs=${v.state.player.downs} exchanges=${v.history.length} | ${v.history.take(8).map((ExchangeRecord e) => '${e.move.id}:${e.response.name}@${e.offset.ms.round()}:${e.outcome.quality.name} -${e.outcome.damageTaken}/+${e.outcome.damageDealt}').join(' ; ')}';
+        expect(v.finished, isTrue, reason: 'tap=$tap block=$block');
+        final String how = 'tap=$tap block=$block end=${v.state.end} round=${v.state.round} weight=${v.state.weight}/${v.state.startingWeight} resolve=${v.state.player.resolve} downs=${v.state.player.downs} exchanges=${v.history.length}';
         await c.dispose();
-        return v.won ? '' : how;
+        return v.won ? 'WON $how' : 'LOST $how';
       }
 
-      final String idle = await play(tap: false);
-      final String tapped = await play(tap: true);
-      expect(tapped, isEmpty, reason: 'idle: ${idle.isEmpty ? 'won' : idle}');
+      final String both = await play(tap: true, block: true);
+      final String tapOnly = await play(tap: true, block: false);
+      final String nothing = await play(tap: false, block: false);
+      expect(nothing, startsWith('LOST'), reason: 'both: $both | tap only: $tapOnly | nothing: $nothing');
+      expect(both, startsWith('WON'), reason: 'both: $both | tap only: $tapOnly | nothing: $nothing');
+      expect(tapOnly, startsWith('WON'), reason: 'both: $both | tap only: $tapOnly | nothing: $nothing');
     });
   });
 

@@ -35,6 +35,16 @@ class FightWorld extends PositionComponent {
   StreamSubscription<FightEvent>? _sub;
   final List<_Timer> _timers = <_Timer>[];
   int _lastRises = 0;
+  bool _ended = false;
+  double _clockMs = 0;
+  double _lastEffectMs = -1000;
+
+  /// Footwork: the boxers sway all the time, step in on a punch and are pushed
+  /// back by one; both settle back by themselves.
+  double _stepIn = 0;
+  double _pushBack = 0;
+  Vector2 _fighterBase = Vector2.zero();
+  Vector2 _shadowBase = Vector2.zero();
   double _shakeMs = 0;
   static const double _shakeTotalMs = 260;
 
@@ -70,14 +80,16 @@ class FightWorld extends PositionComponent {
     final double figH = math.min(size.y * GameTuning.figureHeight, size.x * GameTuning.figureMaxWidth);
     final double floor = size.y * GameTuning.floorY;
     final double sep = figH * GameTuning.separation;
+    _fighterBase = Vector2(size.x / 2 - sep / 2, floor);
+    _shadowBase = Vector2(size.x / 2 + sep / 2, floor);
     fighter
       ..size = Vector2(figH * 0.9, figH)
       ..anchor = Anchor.bottomCenter
-      ..position = Vector2(size.x / 2 - sep / 2, floor);
+      ..position = _fighterBase.clone();
     shadow
       ..size = Vector2(figH * 1.2, figH)
       ..anchor = Anchor.bottomCenter
-      ..position = Vector2(size.x / 2 + sep / 2, floor);
+      ..position = _shadowBase.clone();
   }
 
   void _later(double ms, void Function() action) => _timers.add(_Timer(ms, action));
@@ -104,30 +116,28 @@ class FightWorld extends PositionComponent {
         }
       case OpeningOpened():
         {}
-      case PlayerPunched():
-        fighter.show(FighterPose.jab);
-        _later(GameTuning.lungeMs * 0.7, () {
-          shadow.flinch();
-          _spawn(EffectKind.impact, _shadowCenter, palette.accent, radius: shadow.size.y * 0.20);
-        });
-        _shakeMs = _shakeTotalMs * 0.3;
-      case OpponentJabbed():
-        shadow.lunge();
-        fighter.show(FighterPose.guard);
-        _later(GameTuning.lungeMs * 0.7, () => _spawn(EffectKind.perfect, _fighterChest, palette.success, radius: fighter.size.y * 0.3));
-      case TapMomentStarted():
-        shadow.open(true);
+      case PlayerPunched(:final bool left):
+        fighter.show(left ? FighterPose.jab : FighterPose.combo, holdMs: 150);
+        _stepIn = fighter.size.y * GameTuning.stepInShare;
+        _pushBack = fighter.size.y * GameTuning.pushBackShare;
+        shadow.flinch();
+        if (_clockMs - _lastEffectMs >= GameTuning.tapEffectGapMs) {
+          _lastEffectMs = _clockMs;
+          _spawn(EffectKind.impact, _shadowCenter, palette.accent, radius: shadow.size.y * 0.2);
+        }
+        _shakeMs = _shakeTotalMs * 0.25;
+        _checkEnd();
       case PowerPunched():
-        shadow.open(false);
         fighter.show(FighterPose.combo, holdMs: 520);
+        _stepIn = fighter.size.y * GameTuning.stepInShare * 1.6;
+        _pushBack = fighter.size.y * GameTuning.pushBackShare * 2.4;
         _later(GameTuning.lungeMs * 0.8, () {
           shadow.flinch();
           _spawn(EffectKind.impact, _shadowCenter, palette.warning, radius: shadow.size.y * 0.45);
           _spawn(EffectKind.stars, _shadowCenter, palette.warning, radius: shadow.size.y * 0.35);
         });
         _shakeMs = _shakeTotalMs * 1.6;
-      case TapMomentEnded():
-        shadow.open(false);
+        _checkEnd();
       case ExchangeResolved(:final ExchangeRecord record):
         _onResolved(record);
       case FightPaused():
@@ -137,6 +147,29 @@ class FightWorld extends PositionComponent {
         if (shadow.state == ShadowState.tell) {
           shadow.settle();
         }
+    }
+  }
+
+  /// A punch may end the bout (or knock a resilient struggle down once).
+  void _checkEnd() {
+    final FightView? v = _fight.value;
+    if (v == null) {
+      return;
+    }
+    if (v.finished && v.won && !_ended) {
+      _ended = true;
+      _later(GameTuning.lungeMs + 100, () {
+        shadow.knockDown();
+        _spawn(EffectKind.stars, _shadowCenter, palette.warning, radius: shadow.size.y * 0.3);
+      });
+      _later(GameTuning.lungeMs + 100 + GameTuning.starsMs * 0.6, shadow.dissolve);
+    } else if (v.state.struggleRises > _lastRises) {
+      _lastRises = v.state.struggleRises;
+      _later(GameTuning.lungeMs + 100, () {
+        shadow.knockDown();
+        _spawn(EffectKind.stars, _shadowCenter, palette.warning, radius: shadow.size.y * 0.3);
+      });
+      _later(GameTuning.lungeMs + 100 + GameTuning.defeatLiftMs, shadow.rise);
     }
   }
 
@@ -179,9 +212,28 @@ class FightWorld extends PositionComponent {
     }
   }
 
+  void _footwork(double dt) {
+    final double decay = math.pow(0.0005, dt).toDouble();
+    _stepIn *= decay;
+    _pushBack *= decay;
+    if (reduceMotion || fighter.size.y <= 0) {
+      return;
+    }
+    final double h = fighter.size.y;
+    final double t = _clockMs / 1000;
+    final double sway = math.sin(t * 2.1) * h * GameTuning.swayShare;
+    final double sway2 = math.sin(t * 1.7 + 1.3) * h * GameTuning.swayShare;
+    final double bobA = math.sin(t * 7.0).abs() * h * 0.012;
+    final double bobB = math.sin(t * 6.2 + 0.8).abs() * h * 0.012;
+    fighter.position = Vector2(_fighterBase.x + sway + _stepIn, _fighterBase.y - bobA);
+    shadow.position = Vector2(_shadowBase.x + sway2 + _pushBack, _shadowBase.y - bobB);
+  }
+
   @override
   void update(double dt) {
     super.update(dt);
+    _clockMs += dt * 1000;
+    _footwork(dt);
     if (_shakeMs > 0 && !reduceMotion) {
       _shakeMs = (_shakeMs - dt * 1000).clamp(0.0, _shakeTotalMs);
       final double k = _shakeMs / _shakeTotalMs;

@@ -22,32 +22,40 @@ abstract final class GameTuning {
   /// A short breath between exchanges.
   static const double interExchangeMs = 250;
 
-  /// A round of the one-tap game, as the clock shows it.
+  /// A round of the tap game, as the clock shows it.
   static const int roundSeconds = 90;
 
-  /// The one-tap game's rest between exchanges, when the boxers trade jabs.
-  static const double easyRestMs = 2200;
+  /// The tap game's rest between the opponent's attacks, in tier 1, and how
+  /// much shorter it gets for each tier above (he attacks more often).
+  static const double easyRestMs = 2400;
+  static const double restShrinkPerTier = 0.14;
 
-  /// When, in the rest, each filler jab lands (player, opponent, player).
-  static const List<double> fillerAtMs = <double>[500, 1050, 1600];
-  static const int fillerDamage = 1;
+  /// How many taps wear down the opponent of each tier (1 to 4) when none is
+  /// blocked or super: the damage of one tap is the starting Weight divided by this.
+  static const List<int> tapsToKo = <int>[100, 140, 190, 250];
 
-  /// The TAP moment: how often, how long, the first one, the pause after a tap.
-  static const double tapEveryMs = 9000;
-  static const double firstTapAfterMs = 5000;
-  static const double tapWindowMs = 1500;
-  static const double tapCelebrateMs = 450;
-  static const double afterTapLeadMs = 800;
-  static const int powerPunchDamage = 10;
+  /// The power meter (0 to 100): each tap, a good block, a perfect block. A
+  /// full meter lets the SUPER button throw a punch of [superPercent] of the
+  /// starting Weight.
+  static const double powerMax = 100;
+  static const double powerPerTap = 2.2;
+  static const double powerGoodBlock = 8;
+  static const double powerPerfectBlock = 22;
+  static const int superPercent = 14;
 
-  /// The boxer's automatic answers: chance of a miss and of a perfect answer
-  /// in tier 1, and how each changes per tier.
-  static const double autoMissBase = 0.04;
-  static const double autoMissPerTier = 0.07;
-  static const double autoPerfectBase = 0.62;
-  static const double autoPerfectPerTier = 0.07;
-  static const double autoAnswerLeadMs = 220;
-  static const List<double> autoOffsetsMs = <double>[0, 25, 50, 75, 100, 130, 160, 200];
+  /// A block held when the tell begins lands this long before the beat, as a
+  /// good (never perfect) block.
+  static const double heldBlockLeadMs = 100;
+
+  /// Sound and effect rates for fast tapping, in milliseconds.
+  static const double tapSoundGapMs = 90;
+  static const double tapEffectGapMs = 110;
+
+  /// Footwork: how far the boxers sway, step in on a punch and are pushed back,
+  /// as a share of the figure's height.
+  static const double swayShare = 0.045;
+  static const double stepInShare = 0.07;
+  static const double pushBackShare = 0.05;
 
   /// The wait before the first telegraph, and after a corner, ten-count or pause.
   static const double resumeLeadMs = 700;
@@ -92,7 +100,6 @@ abstract final class GameTuning {
   static const String soundWin = 'win';
   static const String soundLose = 'lose';
   static const String soundMusic = 'music';
-  static const String soundTapVoice = 'tap_voice';
   static const List<String> allSounds = <String>[
     soundTell,
     soundTellHeavy,
@@ -108,7 +115,6 @@ abstract final class GameTuning {
     soundWin,
     soundLose,
     soundMusic,
-    soundTapVoice,
   ];
 
   /// The tell's sound by move. A fake and a bait sound like the strike they

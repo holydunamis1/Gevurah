@@ -191,10 +191,33 @@ abstract final class FightRules {
     );
   }
 
+  /// A free punch from the player's taps. It wears the Weight down; the last
+  /// of it ends the bout (a resilient struggle gets up once, as after a counter).
+  static FightState punchLanded(FightState state, int damage, StruggleDef struggle) {
+    if (state.isFinished || damage <= 0) {
+      return state;
+    }
+    final int weight = state.weight - damage;
+    if (weight > 0) {
+      return state.copyWith(weight: weight);
+    }
+    if (struggle.hasTrait(StruggleTrait.resilient) && state.struggleRises == 0) {
+      return state.copyWith(weight: (state.startingWeight * FightTuning.riseRestorePercent) ~/ 100, struggleRises: 1);
+    }
+    return state.copyWith(weight: 0, phase: FightPhase.finished, end: FightEnd.struggleDefeated);
+  }
+
+  /// The player's points in a decision (and on the live scoreboard): the
+  /// percent of the struggle's Weight removed so far.
+  static int playerPoints(int startingWeight, int weight) =>
+      startingWeight <= 0 ? 0 : (((startingWeight - weight) * 100) ~/ startingWeight).clamp(0, 100);
+
+  /// The struggle's points: the Resolve the player has lost, and the downs.
+  static int struggleStrength(PlayerState player) =>
+      (PlayerState.maxResolve - player.resolve) + player.downs * FightTuning.pointsPerDown;
+
   /// Points decision after round three. A tie goes to the player.
   static FightEnd decision(int startingWeight, int weight, PlayerState player) {
-    final int playerPoints = startingWeight <= 0 ? 0 : ((startingWeight - weight) * 100) ~/ startingWeight;
-    final int struggleStrength = (PlayerState.maxResolve - player.resolve) + player.downs * FightTuning.pointsPerDown;
-    return playerPoints >= struggleStrength ? FightEnd.decisionWon : FightEnd.decisionLost;
+    return playerPoints(startingWeight, weight) >= struggleStrength(player) ? FightEnd.decisionWon : FightEnd.decisionLost;
   }
 }

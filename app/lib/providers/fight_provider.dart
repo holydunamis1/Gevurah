@@ -146,20 +146,20 @@ class FightProvider extends ValueNotifier<FightView?> {
     return cut == 0 ? move : move.copyWith(telegraphMs: ms < StruggleAi.minTelegraphMs ? StruggleAi.minTelegraphMs : ms);
   }
 
-  /// A free punch thrown between exchanges. It wears the struggle's Weight down
-  /// but never finishes it: the last blow always comes from a counter.
+  /// A free punch from the player's taps. It wears the struggle's Weight down;
+  /// the last of it ends the bout. Returns false once the bout is over.
   bool punch(int damage) {
     final FightView? v = value;
-    if (v == null || v.finished || v.state.weight <= 1) {
+    if (v == null || v.finished) {
       return false;
     }
-    final int weight = (v.state.weight - damage).clamp(1, v.state.weight);
+    final FightState next = FightRules.punchLanded(v.state, damage, v.struggle);
     value = FightView(
       config: v.config,
       struggle: v.struggle,
-      state: v.state.copyWith(weight: weight),
+      state: next,
       history: v.history,
-      move: v.move,
+      move: next.isFinished ? null : v.move,
       stanceChanges: v.stanceChanges,
     );
     return true;

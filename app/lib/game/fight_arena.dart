@@ -18,7 +18,7 @@ class FightArena extends StatelessWidget {
   final String locale;
   final VoidCallback onPause;
 
-  /// The one-tap HUD.
+  /// The tap game: taps punch, with a BLOCK and a SUPER button.
   final bool simple;
 
   @override
@@ -27,7 +27,7 @@ class FightArena extends StatelessWidget {
       fit: StackFit.expand,
       children: <Widget>[
         GameWidget<BoxingGame>(game: game),
-        FightTouchLayer(onGesture: controller.gesture, nowMs: controller.nowMs, child: const SizedBox.expand()),
+        FightTouchLayer(onGesture: controller.gesture, nowMs: controller.nowMs, onTapSide: simple ? (bool left) => controller.tapPunch(left: left) : null, child: const SizedBox.expand()),
         FightHud(controller: controller, labels: labels, locale: locale, onPause: onPause, simple: simple),
       ],
     );

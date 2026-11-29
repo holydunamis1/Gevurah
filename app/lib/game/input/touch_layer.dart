@@ -9,9 +9,13 @@ import '../../core/input/tap_swipe_strategy.dart';
 /// from [nowMs], the same clock the controller runs on, read at the instant the
 /// touch arrives, so frame rate does not blur them.
 class FightTouchLayer extends StatefulWidget {
-  const FightTouchLayer({super.key, required this.onGesture, required this.nowMs, required this.child});
+  const FightTouchLayer({super.key, required this.onGesture, required this.nowMs, required this.child, this.onTapSide});
 
   final void Function(RawGesture gesture) onGesture;
+
+  /// The tap game: every finger that lands is a punch, from the left hand when
+  /// it lands on the left half of the screen. Gestures are not sent then.
+  final void Function(bool left)? onTapSide;
   final double Function() nowMs;
   final Widget child;
 
@@ -31,6 +35,12 @@ class _FightTouchLayerState extends State<FightTouchLayer> {
   final Map<int, _Touch> _touches = <int, _Touch>{};
 
   void _down(PointerDownEvent e) {
+    final void Function(bool left)? side = widget.onTapSide;
+    if (side != null) {
+      final double w = context.size?.width ?? 0;
+      side(w <= 0 || e.localPosition.dx < w / 2);
+      return;
+    }
     _touches[e.pointer] = _Touch(e.position, widget.nowMs());
   }
 

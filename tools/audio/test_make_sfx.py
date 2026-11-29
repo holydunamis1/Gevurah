@@ -33,7 +33,7 @@ class MakeSfx(unittest.TestCase):
         repo = Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as a:
             make_sfx.main(Path(a))
-            self.assertEqual(digest(a), {k: v for k, v in digest(repo / "app" / "assets" / "audio").items() if k != "tap_voice.wav"})
+            self.assertEqual(digest(a), digest(repo / "app" / "assets" / "audio"))
 
 
 if __name__ == "__main__":

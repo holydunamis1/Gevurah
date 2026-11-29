@@ -29,7 +29,10 @@ class FightHudLabels {
     required this.pause,
     required this.roundLabel,
     required this.moveName,
-    this.tapNow = 'TAP!',
+    this.block = 'BLOCK',
+    this.superPunch = 'SUPER',
+    this.scoreYou = 'You',
+    this.scoreFoe = 'Foe',
   });
 
   final String resolve;
@@ -42,8 +45,11 @@ class FightHudLabels {
   final String Function(int round) roundLabel;
   final String Function(MoveKind kind) moveName;
 
-  /// The word on the TAP moment's prompt and button.
-  final String tapNow;
+  /// The tap game's two buttons and the two sides of the live score.
+  final String block;
+  final String superPunch;
+  final String scoreYou;
+  final String scoreFoe;
 }
 
 /// The overlay HUD: three meters, the round, a Breath button, a pause button and
@@ -59,7 +65,7 @@ class FightHud extends StatelessWidget {
   final String locale;
   final VoidCallback onPause;
 
-  /// The one-tap game: only Resolve and Weight, no Stamina and no Breath.
+  /// The tap game: only Resolve and Weight, a live score, BLOCK, SUPER and the power meter.
   final bool simple;
 
   @override
@@ -110,7 +116,21 @@ class FightHud extends StatelessWidget {
                   const SizedBox(height: Sp.sm),
               Row(
                 children: <Widget>[
-                  Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: AppChip(label: simple ? '${labels.roundLabel(s.round)}  ${_clock(v)}' : labels.roundLabel(s.round)))),
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: simple
+                          ? Wrap(
+                              spacing: Sp.sm,
+                              runSpacing: Sp.xs,
+                              children: <Widget>[
+                                AppChip(label: '${labels.roundLabel(s.round)}  ${_clock(v)}'),
+                                AppChip(label: '${labels.scoreYou} ${formatNumber(FightRules.playerPoints(s.startingWeight, s.weight), locale)} - ${labels.scoreFoe} ${formatNumber(FightRules.struggleStrength(p), locale)}'),
+                              ],
+                            )
+                          : AppChip(label: labels.roundLabel(s.round)),
+                    ),
+                  ),
                   const SizedBox(width: Sp.sm),
                   if (!simple) ...<Widget>[
                     _BreathButton(label: labels.breath, charges: p.breathCharges, locale: locale, onPressed: p.breathCharges > 0 ? controller.breathe : null, color: theme.palette.textPrimary),
@@ -120,23 +140,29 @@ class FightHud extends StatelessWidget {
                 ],
               ),
               Expanded(
-                child: simple
-                    ? _TapZone(controller: controller, word: labels.tapNow)
-                    : Center(
-                  child: ValueListenableBuilder<ControllerPhase>(
-                    valueListenable: controller.phaseNotifier,
-                    builder: (BuildContext context, ControllerPhase phase, Widget? _) {
-                      final MoveDef? move = v.move;
-                      if (phase != ControllerPhase.waitingResponse || move == null) {
-                        return const SizedBox.shrink();
-                      }
-                      return ValueListenableBuilder<double>(
-                        valueListenable: controller.progressNotifier,
-                        builder: (BuildContext context, double progress, Widget? _) =>
-                            TellOverlay(kind: move.kind, progress: progress, label: labels.moveName(move.kind)),
-                      );
-                    },
-                  ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    IgnorePointer(
+                      child: Center(
+                        child: ValueListenableBuilder<ControllerPhase>(
+                          valueListenable: controller.phaseNotifier,
+                          builder: (BuildContext context, ControllerPhase phase, Widget? _) {
+                            final MoveDef? move = v.move;
+                            if (phase != ControllerPhase.waitingResponse || move == null) {
+                              return const SizedBox.shrink();
+                            }
+                            return ValueListenableBuilder<double>(
+                              valueListenable: controller.progressNotifier,
+                              builder: (BuildContext context, double progress, Widget? _) =>
+                                  TellOverlay(kind: move.kind, progress: progress, label: labels.moveName(move.kind)),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    if (simple) _TapControls(controller: controller, labels: labels),
+                  ],
                 ),
               ),
                 ],
@@ -158,64 +184,131 @@ String _clock(FightView v) {
   return '${sec ~/ 60}:${(sec % 60).toString().padLeft(2, '0')}';
 }
 
-/// The TAP moment's prompt: a big "TAP!" with a hand over the opponent and a
-/// large pulsing gold button at the bottom. Both appear only while the
-/// opponent is open, and a tap anywhere then throws the Power Punch.
-class _TapZone extends StatelessWidget {
-  const _TapZone({required this.controller, required this.word});
+/// The tap game's controls: a BLOCK button held with one thumb at the bottom
+/// left, the power meter at the bottom middle, and a SUPER button at the bottom
+/// right that glows only when the meter is full. Taps anywhere else punch.
+class _TapControls extends StatelessWidget {
+  const _TapControls({required this.controller, required this.labels});
 
   final FightController controller;
-  final String word;
+  final FightHudLabels labels;
 
   @override
   Widget build(BuildContext context) {
     final AppTheme theme = AppTheme.of(context);
-    return ValueListenableBuilder<ControllerPhase>(
-      valueListenable: controller.phaseNotifier,
-      builder: (BuildContext context, ControllerPhase phase, Widget? _) {
-        if (phase != ControllerPhase.tapMoment) {
-          return const SizedBox.shrink();
-        }
-        return Stack(
-          children: <Widget>[
-            Align(
-              alignment: const Alignment(0.62, -0.55),
-              child: _Pulse(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(word, style: theme.text.display.copyWith(color: const Color(0xFFFFC107), fontWeight: FontWeight.w900)),
-                    const AppIcon(AppIcons.tap, size: 44, color: Color(0xFFFFC107)),
-                  ],
+    return Stack(
+      children: <Widget>[
+        Align(
+          alignment: Alignment.bottomLeft,
+          child: Semantics(
+            button: true,
+            label: labels.block,
+            excludeSemantics: true,
+            child: Listener(
+              behavior: HitTestBehavior.opaque,
+              onPointerDown: (PointerDownEvent _) => controller.blockDown(),
+              onPointerUp: (PointerUpEvent _) => controller.blockUp(),
+              onPointerCancel: (PointerCancelEvent _) => controller.blockUp(),
+              child: ValueListenableBuilder<bool>(
+                valueListenable: controller.blockNotifier,
+                builder: (BuildContext context, bool held, Widget? _) => _RoundButton(
+                  size: 96,
+                  color: held ? const Color(0xFF1565C0) : const Color(0xFF42A5F5),
+                  icon: AppIcons.guard,
+                  word: labels.block,
+                  textColor: const Color(0xFFFFFFFF),
+                  style: theme.text.footnote,
                 ),
               ),
             ),
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: Pressable(
-                semanticLabel: word,
-                onPressed: () => controller.gesture(RawGesture.tap(controller.nowMs())),
+          ),
+        ),
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: Sp.md),
+            child: ValueListenableBuilder<double>(
+              valueListenable: controller.powerNotifier,
+              builder: (BuildContext context, double power, Widget? _) => _PowerBar(share: power / GameTuning.powerMax, full: power >= GameTuning.powerMax),
+            ),
+          ),
+        ),
+        Align(
+          alignment: Alignment.bottomRight,
+          child: ValueListenableBuilder<double>(
+            valueListenable: controller.powerNotifier,
+            builder: (BuildContext context, double power, Widget? _) {
+              if (power < GameTuning.powerMax) {
+                return const SizedBox.shrink();
+              }
+              return Pressable(
+                semanticLabel: labels.superPunch,
+                onPressed: controller.superPunch,
                 minWidth: 112,
                 minHeight: 112,
                 child: _Pulse(
-                  child: DecoratedBox(
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Color(0xFFFFC107),
-                      border: Border.fromBorderSide(BorderSide(color: Color(0xFFFFFFFF), width: 5)),
-                    ),
-                    child: SizedBox(
-                      width: 104,
-                      height: 104,
-                      child: Center(child: Text(word, style: theme.text.title1.copyWith(color: const Color(0xFF3E2723), fontWeight: FontWeight.w900))),
-                    ),
-                  ),
+                  child: _RoundButton(size: 104, color: const Color(0xFFFFC107), icon: AppIcons.tap, word: labels.superPunch, textColor: const Color(0xFF3E2723), style: theme.text.footnote),
                 ),
-              ),
-            ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({required this.size, required this.color, required this.icon, required this.word, required this.textColor, required this.style});
+
+  final double size;
+  final Color color;
+  final IconData icon;
+  final String word;
+  final Color textColor;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color, border: const Border.fromBorderSide(BorderSide(color: Color(0xFFFFFFFF), width: 4))),
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            AppIcon(icon, size: 30, color: textColor),
+            Text(word, style: style.copyWith(color: textColor, fontWeight: FontWeight.w900)),
           ],
-        );
-      },
+        ),
+      ),
+    );
+  }
+}
+
+/// The power meter: fills as punches land and blocks hold, gold when full.
+class _PowerBar extends StatelessWidget {
+  const _PowerBar({required this.share, required this.full});
+
+  final double share;
+  final bool full;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 160,
+      height: 12,
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: const Color(0x66000000), borderRadius: BorderRadius.circular(6), border: Border.all(color: const Color(0xFFFFFFFF), width: 1.5)),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FractionallySizedBox(
+            widthFactor: share.clamp(0.0, 1.0),
+            child: DecoratedBox(decoration: BoxDecoration(color: full ? const Color(0xFFFFC107) : const Color(0xFFFF8F00), borderRadius: BorderRadius.circular(6))),
+          ),
+        ),
+      ),
     );
   }
 }

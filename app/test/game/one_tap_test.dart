@@ -127,7 +127,7 @@ void main() {
     });
 
     test('a bout plays itself, and a player who taps at every moment wins', () async {
-      Future<bool> play({required bool tap}) async {
+      Future<String> play({required bool tap}) async {
         final Rigging r = await makeApp();
         r.app.fight.start(easyConfig());
         final _Clock clock = _Clock();
@@ -158,13 +158,15 @@ void main() {
         }
         expect(r.app.fight.value!.finished, isTrue);
         expect(countered, isTrue, reason: 'a good block throws a counter by itself');
-        final bool won = r.app.fight.value!.won;
+        final v = r.app.fight.value!;
+        final String how = 'tap=$tap end=${v.state.end} round=${v.state.round} weight=${v.state.weight}/${v.state.startingWeight} resolve=${v.state.player.resolve} downs=${v.state.player.downs} exchanges=${v.history.length}';
         await c.dispose();
-        return won;
+        return v.won ? '' : how;
       }
 
-      await play(tap: false);
-      expect(await play(tap: true), isTrue);
+      final String idle = await play(tap: false);
+      final String tapped = await play(tap: true);
+      expect(tapped, isEmpty, reason: 'idle: ${idle.isEmpty ? 'won' : idle}');
     });
   });
 

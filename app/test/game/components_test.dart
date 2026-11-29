@@ -321,8 +321,9 @@ void main() {
       expect(game.backgroundColor(), pal.bgPrimary);
       expect(game.fightWorld.size.x, 360);
       final double figH = math.min(640 * GameTuning.figureHeight, 360 * GameTuning.figureMaxWidth);
-      expect(game.fightWorld.fighter.position.x, closeTo(180 - figH * GameTuning.separation / 2, 0.01));
-      expect(game.fightWorld.shadow.position.x, closeTo(180 + figH * GameTuning.separation / 2, 0.01));
+      final double slack = figH * (GameTuning.swayShare + GameTuning.stepInShare);
+      expect(game.fightWorld.fighter.position.x, closeTo(180 - figH * GameTuning.separation / 2, slack), reason: 'the boxers sway around their places');
+      expect(game.fightWorld.shadow.position.x, closeTo(180 + figH * GameTuning.separation / 2, slack), reason: 'the boxers sway around their places');
       r.controller.begin();
       r.clock.now = GameTuning.resumeLeadMs + 1;
       await t.pump(const Duration(milliseconds: 16));

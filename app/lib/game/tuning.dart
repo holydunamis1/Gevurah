@@ -47,6 +47,9 @@ abstract final class GameTuning {
   /// good (never perfect) block.
   static const double heldBlockLeadMs = 100;
 
+  /// Offsets tried, late by this many ms, to find a block of a wanted quality.
+  static const List<double> autoOffsetsMs = <double>[0, 25, 50, 75, 100, 130, 160, 200];
+
   /// Sound and effect rates for fast tapping, in milliseconds.
   static const double tapSoundGapMs = 90;
   static const double tapEffectGapMs = 110;

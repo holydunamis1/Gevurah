@@ -14,7 +14,6 @@ import '../../widgets/fight_meter.dart';
 import '../../widgets/icon_chip.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/tell_overlay.dart';
-import '../../core/input/input_strategy.dart';
 import '../../core/logic/fight_rules.dart';
 import '../fight_controller.dart';
 import '../tuning.dart';

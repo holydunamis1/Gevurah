@@ -4,6 +4,7 @@ import 'package:gevurah/core/catalog/struggle_catalog.dart';
 import 'package:gevurah/core/input/input_strategy.dart';
 import 'package:gevurah/core/input/one_tap_strategy.dart';
 import 'package:gevurah/core/logic/fight_rules.dart';
+import 'package:gevurah/core/models/exchange_record.dart';
 import 'package:gevurah/core/models/fight_config.dart';
 import 'package:gevurah/core/models/player_state.dart';
 import 'package:gevurah/core/models/stance.dart';

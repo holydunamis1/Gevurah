@@ -159,7 +159,7 @@ void main() {
         expect(r.app.fight.value!.finished, isTrue);
         expect(countered, isTrue, reason: 'a good block throws a counter by itself');
         final v = r.app.fight.value!;
-        final String how = 'tap=$tap end=${v.state.end} round=${v.state.round} weight=${v.state.weight}/${v.state.startingWeight} resolve=${v.state.player.resolve} downs=${v.state.player.downs} exchanges=${v.history.length}';
+        final String how = 'tap=$tap end=${v.state.end} round=${v.state.round} weight=${v.state.weight}/${v.state.startingWeight} resolve=${v.state.player.resolve} downs=${v.state.player.downs} exchanges=${v.history.length} | ${v.history.take(8).map((ExchangeRecord e) => '${e.move.id}:${e.response.name}@${e.offset.ms.round()}:${e.outcome.quality.name} -${e.outcome.damageTaken}/+${e.outcome.damageDealt}').join(' ; ')}';
         await c.dispose();
         return v.won ? '' : how;
       }

@@ -225,7 +225,7 @@ class FightProvider extends ValueNotifier<FightView?> {
         player: v.state.player,
         assist: v.config.timingAssist,
         costly: v.struggle.hasTrait(StruggleTrait.costly),
-        incomingDamagePercent: StruggleTuning.incomingDamagePercent(v.struggle),
+        incomingDamagePercent: StruggleTuning.incomingDamagePercent(v.struggle) * (v.config.easy ? FightTuning.easyIncomingPercent : 100) ~/ 100,
         struggleDamageTakenPercent: StruggleAi.damageTakenPercent(v.struggle, v.history),
       ),
     );

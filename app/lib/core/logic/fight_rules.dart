@@ -16,6 +16,11 @@ abstract final class FightTuning {
   /// lasts a minute or more rather than a few exchanges.
   static const int easyWeightFactor = 8;
 
+  /// The percent of the usual incoming damage in the one-tap game, where the
+  /// boxer answers by himself. The usual numbers are tuned for a player who
+  /// times every block by hand.
+  static const int easyIncomingPercent = 15;
+
   /// Starting Stamina in the one-tap game, so it never runs out.
   static const int endlessStamina = 100000;
 

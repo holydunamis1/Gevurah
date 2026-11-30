@@ -114,7 +114,7 @@ class GoogleAdsDriver implements AdsDriver {
 }
 
 /// Interstitial and rewarded ads. Nothing starts until consent allows it. An
-/// interstitial also needs ads not removed and the 10-minute gap; a rewarded
+/// interstitial also needs ads not removed and the 5-minute gap; a rewarded
 /// ad stays available after Remove Ads. Any failure only means no ad.
 class AdService implements AdsPort {
   AdService({
@@ -125,6 +125,7 @@ class AdService implements AdsPort {
     this.clock = const SystemClock(),
     this.log,
     this.gap = AppConfig.interstitialGap,
+    this.firstSession = false,
   }) : _startedAt = clock.now();
 
   final AdsDriver driver;
@@ -136,6 +137,9 @@ class AdService implements AdsPort {
   final ClockPort clock;
   final LogPort? log;
   final Duration gap;
+
+  /// True during the very first session after install: no interstitial then.
+  final bool firstSession;
 
   final DateTime _startedAt;
   DateTime? _lastInterstitial;
@@ -183,7 +187,7 @@ class AdService implements AdsPort {
 
   @override
   Future<bool> showInterstitial() async {
-    if (!_interstitialReady || !_interstitialAllowed) {
+    if (!_interstitialReady || !_interstitialAllowed || firstSession) {
       return false;
     }
     final DateTime now = clock.now();

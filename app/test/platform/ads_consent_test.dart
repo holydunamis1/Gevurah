@@ -176,7 +176,8 @@ void main() {
     late bool removed;
     late FakeLog log;
 
-    AdService make() => AdService(
+    AdService make({bool firstSession = false}) => AdService(
+          firstSession: firstSession,
           driver: driver,
           unitIds: AdUnitIds.androidTest,
           canRequestAds: () => consent,
@@ -233,19 +234,27 @@ void main() {
       expect(await s.showRewarded(), true);
     });
 
-    test('the 10-minute gap counts from app start, then from the last ad', () async {
+    test('the 5-minute gap counts from app start, then from the last ad', () async {
       final AdService s = make();
       await s.loadInterstitial();
       expect(await s.showInterstitial(), false, reason: 'too soon after start');
-      clock.current = clock.current.add(const Duration(minutes: 10));
+      clock.current = clock.current.add(const Duration(minutes: 5));
       await s.loadInterstitial();
       expect(await s.showInterstitial(), true);
       await s.loadInterstitial();
-      clock.current = clock.current.add(const Duration(minutes: 9, seconds: 59));
+      clock.current = clock.current.add(const Duration(minutes: 4, seconds: 59));
       expect(await s.showInterstitial(), false);
       clock.current = clock.current.add(const Duration(seconds: 2));
       expect(await s.showInterstitial(), true);
       expect(driver.shownInterstitials, 2);
+    });
+
+    test('the first session after install never shows an interstitial', () async {
+      final AdService s = make(firstSession: true);
+      clock.current = clock.current.add(const Duration(minutes: 30));
+      await s.loadInterstitial();
+      expect(await s.showInterstitial(), false);
+      expect(driver.shownInterstitials, 0);
     });
 
     test('showing needs a loaded ad and still-valid consent and entitlement', () async {

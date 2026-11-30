@@ -39,6 +39,8 @@ class AppRuntime {
   final FatalErrorHost fatal;
 }
 
+const String _installKey = 'first_launch_at';
+
 /// Builds the real adapters and the providers, and starts them up.
 Future<AppRuntime> buildRuntime() async {
   const SystemClock clock = SystemClock();
@@ -54,6 +56,13 @@ Future<AppRuntime> buildRuntime() async {
   final AudioService audio = AudioService(log: log);
   final ConsentService consent = ConsentService();
 
+  // The first session after install gets no interstitial: the marker is
+  // written now, so the next launch is not the first.
+  final bool firstSession = await storage.readString(_installKey) == null;
+  if (firstSession) {
+    await storage.writeString(_installKey, clock.now().toIso8601String());
+  }
+
   late final AppProviders providers;
   final AdService ads = AdService(
     driver: GoogleAdsDriver(),
@@ -62,6 +71,7 @@ Future<AppRuntime> buildRuntime() async {
     adsRemoved: () => providers.entitlement.value.adsRemoved,
     clock: clock,
     log: log,
+    firstSession: firstSession,
   );
   providers = AppProviders.create(
     storage: storage,

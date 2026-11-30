@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import '../core/catalog/card_catalog.dart';
 import '../core/catalog/struggle_catalog.dart';
-import '../core/logic/fight_rules.dart';
 import '../core/logic/progression_rules.dart';
 import '../core/models/daily_challenge.dart';
 import '../core/models/fight_config.dart';
@@ -22,7 +21,6 @@ import '../widgets/primary_button.dart';
 import '../widgets/screen_frame.dart';
 import '../widgets/section_header.dart';
 import 'parts/app_ad_slot.dart';
-import 'parts/reward_offer.dart';
 import 'parts/verse_block.dart';
 
 /// Who the player is about to face: its name, its tell, a verse, and the
@@ -57,15 +55,8 @@ class OpponentCardScreen extends StatefulWidget {
 }
 
 class _OpponentCardScreenState extends State<OpponentCardScreen> {
-  bool _extraBreath = false;
-  bool _extraStamina = false;
-
   String get struggleId => widget.struggleId;
   FightMode get mode => widget.mode;
-
-  /// Rewarded offers are never made for the Daily Bout (it must be the same
-  /// for everyone) or for Training.
-  bool get _offersRewards => mode != FightMode.daily && mode != FightMode.training;
 
   void _start(AppProviders app) {
     final Loadout loadout = app.loadout.value.loadout;
@@ -78,8 +69,6 @@ class _OpponentCardScreenState extends State<OpponentCardScreen> {
         stance: loadout.stance,
         seed: seed,
         difficulty: widget.difficulty,
-        extraBreath: _extraBreath ? 1 : 0,
-        extraStamina: _extraStamina ? FightTuning.rewardStamina : 0,
         timingAssist: app.settings.settings.timingAssist,
       ),
       daily: widget.daily,
@@ -125,7 +114,6 @@ class _OpponentCardScreenState extends State<OpponentCardScreen> {
               for (final String id in loadout.cardIds) _cardRow(l, id),
               AppRow(label: l.opponentStance(l.stanceName(loadout.stance)), leadingIcon: AppIcons.guard, showChevron: false),
               AppRow(label: l.opponentChange, onPressed: widget.onChangeCards),
-              if (_offersRewards) ..._rewardRows(l, app),
                   ],
                 ),
               ),
@@ -138,20 +126,6 @@ class _OpponentCardScreenState extends State<OpponentCardScreen> {
         },
       ),
     );
-  }
-
-  List<Widget> _rewardRows(AppLocalizations l, AppProviders app) {
-    return <Widget>[
-      if (_extraBreath)
-        AppRow(label: l.rewardBreathReady, leadingIcon: AppIcons.breath, showChevron: false)
-      else
-        RewardOffer(label: l.rewardBreath, icon: AppIcons.breath, run: app.rewards.watch, onEarned: () => setState(() => _extraBreath = true)),
-      if (mode == FightMode.endurance)
-        if (_extraStamina)
-          AppRow(label: l.rewardStaminaReady, leadingIcon: AppIcons.breath, showChevron: false)
-        else
-          RewardOffer(label: l.rewardStamina, icon: AppIcons.breath, run: app.rewards.watch, onEarned: () => setState(() => _extraStamina = true)),
-    ];
   }
 
   Widget _cardRow(AppLocalizations l, String id) {

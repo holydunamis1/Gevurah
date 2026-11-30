@@ -18,5 +18,5 @@ abstract final class AppConfig {
   static const String flagsUrl = '';
 
   /// At most one interstitial in this time, counted from the last one or from app start.
-  static const Duration interstitialGap = Duration(minutes: 10);
+  static const Duration interstitialGap = Duration(minutes: 5);
 }

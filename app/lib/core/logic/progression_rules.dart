@@ -89,16 +89,12 @@ abstract final class ProgressionRules {
 
   static bool _won(Progress p, String id) => (p.bouts[id]?.wins ?? 0) > 0;
 
-  /// Unlocks. Career runs in order: a struggle opens once the one before it is
-  /// won. Trials open after tier 1, Sparring after the first win, Endurance
+  /// Unlocks. Every career fight is open from the start. Trials open after tier 1, Sparring after the first win, Endurance
   /// after tier 2. Trials run in order too.
   static Unlocks unlocksFor(Progress p) {
     final List<String> career = <String>[];
-    for (int i = 0; i < StruggleCatalog.career.length; i++) {
-      final StruggleDef s = StruggleCatalog.career[i];
-      if (i == 0 || _won(p, StruggleCatalog.career[i - 1].id)) {
-        career.add(s.id);
-      }
+    for (final StruggleDef s in StruggleCatalog.career) {
+      career.add(s.id);
     }
     final List<int> tiers = tiersClearedFor(p);
     final bool trials = tiers.contains(1);

@@ -346,7 +346,7 @@ class FightController {
       _lastTapSound = now;
       final AudioPort? a = audio;
       if (a != null) {
-        unawaited(a.play(GameTuning.soundHit, volume: 0.5));
+        unawaited(a.play(guarded ? GameTuning.soundGuard : GameTuning.soundPunch, volume: guarded ? 0.45 : 0.7));
       }
     }
     _emit(PlayerPunched(left: left, blocked: guarded));
@@ -365,8 +365,8 @@ class FightController {
     powerNotifier.value = 0;
     fight.punch(_atLeastOne((v.state.startingWeight * GameTuning.superPercent / 100).round()));
     _haptic(HapticKind.perfect);
-    _sound(GameTuning.soundHit);
-    _sound(GameTuning.soundPerfect);
+    _sound(GameTuning.soundSuper);
+    _sound(GameTuning.soundCrowd);
     _emit(const PowerPunched());
     _afterPunch();
   }
@@ -387,6 +387,7 @@ class FightController {
       _response = null;
       _opening = null;
       _sound(GameTuning.soundDefeat);
+      _sound(GameTuning.soundCrowd);
       _pause(PauseReason.finished);
     }
   }
@@ -490,7 +491,7 @@ class FightController {
     }
     if (record.outcome.damageTaken > 0) {
       _haptic(HapticKind.hit);
-      _sound(GameTuning.soundHit);
+      _sound(GameTuning.soundHitTaken);
     } else if (record.counter != OpeningAction.none && record.outcome.damageDealt > 0) {
       _haptic(HapticKind.hit);
       _sound(record.counter == OpeningAction.combo ? GameTuning.soundPerfect : GameTuning.soundHit);
@@ -539,6 +540,7 @@ class FightController {
       return;
     }
     _guardUntil = now + GameTuning.guardMs;
+    _sound(GameTuning.soundGuardUp);
     _emit(const GuardRaised(GameTuning.guardMs));
   }
 

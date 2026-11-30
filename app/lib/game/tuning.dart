@@ -124,6 +124,11 @@ abstract final class GameTuning {
   static const String soundWin = 'win';
   static const String soundLose = 'lose';
   static const String soundMusic = 'music';
+  static const String soundPunch = 'punch';
+  static const String soundHitTaken = 'hit_taken';
+  static const String soundSuper = 'super';
+  static const String soundGuardUp = 'guard_up';
+  static const String soundCrowd = 'crowd';
   static const List<String> allSounds = <String>[
     soundTell,
     soundTellHeavy,
@@ -139,6 +144,11 @@ abstract final class GameTuning {
     soundWin,
     soundLose,
     soundMusic,
+    soundPunch,
+    soundHitTaken,
+    soundSuper,
+    soundGuardUp,
+    soundCrowd,
   ];
 
   /// The tell's sound by move. A fake and a bait sound like the strike they

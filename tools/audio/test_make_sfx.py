@@ -6,7 +6,7 @@ from pathlib import Path
 
 import make_sfx
 
-EXPECTED = {"tell", "tell_heavy", "tell_flurry", "hit", "perfect", "guard", "slip", "down", "defeat", "count", "bell", "win", "lose", "music"}
+EXPECTED = {"tell", "tell_heavy", "tell_flurry", "hit", "perfect", "guard", "slip", "down", "defeat", "count", "bell", "win", "lose", "music", "punch", "hit_taken", "super", "guard_up", "crowd"}
 
 
 def digest(folder):

@@ -76,6 +76,14 @@ def build(rng):
     s["bell"] = mix(voice(1200, 700, 0.6, 3.5, harm=(1.0, 0.7, 0.5)), voice(1800, 500, 0.3, 5))
     s["win"] = mix(*(delay(voice(f, 260 if k < 3 else 700, 0.55, 3.0 if k < 3 else 2.0), 130 * k) for k, f in enumerate((523, 659, 784, 1047))))
     s["lose"] = mix(*(delay(voice(f, 380, 0.5, 3.0), 200 * k) for k, f in enumerate((440, 392, 349, 262))))
+    s["punch"] = mix(voice(200, 90, 0.8, 14, end_freq=90), noise(60, rng, 0.5, 14, 0.5))
+    s["hit_taken"] = mix(voice(150, 260, 0.95, 6, end_freq=60), noise(200, rng, 0.8, 7, 0.6), voice(90, 300, 0.6, 5))
+    s["super"] = mix(
+        [x * (i / 3300) for i, x in enumerate(noise(150, rng, 0.6, 0.0, 0.85))],
+        delay(mix(voice(120, 380, 1.0, 4, end_freq=45), noise(260, rng, 0.9, 6, 0.4), voice(1800, 90, 0.4, 14)), 150),
+    )
+    s["guard_up"] = mix(voice(1100, 110, 0.5, 9, end_freq=1500), delay(voice(1500, 110, 0.5, 9, end_freq=1900), 90))
+    s["crowd"] = [x * math.sin(math.pi * i / 26000) for i, x in enumerate(mix(noise(1180, rng, 0.8, 0.0, 0.88), noise(1180, rng, 0.5, 0.0, 0.5)))]
     s["music"] = music()
     return s
 

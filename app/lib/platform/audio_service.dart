@@ -21,14 +21,34 @@ class FlameAudioDriver implements AudioDriver {
     FlameAudio.audioCache.prefix = '';
   }
 
+  /// Short effects play from a pool of ready players, so a tap or a hit has no
+  /// start-up delay and overlapping sounds do not cut each other off. The long
+  /// music file is only cached.
+  static const int _poolPlayers = 4;
+  final Map<String, AudioPool> _pools = <String, AudioPool>{};
+
   @override
   Future<void> load(List<String> paths) async {
-    await FlameAudio.audioCache.loadAll(paths);
+    for (final String path in paths) {
+      if (_pools.containsKey(path)) {
+        continue;
+      }
+      if (path.contains('music')) {
+        await FlameAudio.audioCache.load(path);
+      } else {
+        _pools[path] = await FlameAudio.createPool(path, minPlayers: 1, maxPlayers: _poolPlayers);
+      }
+    }
   }
 
   @override
   Future<void> play(String path, double volume) async {
-    await FlameAudio.play(path, volume: volume);
+    final AudioPool? pool = _pools[path];
+    if (pool != null) {
+      await pool.start(volume: volume);
+    } else {
+      await FlameAudio.play(path, volume: volume);
+    }
   }
 
   @override
@@ -54,20 +74,33 @@ class AudioService implements AudioPort {
   final String extension;
 
   bool _muted = false;
+  final Set<String> _loaded = <String>{};
 
   String _path(String id) => '$basePath$id$extension';
 
-  Future<void> _safe(String what, Future<void> Function() action) async {
+  Future<bool> _safe(String what, Future<void> Function() action) async {
     try {
       await action();
+      return true;
     } on Object catch (e) {
       debugPrint('GevurahAudio: $what failed: $e');
       log?.log(LogLevel.warning, 'Audio $what failed', error: e);
+      return false;
     }
   }
 
   @override
-  Future<void> preload(List<String> ids) => _safe('preload', () => _driver.load(ids.map(_path).toList()));
+  Future<void> preload(List<String> ids) async {
+    final List<String> fresh = ids.where((String id) => !_loaded.contains(id)).toList();
+    if (fresh.isEmpty) {
+      return;
+    }
+    _loaded.addAll(fresh);
+    final bool ok = await _safe('preload', () => _driver.load(fresh.map(_path).toList()));
+    if (!ok) {
+      _loaded.removeAll(fresh);
+    }
+  }
 
   @override
   Future<void> play(String id, {double volume = 1}) async {

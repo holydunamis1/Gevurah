@@ -112,6 +112,9 @@ class _GevurahAppState extends State<GevurahApp> {
     unawaited(_openDailyIfColdStart());
     app.locale.addListener(_syncReminder);
     _syncReminder();
+    // The fight sounds load in the background once the first screen is up, so
+    // the first bout starts with every sound ready.
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(app.audio?.preload(GameTuning.allSounds) ?? Future<void>.value()));
   }
 
   @override

@@ -120,6 +120,7 @@ void main() {
   test('every one of the 26 opponents: who wins, and how long the bout lasts', () async {
     final StringBuffer table = StringBuffer();
     final List<String> problems = <String>[];
+    int tier4Casual = 0;
     for (final StruggleDef s in StruggleCatalog.all) {
       final Map<String, _Result> byBot = <String, _Result>{};
       for (final _Bot b in <_Bot>[skilled, casual, tapOnly, idle]) {
@@ -143,11 +144,19 @@ void main() {
       if (s.tier == 4 && byBot['tapOnly']!.won) {
         problems.add('${s.id}: tapping alone should not win the last tier');
       }
+      if (s.tier == 4 && byBot['casual']!.won) {
+        tier4Casual++;
+      }
+      if (byBot['skilled']!.resolve < 30) {
+        problems.add('${s.id}: a skilled player ends with only ${byBot['skilled']!.resolve} Resolve');
+      }
       if (s.tier <= 2 && !byBot['casual']!.won) {
         problems.add('${s.id}: a casual player (tap and block half) should win tiers 1-2');
       }
     }
+    if (tier4Casual < 3) {
+      problems.add('a casual player wins only $tier4Casual of 4 last-tier bouts');
+    }
     expect(problems, isEmpty, reason: '\n$table');
-    expect(true, isFalse, reason: 'diagnostic table (remove once tuned)\n$table');
   }, timeout: const Timeout(Duration(minutes: 8)));
 }

@@ -62,7 +62,8 @@ void main() {
       }
       await save('portrait_anger', 360, 640, (ui.Canvas c) => scene(c, 360, 640, 'anger', FighterPose.jab, (Shadow s) => s.lunge()));
       await save('tell_pride', 800, 360, (ui.Canvas c) => scene(c, 800, 360, 'pride', FighterPose.guard, (Shadow s) => s.tell(0.9)));
-      await save('open_doubt', 800, 360, (ui.Canvas c) => scene(c, 800, 360, 'doubt', FighterPose.combo, (Shadow s) => s.open(true)));
+      await save('guard_doubt', 800, 360, (ui.Canvas c) => scene(c, 800, 360, 'doubt', FighterPose.combo, (Shadow s) => s.guard(true)));
+      await save('hit_player', 800, 360, (ui.Canvas c) => scene(c, 800, 360, 'fear', FighterPose.hit, (Shadow s) => s.lunge()));
       await save('down_giving_up', 800, 360, (ui.Canvas c) => scene(c, 800, 360, 'giving_up', FighterPose.idle, (Shadow s) => s.knockDown()));
     });
   }, skip: !on);

@@ -48,16 +48,16 @@ void main() {
   final List<String> trials = <String>[for (final s in StruggleCatalog.trials) s.id];
 
   group('JourneyMapScreen', () {
-    testWidgets('a new player can open only the first struggle', (WidgetTester t) async {
+    testWidgets('a new player can open any struggle', (WidgetTester t) async {
       final Rigging r = await makeApp();
       final List<String> opened = <String>[];
       await t.pumpWidget(host(r.app, JourneyMapScreen(onOpen: opened.add, onBack: () {})));
       expect(find.text('TIER 1'), findsOneWidget);
-      expect(find.text('Ready'), findsOneWidget);
+      expect(find.text('Ready'), findsWidgets);
       await t.tap(find.text('Fear'));
       expect(opened, <String>[career.first]);
       await t.tap(find.text('Worry'));
-      expect(opened.length, 1);
+      expect(opened.length, 2);
     });
 
     testWidgets('overcome struggles show stars and a cleared tier is marked', (WidgetTester t) async {

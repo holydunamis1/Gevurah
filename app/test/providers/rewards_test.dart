@@ -144,51 +144,13 @@ void main() {
           OpponentCardScreen(struggleId: StruggleCatalog.career.first.id, mode: mode, onStart: () => log.add('start'), onChangeCards: () {}, onBack: () {}),
         );
 
-    testWidgets('the opponent card offers extra Breath and starts with it once earned', (WidgetTester t) async {
+    testWidgets('the opponent card no longer offers Extra Breath or Stamina', (WidgetTester t) async {
       final Rigging r = await makeApp();
-      final List<String> log = <String>[];
-      await t.pumpWidget(card(r.app, FightMode.journey, log));
-      await t.pump();
-      await t.pump();
-      await t.scrollUntilVisible(find.text('Extra Breath for this bout'), 200, scrollable: find.byType(Scrollable).first);
-      await t.ensureVisible(find.text('Extra Breath for this bout'));
-      await t.pumpAndSettle();
-      await t.tap(find.text('Extra Breath for this bout'));
-      await t.pump();
-      await t.pump();
-      expect(find.text('Extra Breath ready'), findsOneWidget);
-      await t.tap(find.text('Start bout'));
-      expect(r.app.fight.value!.config.extraBreath, 1);
-      expect(r.app.fight.value!.state.player.breathCharges, 2);
-    });
-
-    testWidgets('a failed ad grants nothing and says so', (WidgetTester t) async {
-      final Rigging r = await makeApp();
-      r.ads.rewardEarned = false;
       await t.pumpWidget(card(r.app, FightMode.journey, <String>[]));
       await t.pump();
       await t.pump();
-      await t.scrollUntilVisible(find.text('Extra Breath for this bout'), 200, scrollable: find.byType(Scrollable).first);
-      await t.ensureVisible(find.text('Extra Breath for this bout'));
-      await t.pumpAndSettle();
-      await t.tap(find.text('Extra Breath for this bout'));
-      await t.pump();
-      await t.pump();
-      expect(find.text('No reward this time. The ad did not finish.'), findsOneWidget);
-      expect(find.text('Extra Breath ready'), findsNothing);
-    });
-
-    testWidgets('no offers for the Daily Bout or without consent', (WidgetTester t) async {
-      final Rigging r = await makeApp();
-      await t.pumpWidget(card(r.app, FightMode.daily, <String>[]));
-      await t.pump();
-      await t.pump();
       expect(find.text('Extra Breath for this bout'), findsNothing);
-      final Rigging none = await makeApp(consent: FakeConsent(const ConsentState(canRequestAds: false, privacyOptionsRequired: false)));
-      await t.pumpWidget(card(none.app, FightMode.journey, <String>[]));
-      await t.pump();
-      await t.pump();
-      expect(find.text('Extra Breath for this bout'), findsNothing);
+      expect(find.text('Start with +20 Stamina'), findsNothing);
     });
 
     testWidgets('after a loss one earned retry starts a fresh bout, and a retry cannot be retried', (WidgetTester t) async {

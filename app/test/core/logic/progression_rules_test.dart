@@ -81,18 +81,18 @@ void main() {
   });
 
   group('unlocks', () {
-    test('a new player has only the first struggle, daily and training', () {
+    test('a new player has every career fight, daily and training', () {
       final Unlocks u = ProgressionRules.unlocksFor(fresh());
-      expect(u.careerOpen, <String>[StruggleCatalog.career.first.id]);
+      expect(u.careerOpen, StruggleCatalog.career.map((StruggleDef d) => d.id).toList());
       expect(u.trialsOpen, false);
       expect(u.sparringOpen, false);
       expect(u.enduranceOpen, false);
       expect(u.dailyOpen && u.trainingOpen, true);
     });
 
-    test('career opens one struggle at a time', () {
+    test('career is open from the start', () {
       final Progress p = winAll(fresh(), StruggleCatalog.career.take(2));
-      expect(ProgressionRules.unlocksFor(p).careerOpen.length, 3);
+      expect(ProgressionRules.unlocksFor(p).careerOpen.length, StruggleCatalog.career.length);
       expect(ProgressionRules.unlocksFor(p).sparringOpen, true);
     });
 
@@ -112,7 +112,7 @@ void main() {
       final String first = StruggleCatalog.career.first.id;
       final String second = StruggleCatalog.career[1].id;
       expect(ProgressionRules.canFight(p, FightMode.journey, first), true);
-      expect(ProgressionRules.canFight(p, FightMode.journey, second), false);
+      expect(ProgressionRules.canFight(p, FightMode.journey, second), true);
       expect(ProgressionRules.canFight(p, FightMode.sparring, first), false);
       expect(ProgressionRules.canFight(p, FightMode.trials, StruggleCatalog.trials.first.id), false);
       expect(ProgressionRules.canFight(p, FightMode.endurance, first), false);

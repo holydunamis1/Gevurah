@@ -235,13 +235,13 @@ void main() {
       expect(log, <String>['start', 'cards', 'back']);
     });
 
-    testWidgets('a struggle that is not open cannot be started', (WidgetTester t) async {
+    testWidgets('every career fight can be started from the first launch', (WidgetTester t) async {
       final Rigging r = await makeApp();
       final List<String> log = <String>[];
       await t.pumpWidget(opponent(r.app, second, log));
-      await t.tap(find.text('Start bout'), warnIfMissed: false);
-      expect(log, isEmpty);
-      expect(r.app.fight.value, isNull);
+      await t.tap(find.text('Start bout'));
+      expect(log, <String>['start']);
+      expect(r.app.fight.value!.struggle.id, second);
     });
 
     testWidgets('equipped cards are listed and large text and right-to-left render', (WidgetTester t) async {

@@ -25,7 +25,7 @@ void main() {
 
   test('config holds the locked values', () {
     expect(AppConfig.supportEmail, 'stmakarios@gmail.com');
-    expect(AppConfig.interstitialGap, const Duration(minutes: 10));
+    expect(AppConfig.interstitialGap, const Duration(minutes: 5));
     expect(AppConfig.flagsUrl.isEmpty || AppConfig.flagsUrl.startsWith('https://'), true);
   });
 }

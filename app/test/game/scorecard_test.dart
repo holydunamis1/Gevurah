@@ -96,14 +96,19 @@ void main() {
 }
 
 void hintTests() {
-  testWidgets('the first-fight hints draw their words and take no touches', (WidgetTester t) async {
-    final Rigging r = await makeApp();
-    for (final (FightHintKind, String) k in <(FightHintKind, String)>[(FightHintKind.tap, 'TAP HERE'), (FightHintKind.block, 'HOLD BLOCK')]) {
+  for (final (FightHintKind, String) k in <(FightHintKind, String)>[(FightHintKind.tap, 'TAP HERE'), (FightHintKind.block, 'HOLD BLOCK')]) {
+    testWidgets('the ${k.$1.name} hint draws its words and takes no touches', (WidgetTester t) async {
+      final Rigging r = await makeApp();
       await t.pumpWidget(host(r.app, FightHint(kind: k.$1, tapLabel: 'TAP HERE', blockLabel: 'HOLD BLOCK')));
       await t.pump(const Duration(milliseconds: 300));
+      expect(t.takeException(), isNull);
       expect(find.text(k.$2), findsOneWidget);
       expect(find.byType(IgnorePointer), findsWidgets);
-    }
+    });
+  }
+
+  testWidgets('no hint draws nothing', (WidgetTester t) async {
+    final Rigging r = await makeApp();
     await t.pumpWidget(host(r.app, const FightHint(kind: FightHintKind.none, tapLabel: 'TAP HERE', blockLabel: 'HOLD BLOCK')));
     expect(find.text('TAP HERE'), findsNothing);
     expect(find.text('HOLD BLOCK'), findsNothing);

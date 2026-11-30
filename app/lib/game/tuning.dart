@@ -41,6 +41,11 @@ abstract final class GameTuning {
 
   /// Good taps credited when Second wind gets the player back up.
   static const int secondWindTaps = 6;
+
+  /// The bell rings by itself this long after the screen opens, or after the
+  /// Second wind ad ends.
+  static const int preBellMs = 4000;
+  static const int preBellAfterAdMs = 1200;
   static const int guardTapPercent = 15;
 
   /// How many taps wear down the opponent of each tier (1 to 4) when none is

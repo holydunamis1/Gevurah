@@ -1454,5 +1454,13 @@
   "fightScoreFoe": "Foe",
   "@fightScoreFoe": {
     "description": "The opponent's side of the live score"
+  },
+  "fightSecondWind": "Second wind",
+  "@fightSecondWind": {
+    "description": "Chip before the bell: watch an ad to get up once, for free, if knocked down"
+  },
+  "fightSecondWindReady": "Second wind ready",
+  "@fightSecondWindReady": {
+    "description": "Shown on the chip once the ad was watched"
   }
 }

@@ -474,6 +474,34 @@ void main() {
       expect(asked.last, FightScreen.menuOrientations);
     });
 
+    testWidgets('before the bell a Second wind chip is offered; the ad arms it, and the bell rings by itself', (WidgetTester t) async {
+      final Rigging r = await makeApp();
+      r.app.fight.start(journeyConfig(first).copyWith(easy: true));
+      await t.pumpWidget(host(r.app, FightScreen(onFinished: () {}, onLeave: () {}, setOrientations: (List<DeviceOrientation> o) async {}), size: const Size(740, 360)));
+      await t.pump(const Duration(milliseconds: 100));
+      expect(find.text('Second wind · Ad'), findsOneWidget);
+      await t.tap(find.text('Second wind · Ad'));
+      await t.pump();
+      await t.pump();
+      expect(find.text('Second wind ready'), findsOneWidget);
+      await t.pump(const Duration(seconds: 5));
+      expect(find.textContaining('Second wind'), findsNothing, reason: 'the bell has rung');
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('without the tap the chip goes at the bell after about four seconds', (WidgetTester t) async {
+      final Rigging r = await makeApp();
+      r.app.fight.start(journeyConfig(first).copyWith(easy: true));
+      await t.pumpWidget(host(r.app, FightScreen(onFinished: () {}, onLeave: () {}, setOrientations: (List<DeviceOrientation> o) async {}), size: const Size(740, 360)));
+      await t.pump(const Duration(milliseconds: 100));
+      expect(find.text('Second wind · Ad'), findsOneWidget);
+      await t.pump(const Duration(seconds: 3));
+      expect(find.text('Second wind · Ad'), findsOneWidget);
+      await t.pump(const Duration(seconds: 2));
+      expect(find.text('Second wind · Ad'), findsNothing);
+      expect(t.takeException(), isNull);
+    });
+
     testWidgets('pause offers resume, and leaving asks first then records nothing', (WidgetTester t) async {
       final Rigging r = await makeApp();
       r.app.fight.start(journeyConfig(first));

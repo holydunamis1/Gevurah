@@ -12,6 +12,7 @@ import '../core/models/settings_model.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_helpers.dart';
 import '../game/tuning.dart';
+import '../providers/rewards_provider.dart';
 import '../game/boxing_game.dart';
 import '../game/fight_arena.dart';
 import '../game/fight_controller.dart';
@@ -76,6 +77,48 @@ class _FightScreenState extends State<FightScreen> {
   bool _sheetOpen = false;
   _LessonEnd _lessonEnd = _LessonEnd.none;
 
+  /// Before the bell: the "Second wind" chip is offered for a few seconds.
+  bool _preBell = false;
+  bool _windReady = false;
+  bool _windWorking = false;
+  Timer? _bellTimer;
+
+  void _ring() {
+    _bellTimer?.cancel();
+    if (!mounted || _controller == null) {
+      return;
+    }
+    if (_preBell) {
+      setState(() => _preBell = false);
+    }
+    _controller!.begin();
+  }
+
+  Future<void> _watchWind() async {
+    if (_windWorking || _windReady) {
+      return;
+    }
+    _bellTimer?.cancel();
+    setState(() => _windWorking = true);
+    RewardResult result = RewardResult.notEarned;
+    try {
+      result = await _app!.rewards.watch();
+    } on Object {
+      result = RewardResult.notEarned;
+    }
+    if (!mounted) {
+      return;
+    }
+    if (result == RewardResult.earned) {
+      _controller?.secondWind = true;
+    }
+    setState(() {
+      _windWorking = false;
+      _windReady = result == RewardResult.earned;
+    });
+    _bellTimer = Timer(Duration(milliseconds: _windReady ? GameTuning.preBellAfterAdMs : GameTuning.preBellMs), _ring);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -106,8 +149,21 @@ class _FightScreenState extends State<FightScreen> {
     if (widget.lesson != null) {
       app.fight.addListener(_checkLesson);
     }
+    final FightView? first = app.fight.value;
+    final bool offerWind = widget.lesson == null &&
+        first != null &&
+        first.config.easy &&
+        !first.config.isRetry &&
+        (first.config.mode == FightMode.journey || first.config.mode == FightMode.trials || first.config.mode == FightMode.sparring) &&
+        app.rewards.available;
+    _preBell = offerWind;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
+      if (!mounted) {
+        return;
+      }
+      if (offerWind) {
+        _bellTimer = Timer(const Duration(milliseconds: GameTuning.preBellMs), _ring);
+      } else {
         c.begin();
       }
     });
@@ -277,6 +333,25 @@ class _FightScreenState extends State<FightScreen> {
                   ),
                 ),
               ),
+            if (_preBell)
+              Positioned(
+                bottom: Sp.xl,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _windReady || _windWorking ? null : _watchWind,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: theme.palette.bgSecondary, borderRadius: BorderRadius.circular(Radii.chip), border: Border.all(color: theme.palette.accent, width: Strokes.hairline)),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: Sp.lg, vertical: Sp.md),
+                        child: Text(_windReady ? l.fightSecondWindReady : '${l.fightSecondWind} · ${l.rewardAdTag}', style: theme.text.callout),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             if (_pause == _Pause.corner)
               ListenableBuilder(
                 listenable: app.fight,
@@ -312,6 +387,7 @@ class _FightScreenState extends State<FightScreen> {
 
   @override
   void dispose() {
+    _bellTimer?.cancel();
     _app?.fight.removeListener(_checkLesson);
     unawaited(_sub?.cancel());
     unawaited(_controller?.dispose());

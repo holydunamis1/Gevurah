@@ -26,6 +26,7 @@ import '../widgets/app_dialog.dart';
 import '../widgets/app_row.dart';
 import '../widgets/bottom_sheet.dart';
 import 'corner_screen.dart';
+import 'parts/fight_hints.dart';
 import 'parts/lesson_parts.dart';
 import 'parts/score_card.dart';
 import 'ten_count_screen.dart';
@@ -83,6 +84,17 @@ class _FightScreenState extends State<FightScreen> {
   bool _windReady = false;
   bool _windWorking = false;
   Timer? _bellTimer;
+
+  /// The first fight's arrows: tap first, then BLOCK at the first wind-up.
+  FightHintKind _hint = FightHintKind.none;
+  bool _hintsOn = false;
+  bool _blockLearned = false;
+
+  void _setHint(FightHintKind k) {
+    if (_hintsOn && _hint != k && mounted) {
+      setState(() => _hint = k);
+    }
+  }
 
   void _ring() {
     _bellTimer?.cancel();
@@ -158,6 +170,10 @@ class _FightScreenState extends State<FightScreen> {
         (first.config.mode == FightMode.journey || first.config.mode == FightMode.trials || first.config.mode == FightMode.sparring) &&
         app.rewards.available;
     _preBell = offerWind;
+    _hintsOn = widget.lesson == null && (first?.config.easy ?? false) && app.progress.value.progress.bouts.isEmpty;
+    if (_hintsOn) {
+      _hint = FightHintKind.tap;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
@@ -212,14 +228,25 @@ class _FightScreenState extends State<FightScreen> {
           setState(() => _pause = _Pause.none);
         }
       case TelegraphStarted():
+        if (!_blockLearned) {
+          _setHint(FightHintKind.block);
+        }
       case ResponseRegistered():
-      case OpeningOpened():
+        _blockLearned = true;
+        _setHint(FightHintKind.none);
       case PlayerPunched():
+        if (_hint == FightHintKind.tap) {
+          _setHint(FightHintKind.none);
+        }
+      case ExchangeResolved():
+        if (_hint == FightHintKind.block) {
+          _setHint(FightHintKind.none);
+        }
+      case OpeningOpened():
       case PowerPunched():
       case GuardRaised():
       case GuardDropped():
       case SecondWindUsed():
-      case ExchangeResolved():
         {}
     }
   }
@@ -334,6 +361,7 @@ class _FightScreenState extends State<FightScreen> {
                   ),
                 ),
               ),
+            FightHint(kind: _preBell ? FightHintKind.none : _hint, tapLabel: l.fightHintTap, blockLabel: l.fightHintBlock),
             if (_preBell)
               Positioned(
                 bottom: Sp.xl,

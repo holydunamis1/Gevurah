@@ -6,6 +6,7 @@ import 'package:gevurah/core/models/stance.dart';
 import 'package:gevurah/game/fight_controller.dart';
 import 'package:gevurah/game/tuning.dart';
 import 'package:gevurah/providers/fight_provider.dart';
+import 'package:gevurah/screens/parts/fight_hints.dart';
 import 'package:gevurah/screens/parts/score_card.dart';
 
 import '../screens/screens_test.dart' show Rigging, host, makeApp;
@@ -16,6 +17,7 @@ class _Clock {
 }
 
 void main() {
+  hintTests();
   test('each round that ends in the corner leaves a card; the bout leaves a final one', () async {
     final Rigging r = await makeApp();
     r.app.fight.start(FightConfig(
@@ -89,5 +91,20 @@ void main() {
     expect(find.text('Final'), findsOneWidget);
     expect(find.text('You 100 - Foe 20'), findsOneWidget);
     expect(find.text('You won on points'), findsOneWidget);
+  });
+}
+
+void hintTests() {
+  testWidgets('the first-fight hints draw their words and take no touches', (WidgetTester t) async {
+    final Rigging r = await makeApp();
+    for (final (FightHintKind, String) k in <(FightHintKind, String)>[(FightHintKind.tap, 'TAP HERE'), (FightHintKind.block, 'HOLD BLOCK')]) {
+      await t.pumpWidget(host(r.app, FightHint(kind: k.$1, tapLabel: 'TAP HERE', blockLabel: 'HOLD BLOCK')));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text(k.$2), findsOneWidget);
+      expect(find.byType(IgnorePointer), findsWidgets);
+    }
+    await t.pumpWidget(host(r.app, const FightHint(kind: FightHintKind.none, tapLabel: 'TAP HERE', blockLabel: 'HOLD BLOCK')));
+    expect(find.text('TAP HERE'), findsNothing);
+    expect(find.text('HOLD BLOCK'), findsNothing);
   });
 }

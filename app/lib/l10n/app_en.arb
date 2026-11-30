@@ -1487,5 +1487,13 @@
   "scorecardDecisionLost": "The decision went against you",
   "@scorecardDecisionLost": {
     "description": "Shown on the result when the three rounds ended without a knockout and the opponent had more points"
+  },
+  "fightHintTap": "TAP HERE",
+  "@fightHintTap": {
+    "description": "Arrow label on the first fight: tap this area to punch"
+  },
+  "fightHintBlock": "HOLD BLOCK",
+  "@fightHintBlock": {
+    "description": "Arrow label on the first fight, pointing at the BLOCK button when the opponent winds up"
   }
 }

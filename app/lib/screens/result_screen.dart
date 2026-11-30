@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../core/catalog/card_catalog.dart';
 import '../core/models/curated_verse.dart';
 import '../core/models/fight_config.dart';
+import '../core/models/fight_state.dart';
 import '../core/models/verse_card_def.dart';
 import '../game/tuning.dart';
 import '../l10n/app_localizations.dart';
@@ -21,6 +22,7 @@ import '../widgets/screen_frame.dart';
 import '../widgets/star_row.dart';
 import 'parts/app_ad_slot.dart';
 import 'parts/reward_offer.dart';
+import 'parts/score_card.dart';
 import 'parts/verse_block.dart';
 
 /// The end of a bout: the outcome, stars, a verse, any card or achievements
@@ -105,6 +107,21 @@ class _ResultScreenState extends State<ResultScreen> {
                 if (f.applied!.after.enduranceBest > f.applied!.before.enduranceBest) Text(l.enduranceNewBest, style: theme.text.callout),
               ] else if (won)
                 StarRow(stars: f.view.stars, label: l.resultStars(f.view.stars)),
+              if (!endurance && f.view.config.easy && f.finalCard != null) ...<Widget>[
+                const SizedBox(height: Sp.lg),
+                ScoreCard(
+                  rows: f.roundCards,
+                  finalRow: f.finalCard,
+                  youLabel: l.fightScoreYou,
+                  foeLabel: l.fightScoreFoe,
+                  locale: app.locale.value,
+                  decision: switch (f.view.state.end) {
+                    FightEnd.decisionWon => l.scorecardDecisionWon,
+                    FightEnd.decisionLost => l.scorecardDecisionLost,
+                    _ => null,
+                  },
+                ),
+              ],
               const SizedBox(height: Sp.lg),
               VerseBlock(load: (verses) => verses.forMoment(won ? VerseMoment.win : VerseMoment.loss, seed: f.view.config.seed)),
               if (card != null) ...<Widget>[

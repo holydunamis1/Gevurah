@@ -27,6 +27,7 @@ import '../widgets/app_row.dart';
 import '../widgets/bottom_sheet.dart';
 import 'corner_screen.dart';
 import 'parts/lesson_parts.dart';
+import 'parts/score_card.dart';
 import 'ten_count_screen.dart';
 
 /// The bout. The arena runs the fight; the corner and the ten-count appear
@@ -361,6 +362,14 @@ class _FightScreenState extends State<FightScreen> {
                     round: now.state.round,
                     stance: now.stance,
                     simple: view.config.easy,
+                    scoreCard: view.config.easy
+                        ? ScoreCard(
+                            rows: <RoundCard>[...app.fight.roundCards, if (app.fight.currentCard != null) app.fight.currentCard!],
+                            youLabel: l.fightScoreYou,
+                            foeLabel: l.fightScoreFoe,
+                            locale: app.locale.value,
+                          )
+                        : null,
                     onStance: app.fight.changeStance,
                     onNextRound: () {
                       app.fight.endCorner();

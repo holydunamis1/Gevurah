@@ -51,6 +51,15 @@ class StanceChange {
   final Stance stance;
 }
 
+/// The score at the end of a round: the player's points and the opponent's.
+class RoundCard {
+  const RoundCard({required this.round, required this.you, required this.foe});
+
+  final int round;
+  final int you;
+  final int foe;
+}
+
 /// One snapshot of a bout in progress, for the screen and the Flame world.
 class FightView {
   const FightView({
@@ -83,7 +92,11 @@ class FightView {
 
 /// What finishing a bout changed, for the result screen.
 class FightFinish {
-  const FightFinish({required this.view, required this.applied, required this.newAchievements});
+  const FightFinish({required this.view, required this.applied, required this.newAchievements, this.roundCards = const <RoundCard>[], this.finalCard});
+
+  /// The score after each round that ended in the corner, and the final score.
+  final List<RoundCard> roundCards;
+  final RoundCard? finalCard;
 
   final FightView view;
 
@@ -106,6 +119,23 @@ class FightProvider extends ValueNotifier<FightView?> {
   Modifiers _modifiers = Modifiers.none;
   FightFinish? _finish;
   DailyChallenge? _daily;
+  final List<RoundCard> _cards = <RoundCard>[];
+
+  /// The score after each round that ended in the corner.
+  List<RoundCard> get roundCards => List<RoundCard>.unmodifiable(_cards);
+
+  /// The score now, as the card of the round in progress (or just ended).
+  RoundCard? get currentCard {
+    final FightView? v = value;
+    if (v == null) {
+      return null;
+    }
+    return RoundCard(
+      round: v.state.round,
+      you: FightRules.playerPoints(v.state.startingWeight, v.state.weight),
+      foe: FightRules.struggleStrength(v.state.player),
+    );
+  }
 
   /// Begins a bout. Returns false if the struggle is unknown.
   bool start(FightConfig config, {DailyChallenge? daily}) {
@@ -115,6 +145,7 @@ class FightProvider extends ValueNotifier<FightView?> {
       return false;
     }
     _finish = null;
+    _cards.clear();
     _daily = config.mode == FightMode.daily ? daily : null;
     _aiRng = SeededRng(config.seed).fork('ai');
     _modifiers = Modifiers.from(cardIds: config.cardIds, stance: config.stance);
@@ -265,6 +296,10 @@ class FightProvider extends ValueNotifier<FightView?> {
     if (v == null || v.state.phase != FightPhase.corner) {
       return;
     }
+    final RoundCard? card = currentCard;
+    if (card != null) {
+      _cards.add(card);
+    }
     _set(FightRules.endCorner(v.state, v.struggle), v.history);
   }
 
@@ -327,7 +362,7 @@ class FightProvider extends ValueNotifier<FightView?> {
       history: v.history,
       todayKey: DailySeed.dateKey(clock.now()),
     );
-    return _finish = FightFinish(view: v, applied: applied, newAchievements: fresh);
+    return _finish = FightFinish(view: v, applied: applied, newAchievements: fresh, roundCards: roundCards, finalCard: currentCard);
   }
 
   /// Leaves the bout without recording anything.

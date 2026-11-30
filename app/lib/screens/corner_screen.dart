@@ -15,7 +15,7 @@ import 'parts/verse_block.dart';
 /// It fills the arena while the bout is paused, and sits side by side with the
 /// verse when the arena is wide (landscape).
 class CornerScreen extends StatelessWidget {
-  const CornerScreen({super.key, required this.round, required this.stance, required this.onStance, required this.onNextRound, this.simple = false});
+  const CornerScreen({super.key, required this.round, required this.stance, required this.onStance, required this.onNextRound, this.simple = false, this.scoreCard});
 
   /// The round that just ended.
   final int round;
@@ -28,6 +28,9 @@ class CornerScreen extends StatelessWidget {
   /// The one-tap game: no stance choice, just the verse and Next round.
   final bool simple;
 
+  /// The score after each round so far.
+  final Widget? scoreCard;
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l = AppLocalizations.of(context);
@@ -38,6 +41,7 @@ class CornerScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
+          if (scoreCard != null) ...<Widget>[scoreCard!, const SizedBox(height: Sp.md)],
           if (!simple) ...<Widget>[
             Text(l.cornerStance, style: theme.text.footnote.copyWith(color: theme.palette.textSecondary)),
             const SizedBox(height: Sp.xs),

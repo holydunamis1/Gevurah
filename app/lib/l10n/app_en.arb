@@ -1462,5 +1462,30 @@
   "fightSecondWindReady": "Second wind ready",
   "@fightSecondWindReady": {
     "description": "Shown on the chip once the ad was watched"
+  },
+  "scorecardTitle": "Scorecard",
+  "@scorecardTitle": {
+    "description": "Heading of the round-by-round score"
+  },
+  "scorecardRound": "After round {round}",
+  "@scorecardRound": {
+    "description": "A row of the scorecard: the score when this round ended",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "scorecardFinal": "Final",
+  "@scorecardFinal": {
+    "description": "The last row of the scorecard"
+  },
+  "scorecardDecisionWon": "You won on points",
+  "@scorecardDecisionWon": {
+    "description": "Shown on the result when the three rounds ended without a knockout and the player had more points"
+  },
+  "scorecardDecisionLost": "The decision went against you",
+  "@scorecardDecisionLost": {
+    "description": "Shown on the result when the three rounds ended without a knockout and the opponent had more points"
   }
 }

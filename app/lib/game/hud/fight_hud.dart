@@ -124,7 +124,13 @@ class FightHud extends StatelessWidget {
                               runSpacing: Sp.xs,
                               children: <Widget>[
                                 AppChip(label: '${labels.roundLabel(s.round)}  ${_clock(v)}'),
-                                AppChip(label: '${labels.scoreYou} ${formatNumber(FightRules.playerPoints(s.startingWeight, s.weight), locale)} - ${labels.scoreFoe} ${formatNumber(FightRules.struggleStrength(p), locale)}'),
+                                _ScoreChip(
+                                  you: FightRules.playerPoints(s.startingWeight, s.weight),
+                                  foe: FightRules.struggleStrength(p),
+                                  youLabel: labels.scoreYou,
+                                  foeLabel: labels.scoreFoe,
+                                  locale: locale,
+                                ),
                               ],
                             )
                           : AppChip(label: labels.roundLabel(s.round)),
@@ -379,6 +385,78 @@ class _BreathButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The live score, "You N - Foe N". When either number goes up a "+N" rises
+/// from the chip: green for the player's points, red for the opponent's.
+class _ScoreChip extends StatefulWidget {
+  const _ScoreChip({required this.you, required this.foe, required this.youLabel, required this.foeLabel, required this.locale});
+
+  final int you;
+  final int foe;
+  final String youLabel;
+  final String foeLabel;
+  final String locale;
+
+  @override
+  State<_ScoreChip> createState() => _ScoreChipState();
+}
+
+class _ScoreChipState extends State<_ScoreChip> with TickerProviderStateMixin {
+  late final AnimationController _youPop = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+  late final AnimationController _foePop = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+  int _youGain = 0;
+  int _foeGain = 0;
+
+  @override
+  void didUpdateWidget(_ScoreChip old) {
+    super.didUpdateWidget(old);
+    if (widget.you > old.you) {
+      _youGain = widget.you - old.you;
+      _youPop.forward(from: 0);
+    }
+    if (widget.foe > old.foe) {
+      _foeGain = widget.foe - old.foe;
+      _foePop.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _youPop.dispose();
+    _foePop.dispose();
+    super.dispose();
+  }
+
+  Widget _pop(AnimationController c, int gain, Color color) {
+    return AnimatedBuilder(
+      animation: c,
+      builder: (BuildContext context, Widget? _) {
+        if (!c.isAnimating) {
+          return const SizedBox.shrink();
+        }
+        return Opacity(
+          opacity: (1 - c.value).clamp(0.0, 1.0),
+          child: Transform.translate(
+            offset: Offset(0, 26 - 22 * c.value),
+            child: Text('+${formatNumber(gain, widget.locale)}', style: TextStyle(color: color, fontSize: 22, fontWeight: FontWeight.w900, shadows: const <Shadow>[Shadow(color: Color(0xFF000000), blurRadius: 4)])),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: <Widget>[
+        AppChip(label: '${widget.youLabel} ${formatNumber(widget.you, widget.locale)} - ${widget.foeLabel} ${formatNumber(widget.foe, widget.locale)}'),
+        PositionedDirectional(start: 8, top: 0, child: IgnorePointer(child: _pop(_youPop, _youGain, const Color(0xFF66BB6A)))),
+        PositionedDirectional(end: 8, top: 0, child: IgnorePointer(child: _pop(_foePop, _foeGain, const Color(0xFFEF5350)))),
+      ],
     );
   }
 }

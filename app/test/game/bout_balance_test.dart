@@ -134,8 +134,17 @@ void main() {
         problems.add('${s.id}: a skilled player loses');
       }
       final double sec = byBot['skilled']!.seconds;
-      if (sec < 45 || sec > 330) {
+      if (sec < 60 || sec > 280) {
         problems.add('${s.id}: skilled bout lasts ${sec.round()} s');
+      }
+      if (s.tier == 1 && !byBot['tapOnly']!.won) {
+        problems.add('${s.id}: tapping alone should win the first tier');
+      }
+      if (s.tier == 4 && byBot['tapOnly']!.won) {
+        problems.add('${s.id}: tapping alone should not win the last tier');
+      }
+      if (s.tier <= 2 && !byBot['casual']!.won) {
+        problems.add('${s.id}: a casual player (tap and block half) should win tiers 1-2');
       }
     }
     expect(problems, isEmpty, reason: '\n$table');

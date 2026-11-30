@@ -27,7 +27,7 @@ abstract final class FightTuning {
   /// by tier 1 to 4: a stronger opponent hits harder (and attacks more often,
   /// see tapExchangesPerRound). Replaces the per-struggle numbers, which were
   /// tuned for a player timing every block by hand. Set by the balance test.
-  static const List<int> tapIncomingPercent = <int>[11, 14, 18, 24];
+  static const List<int> tapIncomingPercent = <int>[11, 14, 14, 15];
 
   static int tapIncoming(int tier) => tapIncomingPercent[(tier < 1 ? 1 : (tier > 4 ? 4 : tier)) - 1];
 

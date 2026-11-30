@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -87,7 +89,9 @@ Future<AppRuntime> buildRuntime() async {
     audio: audio,
     bannerBuilder: (BuildContext _) => BannerAdView(unitId: ids.banner),
   );
-  await providers.startUp();
+  await providers.startUpFirstScreen();
+  // Billing, flags, consent and ads load behind the first screen.
+  unawaited(providers.startUpBackground());
 
   void applySettings() {
     final SettingsModel s = providers.settings.settings;

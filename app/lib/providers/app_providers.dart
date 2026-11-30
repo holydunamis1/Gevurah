@@ -121,10 +121,22 @@ class AppProviders {
   /// Launch order: what the first screen needs loads first; the rest never
   /// blocks it. Each step handles its own failure.
   Future<void> startUp() async {
+    await startUpFirstScreen();
+    await startUpBackground();
+  }
+
+  /// All the first screen needs: the saved settings and progress, both local
+  /// files. The app shows its first screen as soon as this is done.
+  Future<void> startUpFirstScreen() async {
     await settings.load();
     await progress.load();
     daily.refresh();
-    // Consent first, then ads, so nothing is requested before consent.
+  }
+
+  /// Billing, remote flags, consent and ads: they can take seconds on a bad
+  /// network and the first screen never waits for them. Consent comes first,
+  /// then ads, so nothing is requested before consent.
+  Future<void> startUpBackground() async {
     await Future.wait<void>(<Future<void>>[entitlement.start(), flags.refresh(), consent.refresh()]);
     await ads.start();
   }

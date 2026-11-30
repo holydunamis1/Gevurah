@@ -45,16 +45,16 @@ abstract final class GameTuning {
 
   /// How many taps wear down the opponent of each tier (1 to 4) when none is
   /// blocked or super: the damage of one tap is the starting Weight divided by this.
-  static const List<int> tapsToKo = <int>[100, 140, 190, 250];
+  static const List<int> tapsToKo = <int>[800, 1050, 1300, 1600];
 
   /// The power meter (0 to 100): each tap, a good block, a perfect block. A
   /// full meter lets the SUPER button throw a punch of [superPercent] of the
   /// starting Weight.
   static const double powerMax = 100;
-  static const double powerPerTap = 2.2;
-  static const double powerGoodBlock = 8;
-  static const double powerPerfectBlock = 22;
-  static const int superPercent = 14;
+  static const double powerPerTap = 0.6;
+  static const double powerGoodBlock = 2;
+  static const double powerPerfectBlock = 6;
+  static const int superPercent = 6;
 
   /// A block held when the tell begins lands this long before the beat, as a
   /// good (never perfect) block.

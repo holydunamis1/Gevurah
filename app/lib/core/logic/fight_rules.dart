@@ -21,12 +21,19 @@ abstract final class FightTuning {
 
   /// The one-tap game's struggles have this many times their Weight, so a bout
   /// lasts a minute or more rather than a few exchanges.
-  static const int easyWeightFactor = 8;
+  static const int easyWeightFactor = 60;
 
-  /// The percent of the usual incoming damage in the one-tap game, where the
-  /// boxer answers by himself. The usual numbers are tuned for a player who
-  /// times every block by hand.
-  static const int easyIncomingPercent = 15;
+  /// The percent of a move's damage that reaches the player in the tap game,
+  /// by tier 1 to 4: a stronger opponent hits harder (and attacks more often,
+  /// see tapExchangesPerRound). Replaces the per-struggle numbers, which were
+  /// tuned for a player timing every block by hand. Set by the balance test.
+  static const List<int> tapIncomingPercent = <int>[11, 14, 18, 24];
+
+  static int tapIncoming(int tier) => tapIncomingPercent[(tier < 1 ? 1 : (tier > 4 ? 4 : tier)) - 1];
+
+  /// A counter after a block removes this many times its usual damage in the
+  /// tap game (the Weight is much bigger there).
+  static const int tapCounterScale = 2;
 
   /// Starting Stamina in the one-tap game, so it never runs out.
   static const int endlessStamina = 100000;

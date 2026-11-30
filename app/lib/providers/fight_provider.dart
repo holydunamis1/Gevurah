@@ -202,7 +202,10 @@ class FightProvider extends ValueNotifier<FightView?> {
     if (v == null || move == null || v.finished) {
       return null;
     }
-    final ExchangeOutcome outcome = _resolve(v, move, response, offset, counter, strikeOffset);
+    ExchangeOutcome outcome = _resolve(v, move, response, offset, counter, strikeOffset);
+    if (v.config.easy && v.config.mode != FightMode.endurance && outcome.damageDealt > 0) {
+      outcome = outcome.copyWith(damageDealt: outcome.damageDealt * FightTuning.tapCounterScale);
+    }
     final ExchangeRecord record = ExchangeRecord(
       index: v.state.exchangeIndex,
       round: v.state.round,
@@ -230,7 +233,7 @@ class FightProvider extends ValueNotifier<FightView?> {
         player: v.state.player,
         assist: v.config.timingAssist,
         costly: v.struggle.hasTrait(StruggleTrait.costly),
-        incomingDamagePercent: StruggleTuning.incomingDamagePercent(v.struggle) * (v.config.easy ? FightTuning.easyIncomingPercent * FightState.defaultExchangesPerRound ~/ v.state.exchangesPerRound : 100) ~/ 100,
+        incomingDamagePercent: v.config.easy ? FightTuning.tapIncoming(v.struggle.tier) : StruggleTuning.incomingDamagePercent(v.struggle),
         struggleDamageTakenPercent: StruggleAi.damageTakenPercent(v.struggle, v.history),
       ),
     );

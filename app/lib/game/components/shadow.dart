@@ -149,14 +149,14 @@ class Shadow extends PositionComponent {
     _enter(ShadowState.rise);
   }
 
-  bool _open = false;
+  bool _guard = false;
 
-  /// The TAP moment: the opponent drops his guard and glows gold until it ends.
-  void open(bool on) {
-    _open = on;
+  /// The opponent holds his gloves up in front of his face (tier 3 and 4).
+  void guard(bool on) {
+    _guard = on;
   }
 
-  bool get isOpen => _open;
+  bool get isGuarding => _guard;
 
   void settle() {
     _tell = 0;
@@ -287,12 +287,12 @@ class Shadow extends PositionComponent {
         fall = 1 - rise;
         hurt = true;
     }
-    if (_open && _state == ShadowState.idle) {
-      glow = 1;
-      frontX = 0.04;
-      frontY = 0.20;
-      backX = 0.02;
-      backY = 0.22;
+    if (_guard && _state == ShadowState.idle) {
+      lean = 0.06;
+      frontX = 0.14;
+      frontY = -0.16;
+      backX = 0.08;
+      backY = -0.12;
     }
     final BoxerPose pose = BoxerPose(lean: lean, frontX: frontX, frontY: frontY, backX: backX, backY: backY, step: step, hurt: hurt, glow: glow, bob: bob);
     canvas.save();
@@ -305,7 +305,7 @@ class Shadow extends PositionComponent {
     if (alpha < 1) {
       canvas.saveLayer(null, Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: alpha));
     }
-    OpponentArt.paint(canvas, spec, pose, size.y, time, glow: _open ? const Color(0xFFFFC107) : palette.tellGlow);
+    OpponentArt.paint(canvas, spec, pose, size.y, time, glow: palette.tellGlow);
     if (alpha < 1) {
       canvas.restore();
     }

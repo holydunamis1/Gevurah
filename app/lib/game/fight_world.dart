@@ -43,16 +43,24 @@ class FightWorld extends PositionComponent {
   /// back by one; both settle back by themselves.
   double _stepIn = 0;
   double _pushBack = 0;
+  double _approach = 0;
   Vector2 _fighterBase = Vector2.zero();
   Vector2 _shadowBase = Vector2.zero();
   double _shakeMs = 0;
   static const double _shakeTotalMs = 260;
 
+  /// A red flash over the scene while a hit on the player is felt.
+  double _hurtFlashMs = 0;
+  static const double _hurtFlashTotalMs = 320;
+
+  /// 0 to 1: how strong the red flash is now (for the HUD overlay and tests).
+  double get hurtFlash => (_hurtFlashMs / _hurtFlashTotalMs).clamp(0.0, 1.0);
+
   FightProvider get _fight => controller.fight;
 
   @override
   Future<void> onLoad() async {
-    await addAll(<Component>[ring, shadow, fighter]);
+    await addAll(<Component>[ring, shadow, fighter, _HurtFlash(this)]);
     _layout();
   }
 
@@ -116,16 +124,26 @@ class FightWorld extends PositionComponent {
         }
       case OpeningOpened():
         {}
-      case PlayerPunched(:final bool left):
+      case GuardRaised():
+        shadow.guard(true);
+      case GuardDropped():
+        shadow.guard(false);
+      case SecondWindUsed():
+        fighter.show(FighterPose.idle);
+        _spawn(EffectKind.stars, _fighterChest, palette.success, radius: fighter.size.y * 0.5);
+        _spawn(EffectKind.perfect, _fighterChest, palette.success, radius: fighter.size.y * 0.7);
+      case PlayerPunched(:final bool left, :final bool blocked):
         fighter.show(left ? FighterPose.jab : FighterPose.combo, holdMs: 150);
         _stepIn = fighter.size.y * GameTuning.stepInShare;
-        _pushBack = fighter.size.y * GameTuning.pushBackShare;
-        shadow.flinch();
+        if (!blocked) {
+          _pushBack = fighter.size.y * GameTuning.pushBackShare;
+          shadow.flinch();
+        }
         if (_clockMs - _lastEffectMs >= GameTuning.tapEffectGapMs) {
           _lastEffectMs = _clockMs;
-          _spawn(EffectKind.impact, _shadowCenter, palette.accent, radius: shadow.size.y * 0.2);
+          _spawn(blocked ? EffectKind.perfect : EffectKind.impact, _shadowCenter, blocked ? palette.hairline : palette.accent, radius: shadow.size.y * 0.2);
         }
-        _shakeMs = _shakeTotalMs * 0.25;
+        _shakeMs = _shakeTotalMs * (blocked ? 0.1 : 0.25);
         _checkEnd();
       case PowerPunched():
         fighter.show(FighterPose.combo, holdMs: 520);
@@ -181,6 +199,10 @@ class FightWorld extends PositionComponent {
     }
     if (r.outcome.damageTaken > 0) {
       _spawn(EffectKind.impact, _fighterChest, palette.error, radius: fighter.size.y * 0.45);
+      fighter.show(FighterPose.hit);
+      _pushBack = 0;
+      _stepIn = -fighter.size.y * GameTuning.hitKnockShare;
+      _hurtFlashMs = _hurtFlashTotalMs;
     }
     if (r.counter != OpeningAction.none && r.outcome.damageDealt > 0) {
       fighter.show(r.counter == OpeningAction.combo ? FighterPose.combo : FighterPose.jab);
@@ -221,12 +243,17 @@ class FightWorld extends PositionComponent {
     }
     final double h = fighter.size.y;
     final double t = _clockMs / 1000;
+    // Both boxers drift round the ring together, sway on their own, bounce on
+    // their feet, and the opponent closes in during his tell.
+    final double circle = math.sin(t * 0.45) * size.x * 0.05;
     final double sway = math.sin(t * 2.1) * h * GameTuning.swayShare;
     final double sway2 = math.sin(t * 1.7 + 1.3) * h * GameTuning.swayShare;
-    final double bobA = math.sin(t * 7.0).abs() * h * 0.012;
-    final double bobB = math.sin(t * 6.2 + 0.8).abs() * h * 0.012;
-    fighter.position = Vector2(_fighterBase.x + sway + _stepIn, _fighterBase.y - bobA);
-    shadow.position = Vector2(_shadowBase.x + sway2 + _pushBack, _shadowBase.y - bobB);
+    final double bobA = math.sin(t * 7.0).abs() * h * 0.02;
+    final double bobB = math.sin(t * 6.2 + 0.8).abs() * h * 0.02;
+    final double goal = controller.phase == ControllerPhase.waitingResponse ? controller.telegraphProgress * h * GameTuning.approachShare : 0;
+    _approach += (goal - _approach) * math.min(1.0, dt * 10);
+    fighter.position = Vector2(_fighterBase.x + circle + sway + _stepIn, _fighterBase.y - bobA);
+    shadow.position = Vector2(_shadowBase.x + circle + sway2 + _pushBack - _approach, _shadowBase.y - bobB);
   }
 
   @override
@@ -234,6 +261,9 @@ class FightWorld extends PositionComponent {
     super.update(dt);
     _clockMs += dt * 1000;
     _footwork(dt);
+    if (_hurtFlashMs > 0) {
+      _hurtFlashMs = (_hurtFlashMs - dt * 1000).clamp(0.0, _hurtFlashTotalMs);
+    }
     if (_shakeMs > 0 && !reduceMotion) {
       _shakeMs = (_shakeMs - dt * 1000).clamp(0.0, _shakeTotalMs);
       final double k = _shakeMs / _shakeTotalMs;
@@ -252,6 +282,22 @@ class FightWorld extends PositionComponent {
         t.action();
       }
     }
+  }
+}
+
+/// The red flash drawn over the scene when a punch lands on the player.
+class _HurtFlash extends PositionComponent {
+  _HurtFlash(this.world) : super(priority: 1000);
+
+  final FightWorld world;
+
+  @override
+  void render(Canvas canvas) {
+    final double a = world.hurtFlash;
+    if (a <= 0 || world.size.x <= 0) {
+      return;
+    }
+    canvas.drawRect(Rect.fromLTWH(0, 0, world.size.x, world.size.y), Paint()..color = const Color(0xFFD32F2F).withValues(alpha: 0.38 * a));
   }
 }
 

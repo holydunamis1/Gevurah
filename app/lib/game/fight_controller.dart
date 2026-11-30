@@ -42,9 +42,28 @@ class OpeningOpened extends FightEvent {
 
 /// The player tapped: a punch from the left or the right hand.
 class PlayerPunched extends FightEvent {
-  const PlayerPunched({this.left = true});
+  const PlayerPunched({this.left = true, this.blocked = false});
 
   final bool left;
+
+  /// The opponent had his guard up: the punch did little.
+  final bool blocked;
+}
+
+/// The opponent raised his guard (tier 3 and 4) for [ms].
+class GuardRaised extends FightEvent {
+  const GuardRaised(this.ms);
+
+  final double ms;
+}
+
+class GuardDropped extends FightEvent {
+  const GuardDropped();
+}
+
+/// The rewarded Second wind got the player back up at once after a knockdown.
+class SecondWindUsed extends FightEvent {
+  const SecondWindUsed();
 }
 
 /// The player threw the SUPER punch from a full power meter.
@@ -106,6 +125,15 @@ class FightController {
 
   /// The pause between exchanges.
   final double restMs;
+
+  /// The rewarded Second wind: the first knockdown is not a ten-count; the
+  /// player gets straight back up with some Resolve.
+  bool secondWind = false;
+  bool _windUsed = false;
+  double _guardUntil = 0;
+
+  /// True while the opponent holds his guard up.
+  bool get guardUp => _guardUntil > 0 && nowMs() < _guardUntil;
 
   bool _answered = false;
   bool _blockHeld = false;
@@ -207,6 +235,10 @@ class FightController {
   /// Advances the phases by the clock. Safe to call every frame.
   void tick() {
     final double now = nowMs();
+    if (_guardUntil > 0 && now >= _guardUntil) {
+      _guardUntil = 0;
+      _emit(const GuardDropped());
+    }
     final double p = telegraphProgress;
     if (progressNotifier.value != p) {
       progressNotifier.value = p;
@@ -301,9 +333,13 @@ class FightController {
       return;
     }
     final int tier = v.struggle.tier.clamp(1, GameTuning.tapsToKo.length);
-    final int damage = _atLeastOne((v.state.startingWeight / GameTuning.tapsToKo[tier - 1]).ceil());
+    final bool guarded = guardUp;
+    int damage = _atLeastOne((v.state.startingWeight / GameTuning.tapsToKo[tier - 1]).ceil());
+    if (guarded) {
+      damage = _atLeastOne(damage * GameTuning.guardTapPercent ~/ 100);
+    }
     fight.punch(damage);
-    _addPower(GameTuning.powerPerTap);
+    _addPower(guarded ? GameTuning.powerPerTap / 3 : GameTuning.powerPerTap);
     _haptic(HapticKind.selection);
     final double now = nowMs();
     if (now - _lastTapSound >= GameTuning.tapSoundGapMs) {
@@ -313,7 +349,7 @@ class FightController {
         unawaited(a.play(GameTuning.soundHit, volume: 0.5));
       }
     }
-    _emit(PlayerPunched(left: left));
+    _emit(PlayerPunched(left: left, blocked: guarded));
     _afterPunch();
   }
 
@@ -392,7 +428,9 @@ class FightController {
     _response = r;
     final ExchangeOutcome? preview = fight.preview(response: r.response, offset: r.offset);
     final Quality q = preview?.quality ?? Quality.miss;
-    final bool opens = (preview?.opening ?? false) && !_openingLost;
+    // A bait is a trap: the tap game never strikes into one.
+    final bool bait = fight.value?.move?.kind == MoveKind.bait;
+    final bool opens = (preview?.opening ?? false) && !_openingLost && !(autoCounter && bait);
     _emit(ResponseRegistered(r.response, q, opens));
     _sound(r.response == Response.slip ? GameTuning.soundSlip : GameTuning.soundGuard);
     _haptic(q == Quality.perfect ? HapticKind.perfect : (q == Quality.miss ? HapticKind.error : HapticKind.selection));
@@ -472,13 +510,36 @@ class FightController {
       _sound(v.won ? GameTuning.soundDefeat : GameTuning.soundDown);
       _pause(PauseReason.finished);
     } else if (v.state.phase == FightPhase.tenCount) {
+      if (autoCounter && secondWind && !_windUsed) {
+        _windUsed = true;
+        fight.rise(GameTuning.secondWindTaps);
+        _sound(GameTuning.soundPerfect);
+        _emit(const SecondWindUsed());
+        _enterLead(GameTuning.resumeLeadMs);
+        return;
+      }
       _sound(GameTuning.soundDown);
       _pause(PauseReason.tenCount);
     } else if (v.state.phase == FightPhase.corner) {
       _pause(PauseReason.corner);
     } else {
+      _raiseGuardIfDue(v, now);
       _enterLead(_restFor(v));
     }
+  }
+
+  /// Tier 3 and 4 hold their guard up in the rest after every Nth exchange.
+  void _raiseGuardIfDue(FightView v, double now) {
+    if (!autoCounter) {
+      return;
+    }
+    final int tier = v.struggle.tier.clamp(1, GameTuning.tapCycleMs.length);
+    final int every = GameTuning.guardEvery[tier - 1];
+    if (tier < GameTuning.guardFromTier || every <= 0 || v.state.exchangeIndex % every != 0) {
+      return;
+    }
+    _guardUntil = now + GameTuning.guardMs;
+    _emit(const GuardRaised(GameTuning.guardMs));
   }
 
   /// The rest before the next attack. In the tap game it shrinks with the
@@ -487,8 +548,10 @@ class FightController {
     if (!autoCounter) {
       return restMs;
     }
-    final int tier = v.struggle.tier.clamp(1, GameTuning.tapsToKo.length);
-    return restMs * (1 - GameTuning.restShrinkPerTier * (tier - 1));
+    final int tier = v.struggle.tier.clamp(1, GameTuning.tapCycleMs.length);
+    final double tell = (fight.telegraphMs ?? 700).toDouble();
+    final double rest = GameTuning.tapCycleMs[tier - 1] - tell - GameTuning.resolveShowMs;
+    return rest < GameTuning.minRestMs ? GameTuning.minRestMs : rest;
   }
 
   void _pause(PauseReason reason) {

@@ -25,10 +25,23 @@ abstract final class GameTuning {
   /// A round of the tap game, as the clock shows it.
   static const int roundSeconds = 90;
 
-  /// The tap game's rest between the opponent's attacks, in tier 1, and how
-  /// much shorter it gets for each tier above (he attacks more often).
-  static const double easyRestMs = 2400;
-  static const double restShrinkPerTier = 0.14;
+  /// The tap game: one attack cycle (tell, hit, rest) by tier 1 to 4, in
+  /// milliseconds. A stronger opponent attacks more often. FightTuning's
+  /// tapExchangesPerRound is 90 seconds divided by these.
+  static const List<double> tapCycleMs = <double>[2000, 1700, 1450, 1200];
+  static const double minRestMs = 150;
+  static const double easyRestMs = 600;
+
+  /// Guard-up opponents (tier 3 and 4): in the rest after every Nth exchange
+  /// the opponent holds his guard up for [guardMs]; a tap does only
+  /// [guardTapPercent] of its damage then.
+  static const int guardFromTier = 3;
+  static const List<int> guardEvery = <int>[0, 0, 3, 2];
+  static const double guardMs = 650;
+
+  /// Good taps credited when Second wind gets the player back up.
+  static const int secondWindTaps = 6;
+  static const int guardTapPercent = 15;
 
   /// How many taps wear down the opponent of each tier (1 to 4) when none is
   /// blocked or super: the damage of one tap is the starting Weight divided by this.
@@ -59,6 +72,8 @@ abstract final class GameTuning {
   static const double swayShare = 0.045;
   static const double stepInShare = 0.07;
   static const double pushBackShare = 0.05;
+  static const double hitKnockShare = 0.10;
+  static const double approachShare = 0.12;
 
   /// The wait before the first telegraph, and after a corner, ten-count or pause.
   static const double resumeLeadMs = 700;
@@ -67,6 +82,7 @@ abstract final class GameTuning {
   static const double poseBlendMs = 120;
   static const double poseHoldMs = 320;
   static const double staggerMs = 520;
+  static const double hitMs = 380;
   static const double lungeMs = 180;
   static const double flinchMs = 260;
   static const double impactMs = 280;

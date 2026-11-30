@@ -128,7 +128,12 @@ class FightProvider extends ValueNotifier<FightView?> {
         : config.mode == FightMode.endurance
             ? config.extraStamina.clamp(0, FightTuning.rewardStamina)
             : 0;
-    final FightState state = FightState.initial(weight, player: PlayerState.boosted(extraBreath: breath, extraStamina: stamina));
+    final bool tapPace = config.easy && config.mode != FightMode.endurance;
+    final FightState state = FightState.initial(
+      weight,
+      player: PlayerState.boosted(extraBreath: breath, extraStamina: stamina),
+      exchangesPerRound: tapPace ? FightTuning.tapExchanges(def.tier) : FightState.defaultExchangesPerRound,
+    );
     value = FightView(config: config, struggle: def, state: state, history: const <ExchangeRecord>[], move: _pick(def, const <ExchangeRecord>[], config));
     return true;
   }
@@ -225,7 +230,7 @@ class FightProvider extends ValueNotifier<FightView?> {
         player: v.state.player,
         assist: v.config.timingAssist,
         costly: v.struggle.hasTrait(StruggleTrait.costly),
-        incomingDamagePercent: StruggleTuning.incomingDamagePercent(v.struggle) * (v.config.easy ? FightTuning.easyIncomingPercent : 100) ~/ 100,
+        incomingDamagePercent: StruggleTuning.incomingDamagePercent(v.struggle) * (v.config.easy ? FightTuning.easyIncomingPercent * FightState.defaultExchangesPerRound ~/ v.state.exchangesPerRound : 100) ~/ 100,
         struggleDamageTakenPercent: StruggleAi.damageTakenPercent(v.struggle, v.history),
       ),
     );

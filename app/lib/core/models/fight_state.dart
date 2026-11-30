@@ -31,12 +31,16 @@ class FightState {
     required this.phase,
     this.end,
     this.struggleRises = 0,
+    this.exchangesPerRound = defaultExchangesPerRound,
   });
 
   static const int roundsPerBout = 3;
 
+  /// Exchanges in a round unless the bout sets its own pace (the tap game does).
+  static const int defaultExchangesPerRound = 18;
+
   /// The state at the start of a bout against a struggle of [startingWeight].
-  const FightState.initial(int startingWeight, {this.player = const PlayerState.initial()})
+  const FightState.initial(int startingWeight, {this.player = const PlayerState.initial(), this.exchangesPerRound = defaultExchangesPerRound})
       : round = 1,
         startingWeight = startingWeight,
         weight = startingWeight,
@@ -44,6 +48,9 @@ class FightState {
         phase = FightPhase.telegraph,
         end = null,
         struggleRises = 0;
+
+  /// How many exchanges make a round in this bout.
+  final int exchangesPerRound;
 
   /// 1 to [roundsPerBout].
   final int round;
@@ -77,6 +84,7 @@ class FightState {
     FightPhase? phase,
     FightEnd? end,
     int? struggleRises,
+    int? exchangesPerRound,
   }) {
     return FightState(
       round: round ?? this.round,
@@ -87,6 +95,7 @@ class FightState {
       phase: phase ?? this.phase,
       end: end ?? this.end,
       struggleRises: struggleRises ?? this.struggleRises,
+      exchangesPerRound: exchangesPerRound ?? this.exchangesPerRound,
     );
   }
 
@@ -99,6 +108,7 @@ class FightState {
         'phase': phase.name,
         'end': end?.name,
         'struggleRises': struggleRises,
+        'exchangesPerRound': exchangesPerRound,
       };
 
   factory FightState.fromJson(Map<String, Object?> json) {
@@ -119,6 +129,7 @@ class FightState {
       phase: readEnum(FightPhase.values, json, 'phase'),
       end: end,
       struggleRises: json['struggleRises'] == null ? 0 : readInt(json, 'struggleRises'),
+      exchangesPerRound: json['exchangesPerRound'] == null ? defaultExchangesPerRound : readInt(json, 'exchangesPerRound'),
     );
   }
 
@@ -132,11 +143,12 @@ class FightState {
         other.exchangeIndex == exchangeIndex &&
         other.phase == phase &&
         other.end == end &&
-        other.struggleRises == struggleRises;
+        other.struggleRises == struggleRises &&
+        other.exchangesPerRound == exchangesPerRound;
   }
 
   @override
-  int get hashCode => Object.hash(round, startingWeight, weight, player, exchangeIndex, phase, end, struggleRises);
+  int get hashCode => Object.hash(round, startingWeight, weight, player, exchangeIndex, phase, end, struggleRises, exchangesPerRound);
 
   @override
   String toString() => 'FightState(round $round, weight $weight, ${player.toString()}, ${phase.name})';

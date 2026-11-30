@@ -159,6 +159,9 @@ class _FightScreenState extends State<FightScreen> {
       case OpeningOpened():
       case PlayerPunched():
       case PowerPunched():
+      case GuardRaised():
+      case GuardDropped():
+      case SecondWindUsed():
       case ExchangeResolved():
         {}
     }

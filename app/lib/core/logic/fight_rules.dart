@@ -5,7 +5,14 @@ import '../models/struggle_def.dart';
 
 /// Tuning for rounds, downs and the decision. These are tuning values.
 abstract final class FightTuning {
-  static const int exchangesPerRound = 18;
+  static const int exchangesPerRound = FightState.defaultExchangesPerRound;
+
+  /// Exchanges in a round of the tap game, by tier (1 to 4): a stronger
+  /// opponent attacks more often, and the round still lasts about 90 seconds
+  /// (see GameTuning.tapCycleMs).
+  static const List<int> tapExchangesPerRound = <int>[45, 53, 62, 75];
+
+  static int tapExchanges(int tier) => tapExchangesPerRound[(tier < 1 ? 1 : (tier > 4 ? 4 : tier)) - 1];
   static const int downsToEnd = 3;
 
   /// Extra starting Stamina (and cap) from the Endurance rewarded ad. A
@@ -102,7 +109,7 @@ abstract final class FightRules {
       );
     }
 
-    final bool roundOver = nextIndex >= state.round * FightTuning.exchangesPerRound;
+    final bool roundOver = nextIndex >= state.round * state.exchangesPerRound;
     if (roundOver) {
       if (!endless && state.round >= FightState.roundsPerBout) {
         return state.copyWith(
@@ -144,7 +151,7 @@ abstract final class FightRules {
       resolve = FightTuning.riseMaxResolve;
     }
     final PlayerState player = state.player.copyWith(resolve: resolve);
-    final bool roundOver = state.exchangeIndex >= state.round * FightTuning.exchangesPerRound;
+    final bool roundOver = state.exchangeIndex >= state.round * state.exchangesPerRound;
     if (roundOver) {
       if (!endless && state.round >= FightState.roundsPerBout) {
         return state.copyWith(

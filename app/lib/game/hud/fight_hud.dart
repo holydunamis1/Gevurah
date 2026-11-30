@@ -178,7 +178,7 @@ class FightHud extends StatelessWidget {
 /// how many of the round's exchanges are done.
 String _clock(FightView v) {
   final int done = v.history.where((r) => r.round == v.state.round).length;
-  final int total = FightTuning.exchangesPerRound;
+  final int total = v.state.exchangesPerRound;
   final int sec = (GameTuning.roundSeconds * (total - done.clamp(0, total)) / total).round();
   return '${sec ~/ 60}:${(sec % 60).toString().padLeft(2, '0')}';
 }

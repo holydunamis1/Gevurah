@@ -1495,5 +1495,17 @@
   "fightHintBlock": "HOLD BLOCK",
   "@fightHintBlock": {
     "description": "Arrow label on the first fight, pointing at the BLOCK button when the opponent winds up"
+  },
+  "fightEndKnockout": "KNOCKOUT!",
+  "@fightEndKnockout": {
+    "description": "Banner when the player's last punch ends the fight"
+  },
+  "fightEndDown": "DOWN FOR GOOD",
+  "@fightEndDown": {
+    "description": "Banner when the player is down for the third time and the fight is over"
+  },
+  "fightEndDecision": "TO THE JUDGES",
+  "@fightEndDecision": {
+    "description": "Banner when three rounds end without a knockout and the points decide"
   }
 }

@@ -502,6 +502,25 @@ void main() {
       expect(t.takeException(), isNull);
     });
 
+    testWidgets('a knockout shows its banner, the referee counts to ten, and only then the result opens', (WidgetTester t) async {
+      final Rigging r = await makeApp();
+      r.app.fight.start(journeyConfig(first).copyWith(easy: true));
+      int finished = 0;
+      await t.pumpWidget(host(r.app, FightScreen(onFinished: () => finished++, onLeave: () {}, setOrientations: (List<DeviceOrientation> o) async {}), size: const Size(740, 360)));
+      await t.pump(const Duration(seconds: 5));
+      r.app.fight.punch(r.app.fight.value!.state.weight - 1);
+      await t.tapAt(const Offset(200, 180));
+      await t.pump(const Duration(milliseconds: 50));
+      expect(find.text('KNOCKOUT!'), findsOneWidget);
+      expect(finished, 0);
+      await t.pump(const Duration(milliseconds: 1300));
+      expect(find.text('5'), findsOneWidget, reason: 'the count is under way');
+      expect(finished, 0);
+      await t.pump(const Duration(milliseconds: 1800));
+      expect(finished, 1);
+      expect(t.takeException(), isNull);
+    });
+
     testWidgets('pause offers resume, and leaving asks first then records nothing', (WidgetTester t) async {
       final Rigging r = await makeApp();
       r.app.fight.start(journeyConfig(first));

@@ -7,6 +7,7 @@ import '../core/catalog/training_lessons.dart';
 import '../core/input/one_tap_strategy.dart';
 import '../core/input/tap_swipe_strategy.dart';
 import '../core/models/fight_config.dart';
+import '../core/models/fight_state.dart';
 import '../core/models/player_state.dart';
 import '../core/models/settings_model.dart';
 import '../l10n/app_localizations.dart';
@@ -89,6 +90,44 @@ class _FightScreenState extends State<FightScreen> {
   FightHintKind _hint = FightHintKind.none;
   bool _hintsOn = false;
   bool _blockLearned = false;
+
+  /// The end of the fight: a banner, and over a knockout the referee's count.
+  String? _endBanner;
+  int _endCount = 0;
+  Timer? _endTimer;
+
+  void _endSequence() {
+    final FightView? v = _app?.fight.value;
+    if (v == null || v.config.mode == FightMode.endurance) {
+      widget.onFinished();
+      return;
+    }
+    final AppLocalizations l = AppLocalizations.of(context);
+    _hintsOn = false;
+    final FightEnd? end = v.state.end;
+    if (end == FightEnd.struggleDefeated) {
+      setState(() {
+        _endBanner = l.fightEndKnockout;
+        _endCount = 0;
+      });
+      _endTimer = Timer.periodic(const Duration(milliseconds: GameTuning.endCountMs), (Timer t) {
+        if (!mounted) {
+          t.cancel();
+          return;
+        }
+        if (_endCount >= 10) {
+          t.cancel();
+          widget.onFinished();
+          return;
+        }
+        setState(() => _endCount++);
+        unawaited(_app?.audio?.play(GameTuning.soundCount) ?? Future<void>.value());
+      });
+      return;
+    }
+    setState(() => _endBanner = end == FightEnd.playerDown ? l.fightEndDown : l.fightEndDecision);
+    _endTimer = Timer(const Duration(milliseconds: GameTuning.endBannerMs), widget.onFinished);
+  }
 
   void _setHint(FightHintKind k) {
     if (_hintsOn && _hint != k && mounted) {
@@ -216,7 +255,11 @@ class _FightScreenState extends State<FightScreen> {
             setState(() => _pause = _Pause.tenCount);
           case PauseReason.finished:
             if (widget.lesson == null) {
-              widget.onFinished();
+              if (_app?.fight.value?.config.easy ?? false) {
+                _endSequence();
+              } else {
+                widget.onFinished();
+              }
             } else if (_lessonEnd == _LessonEnd.none) {
               setState(() => _lessonEnd = _LessonEnd.notYet);
             }
@@ -381,6 +424,21 @@ class _FightScreenState extends State<FightScreen> {
                   ),
                 ),
               ),
+            if (_endBanner != null)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(_endBanner!, style: theme.text.display.copyWith(color: const Color(0xFFFFFFFF), fontWeight: FontWeight.w900, shadows: const <Shadow>[Shadow(color: Color(0xFF000000), blurRadius: 10)])),
+                        if (_endCount > 0)
+                          Text('$_endCount', style: theme.text.display.copyWith(color: const Color(0xFFFFC107), fontSize: 72, fontWeight: FontWeight.w900, shadows: const <Shadow>[Shadow(color: Color(0xFF000000), blurRadius: 10)])),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             if (_pause == _Pause.corner)
               ListenableBuilder(
                 listenable: app.fight,
@@ -425,6 +483,7 @@ class _FightScreenState extends State<FightScreen> {
   @override
   void dispose() {
     _bellTimer?.cancel();
+    _endTimer?.cancel();
     _app?.fight.removeListener(_checkLesson);
     unawaited(_sub?.cancel());
     unawaited(_controller?.dispose());

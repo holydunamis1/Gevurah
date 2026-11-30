@@ -45,6 +45,11 @@ abstract final class GameTuning {
   /// The bell rings by itself this long after the screen opens, or after the
   /// Second wind ad ends.
   static const int preBellMs = 4000;
+
+  /// The end of a fight: the referee counts to ten over a knockout, one count
+  /// every [endCountMs]; the other endings hold their banner for [endBannerMs].
+  static const int endCountMs = 260;
+  static const int endBannerMs = 1600;
   static const int preBellAfterAdMs = 1200;
   static const int guardTapPercent = 15;
 

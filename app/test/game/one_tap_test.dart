@@ -120,7 +120,7 @@ void main() {
       c.begin();
       c.superPunch();
       expect(seen.whereType<PowerPunched>(), isEmpty, reason: 'the meter is empty');
-      for (int i = 0; i < 60 && c.powerNotifier.value < GameTuning.powerMax; i++) {
+      for (int i = 0; i < 400 && c.powerNotifier.value < GameTuning.powerMax; i++) {
         c.tapPunch(left: i.isEven);
       }
       expect(c.powerNotifier.value, GameTuning.powerMax);

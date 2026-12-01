@@ -408,6 +408,8 @@ void main() {
       final bool won = r.app.fight.value!.won;
       expect(find.text(won ? 'You stood firm' : 'Not this time'), findsOneWidget);
       expect(find.text('Next fight'), findsOneWidget);
+      expect(r.ads.interstitialsShown, 0, reason: 'the result is on screen before any interstitial');
+      await t.pump(const Duration(seconds: 1));
       expect(r.ads.interstitialsShown, r.app.ads.interstitialAllowed ? 1 : 0);
       if (won) {
         expect(r.app.progress.value.progress.bouts[first]?.wins, 1);

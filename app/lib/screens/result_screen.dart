@@ -50,7 +50,9 @@ class _ResultScreenState extends State<ResultScreen> {
     if (done != null) {
       final bool won = done.view.config.mode == FightMode.endurance || done.view.won;
       unawaited(app.audio?.play(won ? GameTuning.soundWin : GameTuning.soundLose));
-      await app.ads.maybeShowInterstitial();
+      // The result is on screen first; the interstitial (if one is due) comes
+      // over it and can never hold the result back.
+      unawaited(Future<void>.delayed(const Duration(milliseconds: 600), () => app.ads.maybeShowInterstitial()));
     }
     return done;
   }

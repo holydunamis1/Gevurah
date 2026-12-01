@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../core/config/remote_flags.dart';
@@ -70,7 +72,9 @@ class AdProvider extends ValueNotifier<bool> {
     }
     try {
       final bool shown = await ads.showInterstitial();
-      await ads.loadInterstitial();
+      if (shown) {
+        unawaited(ads.loadInterstitial().timeout(const Duration(seconds: 30), onTimeout: () => false));
+      }
       return shown;
     } on Object {
       return false;

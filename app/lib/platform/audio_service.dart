@@ -29,16 +29,18 @@ class FlameAudioDriver implements AudioDriver {
 
   @override
   Future<void> load(List<String> paths) async {
-    for (final String path in paths) {
-      if (_pools.containsKey(path)) {
-        continue;
+    // All at once, and one that fails does not stop the others.
+    await Future.wait<void>(paths.where((String p) => !_pools.containsKey(p)).map((String path) async {
+      try {
+        if (path.contains('music')) {
+          await FlameAudio.audioCache.load(path);
+        } else {
+          _pools[path] = await FlameAudio.createPool(path, minPlayers: 1, maxPlayers: _poolPlayers);
+        }
+      } on Object catch (e) {
+        debugPrint('GevurahAudio: could not load $path: $e');
       }
-      if (path.contains('music')) {
-        await FlameAudio.audioCache.load(path);
-      } else {
-        _pools[path] = await FlameAudio.createPool(path, minPlayers: 1, maxPlayers: _poolPlayers);
-      }
-    }
+    }));
   }
 
   @override

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 
 import '../../theme/app_icon.dart';
@@ -68,13 +66,13 @@ class _FightHintState extends State<FightHint> with SingleTickerProviderStateMix
             );
           }
           return Align(
-            alignment: const Alignment(-0.78, 0.55),
+            alignment: const Alignment(-0.6, 0.72),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Transform.translate(
-                  offset: Offset(-nudge, nudge),
-                  child: Transform.rotate(angle: -math.pi / 4, child: const AppIcon(AppIcons.back, size: 56, color: arrow)),
+                  offset: Offset(-nudge, 0),
+                  child: const AppIcon(AppIcons.back, size: 56, color: arrow),
                 ),
                 const SizedBox(width: Sp.sm),
                 Text(widget.blockLabel, style: label),

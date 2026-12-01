@@ -1,41 +1,189 @@
 wait 6
 probe
 shot a00
-burst 8
-hold 0.1 0.78 700
+burst 10
+hold 0.1 0.78 600
 shot a01
-burst 8
-hold 0.1 0.78 700
+burst 10
+hold 0.1 0.78 600
 shot a02
-burst 8
-hold 0.1 0.78 700
+burst 10
+hold 0.1 0.78 600
 shot a03
-burst 8
-hold 0.1 0.78 700
+burst 10
+hold 0.1 0.78 600
 shot a04
-burst 8
-hold 0.1 0.78 700
+burst 10
+hold 0.1 0.78 600
 shot a05
-burst 8
-hold 0.1 0.78 700
+burst 10
+hold 0.1 0.78 600
 shot a06
-burst 8
-hold 0.1 0.78 700
+burst 10
+hold 0.1 0.78 600
 shot a07
-burst 8
-hold 0.1 0.78 700
+burst 10
+hold 0.1 0.78 600
 shot a08
-burst 8
-hold 0.1 0.78 700
+burst 10
+hold 0.1 0.78 600
 shot a09
-burst 8
-hold 0.1 0.78 700
+burst 10
+hold 0.1 0.78 600
 shot a10
-burst 8
-hold 0.1 0.78 700
+burst 10
+hold 0.1 0.78 600
 shot a11
-burst 8
-hold 0.1 0.78 700
+burst 10
+hold 0.1 0.78 600
 shot a12
-wait 3
-shot z_end
+burst 10
+hold 0.1 0.78 600
+shot a13
+burst 10
+hold 0.1 0.78 600
+shot a14
+burst 10
+hold 0.1 0.78 600
+shot a15
+burst 10
+hold 0.1 0.78 600
+shot a16
+burst 10
+hold 0.1 0.78 600
+shot a17
+burst 10
+hold 0.1 0.78 600
+shot a18
+burst 10
+hold 0.1 0.78 600
+shot a19
+burst 10
+hold 0.1 0.78 600
+shot a20
+burst 10
+hold 0.1 0.78 600
+shot a21
+burst 10
+hold 0.1 0.78 600
+shot a22
+burst 10
+hold 0.1 0.78 600
+shot a23
+burst 10
+hold 0.1 0.78 600
+shot a24
+burst 10
+hold 0.1 0.78 600
+shot a25
+burst 10
+hold 0.1 0.78 600
+shot a26
+burst 10
+hold 0.1 0.78 600
+shot a27
+burst 10
+hold 0.1 0.78 600
+shot a28
+burst 10
+hold 0.1 0.78 600
+shot a29
+burst 10
+hold 0.1 0.78 600
+shot a30
+burst 10
+hold 0.1 0.78 600
+shot a31
+burst 10
+hold 0.1 0.78 600
+shot a32
+burst 10
+hold 0.1 0.78 600
+shot a33
+burst 10
+hold 0.1 0.78 600
+shot a34
+burst 10
+hold 0.1 0.78 600
+shot a35
+burst 10
+hold 0.1 0.78 600
+shot a36
+burst 10
+hold 0.1 0.78 600
+shot a37
+burst 10
+hold 0.1 0.78 600
+shot a38
+burst 10
+hold 0.1 0.78 600
+shot a39
+burst 10
+hold 0.1 0.78 600
+shot a40
+burst 10
+hold 0.1 0.78 600
+shot a41
+burst 10
+hold 0.1 0.78 600
+shot a42
+burst 10
+hold 0.1 0.78 600
+shot a43
+burst 10
+hold 0.1 0.78 600
+shot a44
+burst 10
+hold 0.1 0.78 600
+shot a45
+burst 10
+hold 0.1 0.78 600
+shot a46
+burst 10
+hold 0.1 0.78 600
+shot a47
+burst 10
+hold 0.1 0.78 600
+shot a48
+burst 10
+hold 0.1 0.78 600
+shot a49
+burst 10
+hold 0.1 0.78 600
+shot a50
+burst 10
+hold 0.1 0.78 600
+shot a51
+burst 10
+hold 0.1 0.78 600
+shot a52
+burst 10
+hold 0.1 0.78 600
+shot a53
+burst 10
+hold 0.1 0.78 600
+shot a54
+burst 10
+hold 0.1 0.78 600
+shot a55
+burst 10
+hold 0.1 0.78 600
+shot a56
+burst 10
+hold 0.1 0.78 600
+shot a57
+burst 10
+hold 0.1 0.78 600
+shot a58
+burst 10
+hold 0.1 0.78 600
+shot a59
+burst 10
+hold 0.1 0.78 600
+shot a60
+wait 4
+shot z1
+wait 4
+shot z2
+wait 4
+shot z3

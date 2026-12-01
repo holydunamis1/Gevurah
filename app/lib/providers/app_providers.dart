@@ -120,6 +120,10 @@ class AppProviders {
 
   /// Launch order: what the first screen needs loads first; the rest never
   /// blocks it. Each step handles its own failure.
+  /// True while a fight is on screen: the app header steps aside so the arena
+  /// has the whole screen and nothing in the header can be tapped mid-bout.
+  final ValueNotifier<bool> immersive = ValueNotifier<bool>(false);
+
   Future<void> startUp() async {
     await startUpFirstScreen();
     await startUpBackground();

@@ -209,6 +209,7 @@ class _FightScreenState extends State<FightScreen> {
         (first.config.mode == FightMode.journey || first.config.mode == FightMode.trials || first.config.mode == FightMode.sparring) &&
         app.rewards.available;
     _preBell = offerWind;
+    WidgetsBinding.instance.addPostFrameCallback((_) => app.immersive.value = true);
     _hintsOn = widget.lesson == null && (first?.config.easy ?? false) && app.progress.value.progress.bouts.isEmpty;
     if (_hintsOn) {
       _hint = FightHintKind.tap;
@@ -484,6 +485,10 @@ class _FightScreenState extends State<FightScreen> {
   void dispose() {
     _bellTimer?.cancel();
     _endTimer?.cancel();
+    final AppProviders? appRef = _app;
+    if (appRef != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => appRef.immersive.value = false);
+    }
     _app?.fight.removeListener(_checkLesson);
     unawaited(_sub?.cancel());
     unawaited(_controller?.dispose());

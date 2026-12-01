@@ -498,8 +498,21 @@ class _GevurahAppState extends State<GevurahApp> {
             verticalDirection: VerticalDirection.up,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: child)),
-              SafeArea(
+              Expanded(
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: app.immersive,
+                  child: child,
+                  builder: (BuildContext context, bool immersive, Widget? child) => MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    child: SafeArea(top: immersive, bottom: false, left: false, right: false, child: child!),
+                  ),
+                ),
+              ),
+              ValueListenableBuilder<bool>(
+                valueListenable: app.immersive,
+                builder: (BuildContext context, bool immersive, Widget? header) => Offstage(offstage: immersive, child: header),
+                child: SafeArea(
                 bottom: false,
                 child: ListenableBuilder(
                   listenable: Listenable.merge(<Listenable>[app.settings, app.daily]),
@@ -519,6 +532,7 @@ class _GevurahAppState extends State<GevurahApp> {
                       onSettings: () => _fromHeader(_openSettings),
                     );
                   },
+                ),
                 ),
               ),
             ],

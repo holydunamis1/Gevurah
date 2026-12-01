@@ -44,6 +44,13 @@ class ResultScreen extends StatefulWidget {
 
 class _ResultScreenState extends State<ResultScreen> {
   Future<FightFinish?>? _finish;
+  Timer? _adTimer;
+
+  @override
+  void dispose() {
+    _adTimer?.cancel();
+    super.dispose();
+  }
 
   Future<FightFinish?> _run(AppProviders app) async {
     final FightFinish? done;
@@ -59,7 +66,7 @@ class _ResultScreenState extends State<ResultScreen> {
       unawaited(app.audio?.play(won ? GameTuning.soundWin : GameTuning.soundLose));
       // The result is on screen first; the interstitial (if one is due) comes
       // over it and can never hold the result back.
-      unawaited(Future<void>.delayed(const Duration(milliseconds: 600), () => app.ads.maybeShowInterstitial()));
+      _adTimer = Timer(const Duration(milliseconds: 600), () => unawaited(app.ads.maybeShowInterstitial()));
     }
     return done;
   }

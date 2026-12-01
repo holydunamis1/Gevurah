@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../core/catalog/card_catalog.dart';
@@ -46,7 +47,14 @@ class _ResultScreenState extends State<ResultScreen> {
   Future<FightFinish?>? _finish;
 
   Future<FightFinish?> _run(AppProviders app) async {
-    final FightFinish? done = await app.fight.finish();
+    final FightFinish? done;
+    try {
+      done = await app.fight.finish();
+    } on Object catch (e, st) {
+      debugPrint('GevurahResult: finish failed: $e\n$st');
+      rethrow;
+    }
+    debugPrint('GevurahResult: finish -> ${done == null ? 'null' : 'ok'}');
     if (done != null) {
       final bool won = done.view.config.mode == FightMode.endurance || done.view.won;
       unawaited(app.audio?.play(won ? GameTuning.soundWin : GameTuning.soundLose));

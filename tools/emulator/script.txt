@@ -3,187 +3,443 @@ probe
 shot a00
 burst 10
 hold 0.1 0.78 600
-shot a01
+tapf 0.74 0.69
+shot a001
 burst 10
 hold 0.1 0.78 600
-shot a02
+tapf 0.74 0.69
+shot a002
 burst 10
 hold 0.1 0.78 600
-shot a03
+tapf 0.74 0.69
+shot a003
 burst 10
 hold 0.1 0.78 600
-shot a04
+tapf 0.74 0.69
+shot a004
 burst 10
 hold 0.1 0.78 600
-shot a05
+tapf 0.74 0.69
+shot a005
 burst 10
 hold 0.1 0.78 600
-shot a06
+tapf 0.74 0.69
+shot a006
 burst 10
 hold 0.1 0.78 600
-shot a07
+tapf 0.74 0.69
+shot a007
 burst 10
 hold 0.1 0.78 600
-shot a08
+tapf 0.74 0.69
+shot a008
 burst 10
 hold 0.1 0.78 600
-shot a09
+tapf 0.74 0.69
+shot a009
 burst 10
 hold 0.1 0.78 600
-shot a10
+tapf 0.74 0.69
+shot a010
 burst 10
 hold 0.1 0.78 600
-shot a11
+tapf 0.74 0.69
+shot a011
 burst 10
 hold 0.1 0.78 600
-shot a12
+tapf 0.74 0.69
+shot a012
 burst 10
 hold 0.1 0.78 600
-shot a13
+tapf 0.74 0.69
+shot a013
 burst 10
 hold 0.1 0.78 600
-shot a14
+tapf 0.74 0.69
+shot a014
 burst 10
 hold 0.1 0.78 600
-shot a15
+tapf 0.74 0.69
+shot a015
 burst 10
 hold 0.1 0.78 600
-shot a16
+tapf 0.74 0.69
+shot a016
 burst 10
 hold 0.1 0.78 600
-shot a17
+tapf 0.74 0.69
+shot a017
 burst 10
 hold 0.1 0.78 600
-shot a18
+tapf 0.74 0.69
+shot a018
 burst 10
 hold 0.1 0.78 600
-shot a19
+tapf 0.74 0.69
+shot a019
 burst 10
 hold 0.1 0.78 600
-shot a20
+tapf 0.74 0.69
+shot a020
 burst 10
 hold 0.1 0.78 600
-shot a21
+tapf 0.74 0.69
+shot a021
 burst 10
 hold 0.1 0.78 600
-shot a22
+tapf 0.74 0.69
+shot a022
 burst 10
 hold 0.1 0.78 600
-shot a23
+tapf 0.74 0.69
+shot a023
 burst 10
 hold 0.1 0.78 600
-shot a24
+tapf 0.74 0.69
+shot a024
 burst 10
 hold 0.1 0.78 600
-shot a25
+tapf 0.74 0.69
+shot a025
 burst 10
 hold 0.1 0.78 600
-shot a26
+tapf 0.74 0.69
+shot a026
 burst 10
 hold 0.1 0.78 600
-shot a27
+tapf 0.74 0.69
+shot a027
 burst 10
 hold 0.1 0.78 600
-shot a28
+tapf 0.74 0.69
+shot a028
 burst 10
 hold 0.1 0.78 600
-shot a29
+tapf 0.74 0.69
+shot a029
 burst 10
 hold 0.1 0.78 600
-shot a30
+tapf 0.74 0.69
+shot a030
 burst 10
 hold 0.1 0.78 600
-shot a31
+tapf 0.74 0.69
+shot a031
 burst 10
 hold 0.1 0.78 600
-shot a32
+tapf 0.74 0.69
+shot a032
 burst 10
 hold 0.1 0.78 600
-shot a33
+tapf 0.74 0.69
+shot a033
 burst 10
 hold 0.1 0.78 600
-shot a34
+tapf 0.74 0.69
+shot a034
 burst 10
 hold 0.1 0.78 600
-shot a35
+tapf 0.74 0.69
+shot a035
 burst 10
 hold 0.1 0.78 600
-shot a36
+tapf 0.74 0.69
+shot a036
 burst 10
 hold 0.1 0.78 600
-shot a37
+tapf 0.74 0.69
+shot a037
 burst 10
 hold 0.1 0.78 600
-shot a38
+tapf 0.74 0.69
+shot a038
 burst 10
 hold 0.1 0.78 600
-shot a39
+tapf 0.74 0.69
+shot a039
 burst 10
 hold 0.1 0.78 600
-shot a40
+tapf 0.74 0.69
+shot a040
 burst 10
 hold 0.1 0.78 600
-shot a41
+tapf 0.74 0.69
+shot a041
 burst 10
 hold 0.1 0.78 600
-shot a42
+tapf 0.74 0.69
+shot a042
 burst 10
 hold 0.1 0.78 600
-shot a43
+tapf 0.74 0.69
+shot a043
 burst 10
 hold 0.1 0.78 600
-shot a44
+tapf 0.74 0.69
+shot a044
 burst 10
 hold 0.1 0.78 600
-shot a45
+tapf 0.74 0.69
+shot a045
 burst 10
 hold 0.1 0.78 600
-shot a46
+tapf 0.74 0.69
+shot a046
 burst 10
 hold 0.1 0.78 600
-shot a47
+tapf 0.74 0.69
+shot a047
 burst 10
 hold 0.1 0.78 600
-shot a48
+tapf 0.74 0.69
+shot a048
 burst 10
 hold 0.1 0.78 600
-shot a49
+tapf 0.74 0.69
+shot a049
 burst 10
 hold 0.1 0.78 600
-shot a50
+tapf 0.74 0.69
+shot a050
 burst 10
 hold 0.1 0.78 600
-shot a51
+tapf 0.74 0.69
+shot a051
 burst 10
 hold 0.1 0.78 600
-shot a52
+tapf 0.74 0.69
+shot a052
 burst 10
 hold 0.1 0.78 600
-shot a53
+tapf 0.74 0.69
+shot a053
 burst 10
 hold 0.1 0.78 600
-shot a54
+tapf 0.74 0.69
+shot a054
 burst 10
 hold 0.1 0.78 600
-shot a55
+tapf 0.74 0.69
+shot a055
 burst 10
 hold 0.1 0.78 600
-shot a56
+tapf 0.74 0.69
+shot a056
 burst 10
 hold 0.1 0.78 600
-shot a57
+tapf 0.74 0.69
+shot a057
 burst 10
 hold 0.1 0.78 600
-shot a58
+tapf 0.74 0.69
+shot a058
 burst 10
 hold 0.1 0.78 600
-shot a59
+tapf 0.74 0.69
+shot a059
 burst 10
 hold 0.1 0.78 600
-shot a60
+tapf 0.74 0.69
+shot a060
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a061
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a062
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a063
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a064
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a065
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a066
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a067
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a068
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a069
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a070
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a071
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a072
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a073
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a074
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a075
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a076
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a077
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a078
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a079
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a080
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a081
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a082
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a083
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a084
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a085
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a086
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a087
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a088
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a089
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a090
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a091
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a092
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a093
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a094
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a095
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a096
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a097
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a098
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a099
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a100
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a101
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a102
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a103
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a104
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a105
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a106
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a107
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a108
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a109
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a110
 wait 4
 shot z1
-wait 4
-shot z2
-wait 4
-shot z3

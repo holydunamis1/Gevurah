@@ -104,10 +104,10 @@ abstract final class GameTuning {
   static const double reducedFlashMs = 200;
 
   // Layout, as fractions of the scene size.
-  static const double floorY = 0.80;
+  static const double floorY = 0.82;
   static const double playerX = 0.26;
   static const double shadowX = 0.74;
-  static const double figureHeight = 0.58;
+  static const double figureHeight = 0.52;
 
   /// The figures never grow wider than this share of the scene's width, and
   /// stand this many figure heights apart so their gloves reach.

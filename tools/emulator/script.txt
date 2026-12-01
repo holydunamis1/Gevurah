@@ -1,17 +1,41 @@
 wait 6
-shot 00_launch
-tap 540 2000
+probe
+shot a00
+burst 8
+hold 0.1 0.78 700
+shot a01
+burst 8
+hold 0.1 0.78 700
+shot a02
+burst 8
+hold 0.1 0.78 700
+shot a03
+burst 8
+hold 0.1 0.78 700
+shot a04
+burst 8
+hold 0.1 0.78 700
+shot a05
+burst 8
+hold 0.1 0.78 700
+shot a06
+burst 8
+hold 0.1 0.78 700
+shot a07
+burst 8
+hold 0.1 0.78 700
+shot a08
+burst 8
+hold 0.1 0.78 700
+shot a09
+burst 8
+hold 0.1 0.78 700
+shot a10
+burst 8
+hold 0.1 0.78 700
+shot a11
+burst 8
+hold 0.1 0.78 700
+shot a12
 wait 3
-shot 01
-tap 540 2000
-wait 3
-shot 02
-tap 540 2000
-wait 3
-shot 03
-tap 540 2000
-wait 3
-shot 04
-tap 540 2000
-wait 3
-shot 05
+shot z_end

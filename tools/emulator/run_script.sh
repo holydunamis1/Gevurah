@@ -7,17 +7,27 @@ adb install -r app/build/app/outputs/flutter-apk/app-release.apk
 adb logcat -c
 adb shell am force-stop $PKG
 adb shell am start -W -n $PKG/.MainActivity | tee /tmp/shots/start_time.txt
-adb shell settings put system accelerometer_rotation 0
-n=0
-while read -r cmd a b c d; do
+adb shell settings put system accelerometer_rotation 0 < /dev/null
+W=0; H=0
+probe() {
+  adb exec-out screencap -p < /dev/null > /tmp/probe.png
+  read -r W H < <(python3 -c "import struct;d=open('/tmp/probe.png','rb').read(24);print(*struct.unpack('>II',d[16:24]))")
+  echo "screen $W x $H" | tee -a /tmp/shots/start_time.txt
+}
+frac() { python3 -c "print(int($1*$W), int($2*$H))"; }
+while read -r cmd a b c d <&3; do
   case "$cmd" in
-    tap) adb shell input tap "$a" "$b" ;;
-    swipe) adb shell input swipe "$a" "$b" "$c" "$d" 200 ;;
+    tap) adb shell input tap "$a" "$b" < /dev/null ;;
+    tapf) read -r x y < <(frac "$a" "$b"); adb shell input tap "$x" "$y" < /dev/null ;;
+    burst) for i in $(seq 1 "$a"); do if [ $((i % 2)) = 0 ]; then fx=0.3; else fx=0.7; fi; read -r x y < <(frac $fx 0.5); adb shell input tap "$x" "$y" < /dev/null; done ;;
+    hold) read -r x y < <(frac "$a" "$b"); adb shell input swipe "$x" "$y" "$x" "$y" "$c" < /dev/null ;;
+    probe) probe ;;
+    swipe) adb shell input swipe "$a" "$b" "$c" "$d" 200 < /dev/null ;;
     wait) sleep "$a" ;;
-    shot) adb exec-out screencap -p > "/tmp/shots/$a.png" ;;
-    rotate) if [ "$a" = land ]; then adb shell settings put system user_rotation 1; else adb shell settings put system user_rotation 0; fi ;;
+    shot) adb exec-out screencap -p < /dev/null > "/tmp/shots/$a.png" ;;
+    rotate) if [ "$a" = land ]; then adb shell settings put system user_rotation 1 < /dev/null; else adb shell settings put system user_rotation 0 < /dev/null; fi ;;
     ''|\#*) ;;
   esac
-done < tools/emulator/script.txt
+done 3< tools/emulator/script.txt
 adb shell pidof $PKG || echo "NOT RUNNING" | tee -a /tmp/shots/start_time.txt
 adb logcat -d | grep -E "FATAL EXCEPTION|E/flutter|GevurahAudio" | head -40 > /tmp/shots/crash_lines.txt || true

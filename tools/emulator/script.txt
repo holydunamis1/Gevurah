@@ -1,0 +1,17 @@
+wait 6
+shot 00_launch
+tap 540 2000
+wait 3
+shot 01
+tap 540 2000
+wait 3
+shot 02
+tap 540 2000
+wait 3
+shot 03
+tap 540 2000
+wait 3
+shot 04
+tap 540 2000
+wait 3
+shot 05

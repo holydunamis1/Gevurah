@@ -50,7 +50,7 @@ abstract final class GameTuning {
   /// every [endCountMs]; the other endings hold their banner for [endBannerMs].
   static const int endCountMs = 260;
   static const int endBannerMs = 1600;
-  static const int preBellAfterAdMs = 1200;
+  static const int preBellAfterAdMs = 2500;
   static const int guardTapPercent = 15;
 
   /// How many taps wear down the opponent of each tier (1 to 4) when none is

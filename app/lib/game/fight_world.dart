@@ -12,6 +12,7 @@ import '../theme/tokens.dart';
 import 'components/effects.dart';
 import 'components/fighter.dart';
 import 'components/ring.dart';
+import 'components/boxer_art.dart';
 import 'components/character.dart';
 import 'components/shadow.dart';
 import 'fight_controller.dart';
@@ -20,9 +21,9 @@ import 'tuning.dart';
 /// The scene: ring, fighter and shadow, reacting to the controller's events.
 /// It only draws and animates; it never decides an outcome.
 class FightWorld extends PositionComponent {
-  FightWorld({required this.controller, required this.palette, required String struggleId, this.reduceMotion = false})
+  FightWorld({required this.controller, required this.palette, required String struggleId, this.reduceMotion = false, BoxerLook look = Fighter.standardLook})
       : shadow = Shadow(shape: ShadowShape.forId(struggleId), palette: palette, reduceMotion: reduceMotion, character: CharacterSpec.forId(struggleId)),
-        fighter = Fighter(palette: palette, reduceMotion: reduceMotion),
+        fighter = Fighter(palette: palette, reduceMotion: reduceMotion, look: look),
         ring = Ring(palette: palette);
 
   final FightController controller;

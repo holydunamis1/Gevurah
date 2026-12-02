@@ -20,6 +20,7 @@ import '../core/models/stance.dart';
 import '../core/models/struggle_def.dart';
 import '../core/ports/clock_port.dart';
 import '../core/logic/daily_seed.dart';
+import '../core/logic/profile_rules.dart';
 import 'achievements_provider.dart';
 import 'progress_provider.dart';
 
@@ -87,7 +88,7 @@ class FightView {
 
   bool get finished => state.isFinished;
   bool get won => ProgressionRules.isWin(state.end);
-  int get stars => ProgressionRules.stars(state, history);
+  int get stars => ProgressionRules.stars(state, history, starChance: config.starChance);
 }
 
 /// What finishing a bout changed, for the result screen.
@@ -120,6 +121,7 @@ class FightProvider extends ValueNotifier<FightView?> {
   FightFinish? _finish;
   DailyChallenge? _daily;
   final List<RoundCard> _cards = <RoundCard>[];
+  DateTime? _startedAt;
 
   /// The score after each round that ended in the corner.
   List<RoundCard> get roundCards => List<RoundCard>.unmodifiable(_cards);
@@ -138,18 +140,22 @@ class FightProvider extends ValueNotifier<FightView?> {
   }
 
   /// Begins a bout. Returns false if the struggle is unknown.
-  bool start(FightConfig config, {DailyChallenge? daily}) {
+  bool start(FightConfig requested, {DailyChallenge? daily}) {
+    // The boxer's level counts everywhere except the Daily Bout and Training.
+    final bool levelCounts = requested.mode != FightMode.daily && requested.mode != FightMode.training;
+    final FightConfig config = levelCounts && requested.level == 1 ? requested.copyWith(level: ProfileRules.levelFor(progress.progress.xp)) : requested;
     final StruggleDef? def = StruggleCatalog.byId(config.struggleId);
     if (def == null) {
       value = null;
       return false;
     }
     _finish = null;
+    _startedAt = clock.now();
     _cards.clear();
     _daily = config.mode == FightMode.daily ? daily : null;
     _aiRng = SeededRng(config.seed).fork('ai');
     _modifiers = Modifiers.from(cardIds: config.cardIds, stance: config.stance);
-    final int percent = config.mode == FightMode.sparring ? DifficultyTuning.percent(config.difficulty) : 100;
+    final int percent = (config.mode == FightMode.sparring ? DifficultyTuning.percent(config.difficulty) : 100) * (config.boss ? ProfileTuning.bossWeightPercent : 100) ~/ 100;
     final int base = (def.weight * percent / 100).round() * (config.easy && config.mode != FightMode.endurance ? FightTuning.easyWeightFactor : 1);
     final int weight = config.mode == FightMode.endurance ? base * FightTuning.enduranceWeightFactor : base;
     final bool bonusAllowed = config.mode != FightMode.daily && config.mode != FightMode.training;
@@ -182,6 +188,23 @@ class FightProvider extends ValueNotifier<FightView?> {
     return cut == 0 ? move : move.copyWith(telegraphMs: ms < StruggleAi.minTelegraphMs ? StruggleAi.minTelegraphMs : ms);
   }
 
+  /// Arms a rewarded option for the bout about to start (the Glove trial, the
+  /// Extra star chance). Only before the first exchange.
+  void arm({bool? starChance, bool? gloveTrial}) {
+    final FightView? v = value;
+    if (v == null || v.finished || v.history.isNotEmpty || v.config.mode == FightMode.daily || v.config.mode == FightMode.training) {
+      return;
+    }
+    value = FightView(
+      config: v.config.copyWith(starChance: starChance, gloveTrial: gloveTrial),
+      struggle: v.struggle,
+      state: v.state,
+      history: v.history,
+      move: v.move,
+      stanceChanges: v.stanceChanges,
+    );
+  }
+
   /// A free punch from the player's taps. It wears the struggle's Weight down;
   /// the last of it ends the bout. Returns false once the bout is over.
   bool punch(int damage) {
@@ -189,7 +212,7 @@ class FightProvider extends ValueNotifier<FightView?> {
     if (v == null || v.finished) {
       return false;
     }
-    final FightState next = FightRules.punchLanded(v.state, damage, v.struggle);
+    final FightState next = FightRules.punchLanded(v.state, ProfileRules.punchDamage(damage, v.config.level), v.struggle);
     value = FightView(
       config: v.config,
       struggle: v.struggle,
@@ -252,6 +275,16 @@ class FightProvider extends ValueNotifier<FightView?> {
     return record;
   }
 
+  /// The percent of a move's damage that reaches the player: the tier's, a
+  /// little more from a boss, a little less at a higher level.
+  int _incoming(FightView v) {
+    int percent = v.config.easy ? FightTuning.tapIncoming(v.struggle.tier) : StruggleTuning.incomingDamagePercent(v.struggle);
+    if (v.config.boss) {
+      percent = percent * ProfileTuning.bossIncomingPercent ~/ 100;
+    }
+    return ProfileRules.incomingPercent(percent, v.config.level);
+  }
+
   ExchangeOutcome _resolve(FightView v, MoveDef move, Response response, BeatOffset offset, OpeningAction counter, BeatOffset? strikeOffset) {
     return ExchangeResolver.resolve(
       move: move,
@@ -264,7 +297,7 @@ class FightProvider extends ValueNotifier<FightView?> {
         player: v.state.player,
         assist: v.config.timingAssist,
         costly: v.struggle.hasTrait(StruggleTrait.costly),
-        incomingDamagePercent: v.config.easy ? FightTuning.tapIncoming(v.struggle.tier) : StruggleTuning.incomingDamagePercent(v.struggle),
+        incomingDamagePercent: _incoming(v),
         struggleDamageTakenPercent: StruggleAi.damageTakenPercent(v.struggle, v.history),
       ),
     );
@@ -355,7 +388,7 @@ class FightProvider extends ValueNotifier<FightView?> {
         await progress.applyDaily(d, completed: v.won, stars: v.stars);
       }
     } else {
-      applied = await progress.applyFightResult(v.config, v.state, v.history);
+      applied = await progress.applyFightResult(v.config, v.state, v.history, elapsedSeconds: _startedAt == null ? 0 : clock.now().difference(_startedAt!).inSeconds, now: clock.now());
     }
     final List<String> fresh = await achievements.evaluate(
       finalState: v.state,

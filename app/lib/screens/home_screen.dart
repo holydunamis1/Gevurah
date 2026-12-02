@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
+import '../core/logic/profile_rules.dart';
 import '../core/logic/progression_rules.dart';
+import '../core/models/struggle_def.dart';
 import '../core/models/progress.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_helpers.dart';
@@ -16,6 +18,7 @@ import '../widgets/primary_button.dart';
 import '../widgets/screen_frame.dart';
 import '../widgets/warning_banner.dart';
 import 'parts/app_ad_slot.dart';
+import 'parts/reward_offer.dart';
 
 /// The first screen: continue the journey, today's bout, and the other places.
 /// Navigation is supplied by the caller.
@@ -29,6 +32,8 @@ class HomeScreen extends StatelessWidget {
     required this.onCards,
     required this.onLibrary,
     required this.onSettings,
+    required this.onProfile,
+    required this.onBoss,
   });
 
   /// Called with the id of the struggle to fight next.
@@ -39,6 +44,10 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onCards;
   final VoidCallback onLibrary;
   final VoidCallback onSettings;
+  final VoidCallback onProfile;
+
+  /// Called with the id of this week's boss.
+  final ValueChanged<String> onBoss;
 
   /// The next career struggle: the first open one not yet won, else the last open.
   static String? nextStruggle(Progress p) {
@@ -74,6 +83,7 @@ class HomeScreen extends StatelessWidget {
                 Text(l.homeNext(l.struggleName(next)), style: AppTheme.of(context).text.callout.copyWith(color: AppTheme.of(context).palette.textSecondary)),
                 const SizedBox(height: Sp.lg),
               ],
+              ..._rewards(l, app, ps.progress),
               AppCard(leadingIcon: AppIcons.journey, label: l.homeJourney, showChevron: true, onPressed: onJourney),
               const SizedBox(height: Sp.md),
               if (daily.enabled) ...<Widget>[
@@ -88,6 +98,14 @@ class HomeScreen extends StatelessWidget {
               ],
               AppCard(leadingIcon: AppIcons.fight, label: l.homeModes, showChevron: true, onPressed: onModes),
               const SizedBox(height: Sp.md),
+              AppCard(
+                leadingIcon: AppIcons.fight,
+                label: l.homeProfile,
+                value: l.homeProfileLevel(ProfileRules.levelFor(ps.progress.xp)),
+                showChevron: true,
+                onPressed: onProfile,
+              ),
+              const SizedBox(height: Sp.md),
               AppCard(leadingIcon: AppIcons.guard, label: l.homeCards, showChevron: true, onPressed: onCards),
               const SizedBox(height: Sp.md),
               AppCard(leadingIcon: AppIcons.library, label: l.homeLibrary, showChevron: true, onPressed: onLibrary),
@@ -96,6 +114,36 @@ class HomeScreen extends StatelessWidget {
         },
       ),
     );
+  }
+
+  /// The daily chest, the boss of the week and the Bonus chest offer.
+  List<Widget> _rewards(AppLocalizations l, AppProviders app, Progress p) {
+    final DateTime now = app.fight.clock.now();
+    final StruggleDef boss = ProfileRules.bossFor(now);
+    final bool beaten = ProfileRules.bossBeaten(p, now);
+    final bool ready = ProfileRules.chestReady(p, now);
+    return <Widget>[
+      AppCard(
+        leadingIcon: AppIcons.star,
+        label: ready ? l.homeChest : l.homeChestOpened(p.chestStreak),
+        value: ready ? l.homeChestValue(ProfileRules.chestXp(ProfileRules.nextStreak(p, now))) : null,
+        showChevron: ready,
+        onPressed: ready ? () => app.progress.openChest(now) : null,
+      ),
+      const SizedBox(height: Sp.md),
+      if (ProfileRules.bonusReady(p, now)) ...<Widget>[
+        RewardOffer(label: l.rewardBonusChest, icon: AppIcons.star, run: app.rewards.watch, onEarned: () => app.progress.openBonusChest(now)),
+        const SizedBox(height: Sp.md),
+      ],
+      AppCard(
+        leadingIcon: AppIcons.fight,
+        label: l.homeBoss(l.struggleName(boss.id)),
+        value: beaten ? l.homeBossBeaten : l.homeBossValue(ProfileTuning.xpBossFirstWin),
+        showChevron: !beaten,
+        onPressed: beaten ? null : () => onBoss(boss.id),
+      ),
+      const SizedBox(height: Sp.md),
+    ];
   }
 
   List<Widget> _warnings(AppLocalizations l, AppProviders app, ProgressState ps) {

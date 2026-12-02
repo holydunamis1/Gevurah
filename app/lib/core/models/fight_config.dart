@@ -22,6 +22,10 @@ class FightConfig {
     this.extraStamina = 0,
     this.isRetry = false,
     this.easy = false,
+    this.level = 1,
+    this.boss = false,
+    this.starChance = false,
+    this.gloveTrial = false,
   });
 
   final FightMode mode;
@@ -50,6 +54,19 @@ class FightConfig {
   /// never runs out. Set for normal play; the Training lessons keep every action.
   final bool easy;
 
+  /// The boxer's level (1 to 20): a little more punch and a little less damage
+  /// taken in the tap game (see ProfileRules). Level 1 changes nothing.
+  final int level;
+
+  /// The weekly boss: a longer, harder bout with its own reward.
+  final bool boss;
+
+  /// Rewarded option: one down is forgiven when the stars are counted.
+  final bool starChance;
+
+  /// Rewarded option: the gloves for this bout only.
+  final bool gloveTrial;
+
   FightConfig copyWith({
     FightMode? mode,
     String? struggleId,
@@ -62,6 +79,10 @@ class FightConfig {
     int? extraStamina,
     bool? isRetry,
     bool? easy,
+    int? level,
+    bool? boss,
+    bool? starChance,
+    bool? gloveTrial,
   }) {
     return FightConfig(
       mode: mode ?? this.mode,
@@ -75,6 +96,10 @@ class FightConfig {
       extraStamina: extraStamina ?? this.extraStamina,
       isRetry: isRetry ?? this.isRetry,
       easy: easy ?? this.easy,
+      level: level ?? this.level,
+      boss: boss ?? this.boss,
+      starChance: starChance ?? this.starChance,
+      gloveTrial: gloveTrial ?? this.gloveTrial,
     );
   }
 
@@ -90,6 +115,10 @@ class FightConfig {
         if (extraStamina != 0) 'extraStamina': extraStamina,
         if (isRetry) 'isRetry': isRetry,
         if (easy) 'easy': easy,
+        if (level != 1) 'level': level,
+        if (boss) 'boss': boss,
+        if (starChance) 'starChance': starChance,
+        if (gloveTrial) 'gloveTrial': gloveTrial,
       };
 
   factory FightConfig.fromJson(Map<String, Object?> json) {
@@ -112,6 +141,10 @@ class FightConfig {
       extraStamina: json['extraStamina'] is int ? json['extraStamina']! as int : 0,
       isRetry: json['isRetry'] == true,
       easy: json['easy'] == true,
+      level: json['level'] is int ? json['level']! as int : 1,
+      boss: json['boss'] == true,
+      starChance: json['starChance'] == true,
+      gloveTrial: json['gloveTrial'] == true,
     );
   }
 
@@ -128,11 +161,15 @@ class FightConfig {
         other.extraBreath == extraBreath &&
         other.extraStamina == extraStamina &&
         other.isRetry == isRetry &&
-        other.easy == easy;
+        other.easy == easy &&
+        other.level == level &&
+        other.boss == boss &&
+        other.starChance == starChance &&
+        other.gloveTrial == gloveTrial;
   }
 
   @override
-  int get hashCode => Object.hash(mode, struggleId, listHash(cardIds), stance, seed, difficulty, timingAssist, extraBreath, extraStamina, isRetry, easy);
+  int get hashCode => Object.hash(mode, struggleId, listHash(cardIds), stance, seed, difficulty, timingAssist, extraBreath, extraStamina, isRetry, easy, level, boss, starChance, gloveTrial);
 
   @override
   String toString() => 'FightConfig(${mode.name}, $struggleId, seed $seed)';

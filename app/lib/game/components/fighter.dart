@@ -13,10 +13,13 @@ enum FighterPose { idle, guard, slip, jab, combo, stagger, hit }
 /// gloves. Poses blend over [GameTuning.poseBlendMs]. Facing right; the scene
 /// does not mirror in right-to-left languages.
 class Fighter extends PositionComponent {
-  Fighter({required this.palette, this.reduceMotion = false});
+  Fighter({required this.palette, this.reduceMotion = false, this.look = standardLook});
 
   final AppPalette palette;
   final bool reduceMotion;
+
+  /// What the boxer wears.
+  BoxerLook look;
 
   FighterPose _from = FighterPose.idle;
   FighterPose _pose = FighterPose.idle;
@@ -81,7 +84,7 @@ class Fighter extends PositionComponent {
   };
 
   /// The player: big, broad and muscular, in red gloves and gold trunks.
-  static const BoxerLook look = BoxerLook(
+  static const BoxerLook standardLook = BoxerLook(
     skin: Color(0xFFE9A878),
     trunks: Color(0xFFFFC107),
     stripe: Color(0xFFD32F2F),

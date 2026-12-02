@@ -6,12 +6,14 @@ import 'package:flutter/widgets.dart';
 import '../core/catalog/training_lessons.dart';
 import '../core/input/one_tap_strategy.dart';
 import '../core/input/tap_swipe_strategy.dart';
+import '../core/logic/profile_rules.dart';
 import '../core/models/fight_config.dart';
 import '../core/models/fight_state.dart';
 import '../core/models/player_state.dart';
 import '../core/models/settings_model.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_helpers.dart';
+import '../game/look_mapper.dart';
 import '../game/tuning.dart';
 import '../providers/rewards_provider.dart';
 import '../game/boxing_game.dart';
@@ -68,6 +70,11 @@ class FightScreen extends StatefulWidget {
   State<FightScreen> createState() => _FightScreenState();
 }
 
+/// The three rewarded options on the ring screen before the bell.
+enum _Option { wind, glove, star }
+
+enum _Chip { idle, working, ready }
+
 enum _Pause { none, corner, tenCount }
 
 enum _LessonEnd { none, met, notYet }
@@ -82,8 +89,7 @@ class _FightScreenState extends State<FightScreen> {
 
   /// Before the bell: the "Second wind" chip is offered for a few seconds.
   bool _preBell = false;
-  bool _windReady = false;
-  bool _windWorking = false;
+  final Map<_Option, _Chip> _chips = <_Option, _Chip>{for (final _Option o in _Option.values) o: _Chip.idle};
   Timer? _bellTimer;
 
   /// The first fight's arrows: tap first, then BLOCK at the first wind-up.
@@ -135,6 +141,18 @@ class _FightScreenState extends State<FightScreen> {
     }
   }
 
+  String _chipLabel(AppLocalizations l, _Option o) {
+    final bool ready = _chips[o] == _Chip.ready;
+    switch (o) {
+      case _Option.wind:
+        return ready ? l.fightSecondWindReady : '${l.fightSecondWind} · ${l.rewardAdTag}';
+      case _Option.glove:
+        return ready ? l.fightGloveTrialReady : '${l.fightGloveTrial} · ${l.rewardAdTag}';
+      case _Option.star:
+        return ready ? l.fightStarChanceReady : '${l.fightStarChance} · ${l.rewardAdTag}';
+    }
+  }
+
   void _ring() {
     _bellTimer?.cancel();
     if (!mounted || _controller == null) {
@@ -146,12 +164,12 @@ class _FightScreenState extends State<FightScreen> {
     _controller!.begin();
   }
 
-  Future<void> _watchWind() async {
-    if (_windWorking || _windReady) {
+  Future<void> _watch(_Option option) async {
+    if (_chips[option] != _Chip.idle || _chips.containsValue(_Chip.working)) {
       return;
     }
     _bellTimer?.cancel();
-    setState(() => _windWorking = true);
+    setState(() => _chips[option] = _Chip.working);
     RewardResult result = RewardResult.notEarned;
     try {
       result = await _app!.rewards.watch();
@@ -161,14 +179,20 @@ class _FightScreenState extends State<FightScreen> {
     if (!mounted) {
       return;
     }
-    if (result == RewardResult.earned) {
-      _controller?.secondWind = true;
+    final bool earned = result == RewardResult.earned;
+    if (earned) {
+      switch (option) {
+        case _Option.wind:
+          _controller?.secondWind = true;
+        case _Option.glove:
+          _app!.fight.arm(gloveTrial: true);
+          _game?.fightWorld.fighter.look = LookMapper.boxer(ProfileRules.wornLook(_app!.progress.progress), gloveTrial: true);
+        case _Option.star:
+          _app!.fight.arm(starChance: true);
+      }
     }
-    setState(() {
-      _windWorking = false;
-      _windReady = result == RewardResult.earned;
-    });
-    _bellTimer = Timer(Duration(milliseconds: _windReady ? GameTuning.preBellAfterAdMs : GameTuning.preBellMs), _ring);
+    setState(() => _chips[option] = earned ? _Chip.ready : _Chip.idle);
+    _bellTimer = Timer(Duration(milliseconds: earned ? GameTuning.preBellAfterAdMs : GameTuning.preBellMs), _ring);
   }
 
   @override
@@ -352,6 +376,7 @@ class _FightScreenState extends State<FightScreen> {
       palette: theme.palette,
       struggleId: view.struggle.id,
       reduceMotion: MediaQuery.disableAnimationsOf(context),
+      look: LookMapper.boxer(ProfileRules.wornLook(app.progress.progress), gloveTrial: view.config.gloveTrial),
     );
     final FightHudLabels labels = FightHudLabels(
       resolve: l.hudResolve,
@@ -412,16 +437,25 @@ class _FightScreenState extends State<FightScreen> {
                 left: 0,
                 right: 0,
                 child: Center(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: _windReady || _windWorking ? null : _watchWind,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(color: theme.palette.bgSecondary, borderRadius: BorderRadius.circular(Radii.chip), border: Border.all(color: theme.palette.accent, width: Strokes.hairline)),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: Sp.lg, vertical: Sp.md),
-                        child: Text(_windReady ? l.fightSecondWindReady : '${l.fightSecondWind} · ${l.rewardAdTag}', style: theme.text.callout),
-                      ),
-                    ),
+                  child: Wrap(
+                    spacing: Sp.md,
+                    runSpacing: Sp.sm,
+                    alignment: WrapAlignment.center,
+                    children: <Widget>[
+                      for (final _Option o in _Option.values)
+                        if (_chips[o] == _Chip.ready || (_chips[o] == _Chip.working) || app.rewards.offered)
+                          GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _chips[o] == _Chip.idle ? () => _watch(o) : null,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(color: theme.palette.bgSecondary, borderRadius: BorderRadius.circular(Radii.chip), border: Border.all(color: _chips[o] == _Chip.ready ? theme.palette.success : theme.palette.accent, width: Strokes.hairline)),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: Sp.lg, vertical: Sp.md),
+                                child: Text(_chipLabel(l, o), style: theme.text.callout),
+                              ),
+                            ),
+                          ),
+                    ],
                   ),
                 ),
               ),

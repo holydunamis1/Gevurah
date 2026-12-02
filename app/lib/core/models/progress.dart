@@ -1,29 +1,47 @@
 import 'loadout.dart';
+import 'look.dart';
 import 'model_utils.dart';
 
 /// Best result and win count for one struggle.
 class BoutRecord {
-  const BoutRecord({required this.stars, required this.wins});
+  const BoutRecord({required this.stars, required this.wins, this.bestScore = 0, this.fastestKoSeconds = 0});
 
   factory BoutRecord.fromJson(Map<String, Object?> json) {
     final int stars = readInt(json, 'stars');
     if (stars < 0 || stars > 3) {
       throw FormatException('Stars out of range: $stars');
     }
-    return BoutRecord(stars: stars, wins: readInt(json, 'wins'));
+    return BoutRecord(
+      stars: stars,
+      wins: readInt(json, 'wins'),
+      bestScore: json['bestScore'] is int ? json['bestScore']! as int : 0,
+      fastestKoSeconds: json['fastestKo'] is int ? json['fastestKo']! as int : 0,
+    );
   }
 
   /// Best stars, 0 to 3. Stars measure skill only.
   final int stars;
   final int wins;
 
-  Map<String, Object?> toJson() => <String, Object?>{'stars': stars, 'wins': wins};
+  /// The best score of a win (see ProfileRules.score); zero when none yet.
+  final int bestScore;
+
+  /// The quickest knockout in seconds; zero when there is none yet.
+  final int fastestKoSeconds;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+        'stars': stars,
+        'wins': wins,
+        if (bestScore > 0) 'bestScore': bestScore,
+        if (fastestKoSeconds > 0) 'fastestKo': fastestKoSeconds,
+      };
 
   @override
-  bool operator ==(Object other) => other is BoutRecord && other.stars == stars && other.wins == wins;
+  bool operator ==(Object other) =>
+      other is BoutRecord && other.stars == stars && other.wins == wins && other.bestScore == bestScore && other.fastestKoSeconds == fastestKoSeconds;
 
   @override
-  int get hashCode => Object.hash(stars, wins);
+  int get hashCode => Object.hash(stars, wins, bestScore, fastestKoSeconds);
 }
 
 /// One day of Daily Bout history.
@@ -63,6 +81,12 @@ class Progress {
     required this.achievements,
     required this.loadout,
     this.enduranceBest = 0,
+    this.xp = 0,
+    this.look = const Look.standard(),
+    this.chestDay = '',
+    this.chestStreak = 0,
+    this.bonusDay = '',
+    this.bossWeeks = const <String>[],
   });
 
   /// A new player's progress with the starter cards owned.
@@ -108,6 +132,12 @@ class Progress {
       achievements: readStringList(json, 'achievements'),
       loadout: Loadout.fromJson(readMap(json, 'loadout')),
       enduranceBest: json['enduranceBest'] is int ? json['enduranceBest']! as int : 0,
+      xp: json['xp'] is int ? json['xp']! as int : 0,
+      look: json['look'] is Map<String, Object?> ? Look.fromJson(json['look']! as Map<String, Object?>) : const Look.standard(),
+      chestDay: json['chestDay'] is String ? json['chestDay']! as String : '',
+      chestStreak: json['chestStreak'] is int ? json['chestStreak']! as int : 0,
+      bonusDay: json['bonusDay'] is String ? json['bonusDay']! as String : '',
+      bossWeeks: json['bossWeeks'] is List<Object?> ? readStringList(json, 'bossWeeks') : const <String>[],
     );
   }
 
@@ -128,6 +158,24 @@ class Progress {
   /// saves, which read as zero.
   final int enduranceBest;
 
+  /// Experience earned from fights, the daily chest and the boss. Older saves
+  /// read as zero.
+  final int xp;
+
+  /// The cosmetics worn.
+  final Look look;
+
+  /// The day (yyyy-mm-dd) the daily chest was last opened, and the run of
+  /// consecutive days it has been opened.
+  final String chestDay;
+  final int chestStreak;
+
+  /// The day the bonus chest (rewarded ad) was last opened.
+  final String bonusDay;
+
+  /// The weeks (like "2026-W49") whose boss has been beaten.
+  final List<String> bossWeeks;
+
   bool ownsCard(String id) => cardsEarned.contains(id);
 
   int starsFor(String struggleId) => bouts[struggleId]?.stars ?? 0;
@@ -143,6 +191,12 @@ class Progress {
     List<String>? achievements,
     Loadout? loadout,
     int? enduranceBest,
+    int? xp,
+    Look? look,
+    String? chestDay,
+    int? chestStreak,
+    String? bonusDay,
+    List<String>? bossWeeks,
   }) {
     return Progress(
       schemaVersion: schemaVersion ?? this.schemaVersion,
@@ -153,6 +207,12 @@ class Progress {
       achievements: achievements ?? this.achievements,
       loadout: loadout ?? this.loadout,
       enduranceBest: enduranceBest ?? this.enduranceBest,
+      xp: xp ?? this.xp,
+      look: look ?? this.look,
+      chestDay: chestDay ?? this.chestDay,
+      chestStreak: chestStreak ?? this.chestStreak,
+      bonusDay: bonusDay ?? this.bonusDay,
+      bossWeeks: bossWeeks ?? this.bossWeeks,
     );
   }
 
@@ -165,6 +225,12 @@ class Progress {
         'achievements': achievements,
         'loadout': loadout.toJson(),
         'enduranceBest': enduranceBest,
+        if (xp != 0) 'xp': xp,
+        if (look != const Look.standard()) 'look': look.toJson(),
+        if (chestDay.isNotEmpty) 'chestDay': chestDay,
+        if (chestStreak != 0) 'chestStreak': chestStreak,
+        if (bonusDay.isNotEmpty) 'bonusDay': bonusDay,
+        if (bossWeeks.isNotEmpty) 'bossWeeks': bossWeeks,
       };
 
   @override
@@ -177,7 +243,13 @@ class Progress {
       listEq(other.dailyHistory, dailyHistory) &&
       listEq(other.achievements, achievements) &&
       other.loadout == loadout &&
-      other.enduranceBest == enduranceBest;
+      other.enduranceBest == enduranceBest &&
+      other.xp == xp &&
+      other.look == look &&
+      other.chestDay == chestDay &&
+      other.chestStreak == chestStreak &&
+      other.bonusDay == bonusDay &&
+      listEq(other.bossWeeks, bossWeeks);
 
   @override
   int get hashCode => Object.hash(
@@ -189,5 +261,11 @@ class Progress {
         listHash(achievements),
         loadout,
         enduranceBest,
+        xp,
+        look,
+        chestDay,
+        chestStreak,
+        bonusDay,
+        listHash(bossWeeks),
       );
 }

@@ -45,6 +45,18 @@ class ResultScreen extends StatefulWidget {
 class _ResultScreenState extends State<ResultScreen> {
   Future<FightFinish?>? _finish;
   Timer? _adTimer;
+  bool _doubled = false;
+
+  /// The Double reward: after a win that earned XP, once per bout.
+  bool _canDouble(FightFinish f, bool won) =>
+      won && !_doubled && f.view.config.mode != FightMode.endurance && f.view.config.mode != FightMode.daily && f.view.config.mode != FightMode.training && (f.applied?.xpGained ?? 0) > 0;
+
+  Future<void> _double(AppProviders app, FightFinish f) async {
+    await app.progress.grantXp(f.applied!.xpGained);
+    if (mounted) {
+      setState(() => _doubled = true);
+    }
+  }
 
   @override
   void dispose() {
@@ -123,6 +135,11 @@ class _ResultScreenState extends State<ResultScreen> {
                 if (f.applied!.after.enduranceBest > f.applied!.before.enduranceBest) Text(l.enduranceNewBest, style: theme.text.callout),
               ] else if (won)
                 StarRow(stars: f.view.stars, label: l.resultStars(f.view.stars)),
+              if (!endurance && (f.applied?.xpGained ?? 0) > 0) ...<Widget>[
+                const SizedBox(height: Sp.sm),
+                Text(l.resultXp((f.applied!.xpGained * (_doubled ? 2 : 1))), style: theme.text.title2),
+                if (f.applied!.levelAfter > f.applied!.levelBefore) Text(l.resultLevelUp(f.applied!.levelAfter), style: theme.text.callout.copyWith(fontWeight: FontWeight.w800)),
+              ],
               if (!endurance && f.view.config.easy && f.finalCard != null) ...<Widget>[
                 const SizedBox(height: Sp.lg),
                 ScoreCard(
@@ -157,6 +174,7 @@ class _ResultScreenState extends State<ResultScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
+                    if (_canDouble(f, won)) RewardOffer(label: l.rewardDouble, icon: AppIcons.star, run: app.rewards.watch, onEarned: () => _double(app, f)),
                     if (_canRetry(f, won)) RewardOffer(label: l.rewardRetry, icon: AppIcons.retry, run: app.rewards.watch, onEarned: () => _retry(app, f.view.config)),
                     PrimaryButton(label: l.resultContinue, onPressed: widget.onContinue),
                     AppRow(label: l.resultTryAgain, onPressed: widget.onTryAgain),

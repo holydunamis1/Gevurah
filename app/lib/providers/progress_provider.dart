@@ -2,7 +2,9 @@ import 'package:flutter/foundation.dart';
 
 import '../core/catalog/card_catalog.dart';
 import '../core/errors/app_error.dart';
+import '../core/logic/profile_rules.dart';
 import '../core/logic/progression_rules.dart';
+import '../core/models/look.dart';
 import '../core/models/daily_challenge.dart';
 import '../core/models/exchange_record.dart';
 import '../core/models/fight_config.dart';
@@ -54,7 +56,7 @@ class ProgressState {
 
 /// What a finished bout changed.
 class FightResultApplied {
-  const FightResultApplied({required this.before, required this.after, required this.stars, required this.newCardId, required this.saved});
+  const FightResultApplied({required this.before, required this.after, required this.stars, required this.newCardId, required this.saved, this.xpGained = 0});
 
   final Progress before;
   final Progress after;
@@ -63,6 +65,11 @@ class FightResultApplied {
   /// The card won, or null if none was new.
   final String? newCardId;
   final bool saved;
+
+  /// The XP this bout earned, and the level before and after.
+  final int xpGained;
+  int get levelBefore => ProfileRules.levelFor(before.xp);
+  int get levelAfter => ProfileRules.levelFor(after.xp);
 }
 
 /// The saved career. Every change applies at once and is then saved in order;
@@ -123,22 +130,38 @@ class ProgressProvider extends ValueNotifier<ProgressState> {
   }
 
   /// Records a finished bout: wins, best stars, the card, tiers cleared.
-  Future<FightResultApplied> applyFightResult(FightConfig config, FightState finalState, List<ExchangeRecord> history) async {
+  Future<FightResultApplied> applyFightResult(FightConfig config, FightState finalState, List<ExchangeRecord> history, {int elapsedSeconds = 0, DateTime? now}) async {
     final Progress before = value.progress;
-    final Progress after = ProgressionRules.applyResult(before, config, finalState, history);
+    final Progress counted = ProgressionRules.applyResult(before, config, finalState, history);
+    final (Progress after, int xpGained) = ProfileRules.applyBout(counted, config, finalState, history, elapsedSeconds: elapsedSeconds, now: now ?? DateTime.now());
     final List<String> added = after.cardsEarned.where((String id) => !before.cardsEarned.contains(id)).toList();
     final bool saved = identical(after, before) ? true : await _apply(after);
     return FightResultApplied(
       before: before,
       after: after,
-      stars: ProgressionRules.stars(finalState, history),
+      stars: ProgressionRules.stars(finalState, history, starChance: config.starChance),
       newCardId: added.isEmpty ? null : added.first,
       saved: saved,
+      xpGained: xpGained,
     );
   }
 
   Future<bool> applyDaily(DailyChallenge challenge, {required bool completed, required int stars}) =>
       _apply(ProgressionRules.applyDaily(value.progress, challenge, completed: completed, stars: stars));
+
+  /// Adds XP outside a bout (the Double reward after a win).
+  Future<bool> grantXp(int xp) => xp <= 0 ? Future<bool>.value(true) : _apply(value.progress.copyWith(xp: value.progress.xp + xp));
+
+  Future<bool> openChest(DateTime now) => _apply(ProfileRules.openChest(value.progress, now));
+
+  Future<bool> openBonusChest(DateTime now) => _apply(ProfileRules.openBonus(value.progress, now));
+
+  /// Wears [look]; only unlocked cosmetics are kept.
+  Future<bool> setLook(Look look) {
+    final Progress p = value.progress;
+    final Look clean = ProfileRules.wornLook(p.copyWith(look: look));
+    return clean == p.look ? Future<bool>.value(true) : _apply(p.copyWith(look: clean));
+  }
 
   /// Marks a missed Daily day completed (the rewarded restore).
   Future<bool> restoreDailyDay(String dayKey) => _apply(ProgressionRules.restoreDay(value.progress, dayKey));

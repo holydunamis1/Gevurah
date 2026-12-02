@@ -238,6 +238,55 @@ extension AppStrings on AppLocalizations {
     return verseReference(book, ref.chapter, ref.verse);
   }
 
+  String cosmeticName(String id) {
+    switch (id) {
+      case 'glove_red':
+        return cosmetic_glove_red;
+      case 'glove_blue':
+        return cosmetic_glove_blue;
+      case 'glove_green':
+        return cosmetic_glove_green;
+      case 'glove_gold':
+        return cosmetic_glove_gold;
+      case 'glove_black':
+        return cosmetic_glove_black;
+      case 'glove_trial':
+        return cosmetic_glove_trial;
+      case 'trunks_gold':
+        return cosmetic_trunks_gold;
+      case 'trunks_white':
+        return cosmetic_trunks_white;
+      case 'trunks_purple':
+        return cosmetic_trunks_purple;
+      case 'trunks_crimson':
+        return cosmetic_trunks_crimson;
+      case 'trunks_navy':
+        return cosmetic_trunks_navy;
+      case 'band_none':
+        return cosmetic_band_none;
+      case 'band_red':
+        return cosmetic_band_red;
+      case 'band_white':
+        return cosmetic_band_white;
+      case 'band_gold':
+        return cosmetic_band_gold;
+      case 'emblem_none':
+        return cosmetic_emblem_none;
+      case 'emblem_cross':
+        return cosmetic_emblem_cross;
+      case 'emblem_star':
+        return cosmetic_emblem_star;
+      case 'emblem_crown':
+        return cosmetic_emblem_crown;
+      case 'emblem_flame':
+        return cosmetic_emblem_flame;
+      case 'emblem_laurel':
+        return cosmetic_emblem_laurel;
+      default:
+        return id;
+    }
+  }
+
   String achievementName(String id) {
     switch (id) {
       case 'first_win':

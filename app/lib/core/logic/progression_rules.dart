@@ -48,11 +48,12 @@ abstract final class ProgressionRules {
   /// Stars for a finished bout (0 to 3). A loss earns none.
   /// One for the win, two with no downs, three with no downs, at least half the
   /// Resolve left and at least 40 percent of responses perfect.
-  static int stars(FightState state, List<ExchangeRecord> history) {
+  static int stars(FightState state, List<ExchangeRecord> history, {bool starChance = false}) {
     if (!state.isFinished || !isWin(state.end)) {
       return 0;
     }
-    if (state.player.downs > 0) {
+    // The Extra star chance (rewarded) forgives one down.
+    if (state.player.downs > (starChance ? 1 : 0)) {
       return 1;
     }
     final int perfectPercent = perfectResponsePercent(history);
@@ -153,11 +154,13 @@ abstract final class ProgressionRules {
         return p;
     }
     final bool won = isWin(state.end);
-    final int earnedStars = stars(state, history);
+    final int earnedStars = stars(state, history, starChance: config.starChance);
     final BoutRecord old = p.bouts[config.struggleId] ?? const BoutRecord(stars: 0, wins: 0);
     final BoutRecord next = BoutRecord(
       stars: earnedStars > old.stars ? earnedStars : old.stars,
       wins: won ? old.wins + 1 : old.wins,
+      bestScore: old.bestScore,
+      fastestKoSeconds: old.fastestKoSeconds,
     );
     final Map<String, BoutRecord> bouts = Map<String, BoutRecord>.of(p.bouts);
     bouts[config.struggleId] = next;

@@ -1507,5 +1507,307 @@
   "fightEndDecision": "TO THE JUDGES",
   "@fightEndDecision": {
     "description": "Banner when three rounds end without a knockout and the points decide"
+  },
+  "fightGloveTrial": "Glove trial",
+  "@fightGloveTrial": {
+    "description": "Chip before the bell: watch an ad to fight this bout in special gloves"
+  },
+  "fightGloveTrialReady": "Special gloves on",
+  "@fightGloveTrialReady": {
+    "description": "Shown on the chip once the ad was watched"
+  },
+  "fightStarChance": "Extra star chance",
+  "@fightStarChance": {
+    "description": "Chip before the bell: watch an ad so one knockdown does not cost a star"
+  },
+  "fightStarChanceReady": "Star chance on",
+  "@fightStarChanceReady": {
+    "description": "Shown on the chip once the ad was watched"
+  },
+  "resultXp": "+{xp} XP",
+  "@resultXp": {
+    "description": "Experience points the bout earned",
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "resultLevelUp": "Level up! You are level {level}",
+  "@resultLevelUp": {
+    "description": "Shown on the result when the boxer reached a new level",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "rewardDouble": "Double your XP",
+  "@rewardDouble": {
+    "description": "Rewarded button on the result after a win: watch an ad to earn the bout's XP again"
+  },
+  "homeProfile": "Your boxer",
+  "@homeProfile": {
+    "description": "Home card: the boxer's level, look and records"
+  },
+  "homeProfileLevel": "Level {level}",
+  "@homeProfileLevel": {
+    "description": "Value on the boxer card",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "homeChest": "Open today's chest",
+  "@homeChest": {
+    "description": "Home card: the daily chest is ready"
+  },
+  "homeChestValue": "+{xp} XP",
+  "@homeChestValue": {
+    "description": "Value on the chest card: what opening it gives now",
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "homeChestOpened": "Chest opened · {streak}-day run",
+  "@homeChestOpened": {
+    "description": "Home card after the chest was opened today",
+    "placeholders": {
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "homeBoss": "Boss of the week: {name}",
+  "@homeBoss": {
+    "description": "Home card for this week's boss",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBossValue": "Beat it for a laurel and {xp} XP",
+  "@homeBossValue": {
+    "description": "Value on the boss card before it is beaten",
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "homeBossBeaten": "Beaten this week",
+  "@homeBossBeaten": {
+    "description": "Value on the boss card once it was beaten"
+  },
+  "rewardBonusChest": "Bonus chest",
+  "@rewardBonusChest": {
+    "description": "Rewarded button on Home after the daily chest: watch an ad for the chest's XP again"
+  },
+  "profileTitle": "Your boxer",
+  "@profileTitle": {
+    "description": "Title of the boxer screen"
+  },
+  "profileLevel": "Level {level}",
+  "@profileLevel": {
+    "description": "Level heading",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "profileXp": "{xp} XP",
+  "@profileXp": {
+    "description": "Experience total",
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "profileXpNext": "{xp} XP to level {level}",
+  "@profileXpNext": {
+    "description": "Experience left to the next level",
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      },
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "profileMaxLevel": "Top level",
+  "@profileMaxLevel": {
+    "description": "Shown at the highest level"
+  },
+  "profilePower": "Punch +{percent}%",
+  "@profilePower": {
+    "description": "Stat: extra punch damage from the level",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "profileGuard": "Damage taken -{percent}%",
+  "@profileGuard": {
+    "description": "Stat: damage reduction from the level",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLook": "Look",
+  "@profileLook": {
+    "description": "Heading of the cosmetics"
+  },
+  "profileSlotGlove": "Gloves",
+  "@profileSlotGlove": {
+    "description": "Cosmetic slot"
+  },
+  "profileSlotTrunks": "Trunks",
+  "@profileSlotTrunks": {
+    "description": "Cosmetic slot"
+  },
+  "profileSlotBand": "Headband",
+  "@profileSlotBand": {
+    "description": "Cosmetic slot"
+  },
+  "profileSlotEmblem": "Emblem",
+  "@profileSlotEmblem": {
+    "description": "Cosmetic slot"
+  },
+  "profileUnlockStars": "{stars} stars",
+  "@profileUnlockStars": {
+    "description": "How a cosmetic unlocks: total stars",
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "profileUnlockAchievement": "Earn an achievement",
+  "@profileUnlockAchievement": {
+    "description": "How a cosmetic unlocks"
+  },
+  "profileUnlockBoss": "Beat a weekly boss",
+  "@profileUnlockBoss": {
+    "description": "How a cosmetic unlocks"
+  },
+  "profileRecords": "Records",
+  "@profileRecords": {
+    "description": "Heading of the records list"
+  },
+  "profileRecordRow": "Best {score}",
+  "@profileRecordRow": {
+    "description": "Best score for an opponent",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "profileRecordKo": "Fastest KO {time}",
+  "@profileRecordKo": {
+    "description": "Quickest knockout for an opponent",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "profileNoRecords": "Win a fight to set your first record.",
+  "@profileNoRecords": {
+    "description": "Shown with no records"
+  },
+  "cosmetic_glove_red": "Red gloves",
+  "@cosmetic_glove_red": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_glove_blue": "Blue gloves",
+  "@cosmetic_glove_blue": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_glove_green": "Green gloves",
+  "@cosmetic_glove_green": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_glove_gold": "Gold gloves",
+  "@cosmetic_glove_gold": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_glove_black": "Black gloves",
+  "@cosmetic_glove_black": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_glove_trial": "Special gloves",
+  "@cosmetic_glove_trial": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_trunks_gold": "Gold trunks",
+  "@cosmetic_trunks_gold": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_trunks_white": "White trunks",
+  "@cosmetic_trunks_white": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_trunks_purple": "Purple trunks",
+  "@cosmetic_trunks_purple": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_trunks_crimson": "Crimson trunks",
+  "@cosmetic_trunks_crimson": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_trunks_navy": "Navy trunks",
+  "@cosmetic_trunks_navy": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_band_none": "No headband",
+  "@cosmetic_band_none": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_band_red": "Red headband",
+  "@cosmetic_band_red": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_band_white": "White headband",
+  "@cosmetic_band_white": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_band_gold": "Gold headband",
+  "@cosmetic_band_gold": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_emblem_none": "No emblem",
+  "@cosmetic_emblem_none": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_emblem_cross": "Cross",
+  "@cosmetic_emblem_cross": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_emblem_star": "Star",
+  "@cosmetic_emblem_star": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_emblem_crown": "Crown",
+  "@cosmetic_emblem_crown": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_emblem_flame": "Flame",
+  "@cosmetic_emblem_flame": {
+    "description": "Name of a cosmetic"
+  },
+  "cosmetic_emblem_laurel": "Laurel",
+  "@cosmetic_emblem_laurel": {
+    "description": "Name of a cosmetic"
   }
 }

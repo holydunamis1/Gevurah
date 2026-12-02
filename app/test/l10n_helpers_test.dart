@@ -4,6 +4,7 @@ import 'package:gevurah/core/logic/achievements_engine.dart';
 import 'package:gevurah/core/models/achievement_def.dart';
 import 'package:gevurah/core/models/fight_config.dart';
 import 'package:gevurah/core/catalog/card_catalog.dart';
+import 'package:gevurah/core/catalog/cosmetics.dart';
 import 'package:gevurah/core/catalog/struggle_catalog.dart';
 import 'package:gevurah/core/models/move_def.dart';
 import 'package:gevurah/core/models/stance.dart';
@@ -71,6 +72,11 @@ void main() {
     expect(l.roundLabel(2, 3), 'Round 2 of 3');
     expect(l.tierLabel(4), 'Tier 4');
     expect(l.hudBreath, 'Breath');
+  });
+  test('every cosmetic has a name', () {
+    for (final CosmeticDef c in CosmeticCatalog.all) {
+      expect(l.cosmeticName(c.id), isNot(c.id), reason: c.id);
+    }
   });
   test('every achievement, mode and difficulty has text', () {
     for (final AchievementDef a in AchievementCatalog.all) {

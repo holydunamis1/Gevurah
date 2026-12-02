@@ -28,6 +28,7 @@ import '../screens/journey_map_screen.dart';
 import '../screens/licenses_screen.dart';
 import '../screens/mode_intro_screen.dart';
 import '../screens/modes_screen.dart';
+import '../screens/profile_screen.dart';
 import '../screens/result_screen.dart';
 import '../screens/settings_screen.dart';
 import '../screens/parts/lesson_parts.dart';
@@ -256,7 +257,7 @@ class _GevurahAppState extends State<GevurahApp> {
 
   /// Starts a bout against [struggleId] with the equipped cards and stance and
   /// shows the fight at once. Menu routes above are closed.
-  void _play(String struggleId, FightMode mode, {DailyChallenge? daily, Difficulty difficulty = Difficulty.standard}) {
+  void _play(String struggleId, FightMode mode, {DailyChallenge? daily, Difficulty difficulty = Difficulty.standard, bool boss = false}) {
     final Loadout loadout = app.loadout.value.loadout;
     final int seed = daily?.seed ?? app.fight.clock.now().millisecondsSinceEpoch & 0x7fffffff;
     final bool started = app.fight.start(
@@ -269,6 +270,7 @@ class _GevurahAppState extends State<GevurahApp> {
         difficulty: difficulty,
         timingAssist: true,
         easy: true,
+        boss: boss,
       ),
       daily: daily,
     );
@@ -293,7 +295,7 @@ class _GevurahAppState extends State<GevurahApp> {
       _toMenu();
       return;
     }
-    _play(v.config.struggleId, v.config.mode, difficulty: v.config.difficulty);
+    _play(v.config.struggleId, v.config.mode, difficulty: v.config.difficulty, boss: v.config.boss);
   }
 
   Widget _fightScreen(BuildContext _) => FightScreen(
@@ -315,6 +317,8 @@ class _GevurahAppState extends State<GevurahApp> {
         onHome: _toMenu,
         onRetry: _retryBout,
       );
+
+  void _openProfile() => _push('profile', (BuildContext _) => ProfileScreen(onBack: _pop));
 
   void _openCards() => _push('cards', (BuildContext _) => CardPickerScreen(onBack: _pop));
 
@@ -476,6 +480,8 @@ class _GevurahAppState extends State<GevurahApp> {
               onCards: _openCards,
               onLibrary: _openLibrary,
               onSettings: _openSettings,
+              onProfile: _openProfile,
+              onBoss: (String id) => _play(id, FightMode.journey, boss: true),
             );
         }
       },

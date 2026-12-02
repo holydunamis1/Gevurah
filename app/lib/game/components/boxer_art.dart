@@ -43,6 +43,8 @@ class BoxerLook {
     this.build = const BoxerBuild(),
     this.headband,
     this.crestHair = false,
+    this.emblem = '',
+    this.emblemColor = const Color(0xFFFFFFFF),
   });
 
   final Color skin;
@@ -55,6 +57,24 @@ class BoxerLook {
 
   /// Spiky hair standing up.
   final bool crestHair;
+
+  /// A small badge on the trunks: 'cross', 'star', 'crown', 'flame', 'laurel'
+  /// or '' for none.
+  final String emblem;
+  final Color emblemColor;
+
+  BoxerLook copyWith({Color? trunks, Color? glove, Color? headband, bool clearHeadband = false, String? emblem, Color? emblemColor}) => BoxerLook(
+        skin: skin,
+        trunks: trunks ?? this.trunks,
+        stripe: stripe,
+        glove: glove ?? this.glove,
+        hair: hair,
+        build: build,
+        headband: clearHeadband ? null : (headband ?? this.headband),
+        crestHair: crestHair,
+        emblem: emblem ?? this.emblem,
+        emblemColor: emblemColor ?? this.emblemColor,
+      );
 }
 
 /// One moment of a boxer's body. Glove positions are from the middle of the
@@ -104,6 +124,52 @@ abstract final class BoxerArt {
 
   static Color tint(Color c, double k) {
     return Color.lerp(c, white, k) ?? c;
+  }
+
+  /// A small badge of radius [r] centred on [c].
+  static void _emblem(Canvas canvas, String kind, Offset c, double r, Color color) {
+    final Paint fill = Paint()..color = color;
+    switch (kind) {
+      case 'cross':
+        canvas.drawRect(Rect.fromCenter(center: c, width: r * 0.55, height: r * 2), fill);
+        canvas.drawRect(Rect.fromCenter(center: c.translate(0, -r * 0.2), width: r * 1.5, height: r * 0.55), fill);
+      case 'star':
+        final Path star = Path();
+        for (int i = 0; i < 10; i++) {
+          final double a = -math.pi / 2 + i * math.pi / 5;
+          final double rad = i.isEven ? r : r * 0.42;
+          final Offset p = c + Offset(math.cos(a) * rad, math.sin(a) * rad);
+          i == 0 ? star.moveTo(p.dx, p.dy) : star.lineTo(p.dx, p.dy);
+        }
+        canvas.drawPath(star..close(), fill);
+      case 'crown':
+        canvas.drawPath(
+          Path()
+            ..moveTo(c.dx - r, c.dy + r * 0.6)
+            ..lineTo(c.dx - r, c.dy - r * 0.5)
+            ..lineTo(c.dx - r * 0.45, c.dy + r * 0.05)
+            ..lineTo(c.dx, c.dy - r * 0.8)
+            ..lineTo(c.dx + r * 0.45, c.dy + r * 0.05)
+            ..lineTo(c.dx + r, c.dy - r * 0.5)
+            ..lineTo(c.dx + r, c.dy + r * 0.6)
+            ..close(),
+          fill,
+        );
+      case 'flame':
+        canvas.drawPath(
+          Path()
+            ..moveTo(c.dx, c.dy - r)
+            ..quadraticBezierTo(c.dx + r * 1.1, c.dy, c.dx, c.dy + r)
+            ..quadraticBezierTo(c.dx - r * 1.1, c.dy, c.dx, c.dy - r)
+            ..close(),
+          fill,
+        );
+      case 'laurel':
+        canvas.drawArc(Rect.fromCircle(center: c, radius: r), math.pi * 0.15, math.pi * 1.7, false, Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = r * 0.45);
+    }
   }
 
   /// Draws the boxer at height [h]. [face] draws the face with its centre at
@@ -167,6 +233,9 @@ abstract final class BoxerArt {
       ..close();
     canvas.drawPath(trunks, Paint()..color = look.trunks);
     canvas.drawRect(Rect.fromLTRB(step * 0.6 - ww * 0.62, hipY - 0.07 * fh, step * 0.6 + ww * 0.62, hipY - 0.03 * fh), Paint()..color = look.stripe);
+    if (look.emblem.isNotEmpty) {
+      _emblem(canvas, look.emblem, Offset(step * 0.6 + ww * 0.34, hipY + 0.06 * fh), 0.055 * fh, look.emblemColor);
+    }
 
     // Torso: broad shoulders tapering to the waist.
     final Path torso = Path()

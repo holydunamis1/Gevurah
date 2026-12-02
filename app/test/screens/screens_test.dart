@@ -150,6 +150,8 @@ void main() {
           onCards: () => log.add('cards'),
           onLibrary: () => log.add('library'),
           onSettings: () => log.add('settings'),
+          onProfile: () => log.add('profile'),
+          onBoss: (String id) => log.add('boss:$id'),
         ),
         dir: dir,
         scale: scale,
@@ -158,6 +160,9 @@ void main() {
     }
 
     testWidgets('continue starts the first struggle and every card navigates', (WidgetTester t) async {
+      t.view.physicalSize = const Size(800, 3000);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
       final Rigging r = await makeApp();
       final List<String> log = <String>[];
       await t.pumpWidget(home(r.app, log));
@@ -169,7 +174,8 @@ void main() {
       await t.tap(find.text('Modes'));
       await t.tap(find.text('Cards'));
       await t.tap(find.text('Verse library'));
-      expect(log, <String>['continue:$first', 'journey', 'daily', 'modes', 'cards', 'library']);
+      await t.tap(find.text('Your boxer'));
+      expect(log, <String>['continue:$first', 'journey', 'daily', 'modes', 'cards', 'library', 'profile']);
       expect(HomeScreen.nextStruggle(r.app.progress.value.progress), first);
     });
 

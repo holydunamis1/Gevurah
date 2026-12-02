@@ -24,6 +24,7 @@ import 'package:gevurah/screens/corner_screen.dart';
 import 'package:gevurah/screens/fight_screen.dart';
 import 'package:gevurah/screens/home_screen.dart';
 import 'package:gevurah/screens/opponent_card_screen.dart';
+import 'package:gevurah/screens/profile_screen.dart';
 import 'package:gevurah/screens/result_screen.dart';
 import 'package:gevurah/screens/ten_count_screen.dart';
 import 'package:gevurah/theme/app_theme.dart';
@@ -384,6 +385,44 @@ void main() {
       expect(rose, <int>[1]);
       await t.tap(find.text('Stand up'), warnIfMissed: false);
       expect(rose, <int>[1]);
+    });
+  });
+
+  group('ProfileScreen', () {
+    Widget profile(AppProviders app, {double scale = 1, TextDirection dir = TextDirection.ltr, Brightness b = Brightness.light}) =>
+        host(app, ProfileScreen(onBack: () {}), scale: scale, dir: dir, brightness: b, size: const Size(360, 720));
+
+    testWidgets('shows the level, the stats and says when there are no records', (WidgetTester t) async {
+      final Rigging r = await makeApp();
+      await t.pumpWidget(profile(r.app));
+      await t.pump();
+      expect(find.text('Level 1'), findsOneWidget);
+      expect(find.textContaining('to level 2'), findsOneWidget);
+      expect(find.text('Win a fight to set your first record.'), findsOneWidget);
+    });
+
+    testWidgets('a locked cosmetic cannot be worn and an open one can', (WidgetTester t) async {
+      final Rigging r = await makeApp();
+      await t.pumpWidget(profile(r.app));
+      await t.pump();
+      await t.ensureVisible(find.byKey(const ValueKey<String>('cosmetic-glove_blue')));
+      await t.tap(find.byKey(const ValueKey<String>('cosmetic-glove_blue')));
+      await t.pump();
+      expect(r.app.progress.value.progress.look.glove, '');
+      await t.ensureVisible(find.byKey(const ValueKey<String>('cosmetic-band_none')));
+      await t.tap(find.byKey(const ValueKey<String>('cosmetic-trunks_gold')));
+      await t.pump();
+      expect(r.app.progress.value.progress.look.trunks, 'trunks_gold');
+    });
+
+    testWidgets('dark, right-to-left and large text render', (WidgetTester t) async {
+      final Rigging r = await makeApp();
+      await t.pumpWidget(profile(r.app, b: Brightness.dark, scale: 2));
+      await t.pump();
+      expect(t.takeException(), isNull);
+      await t.pumpWidget(profile(r.app, dir: TextDirection.rtl));
+      await t.pump();
+      expect(t.takeException(), isNull);
     });
   });
 

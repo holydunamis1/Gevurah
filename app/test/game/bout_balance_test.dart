@@ -35,7 +35,7 @@ class _Result {
   final int weightLeft;
 }
 
-Future<_Result> _play(StruggleDef s, _Bot bot) async {
+Future<_Result> _play(StruggleDef s, _Bot bot, {bool boss = false}) async {
   final Rigging r = await makeApp();
   r.app.fight.start(FightConfig(
     mode: FightMode.journey,
@@ -45,6 +45,7 @@ Future<_Result> _play(StruggleDef s, _Bot bot) async {
     seed: 11,
     timingAssist: true,
     easy: true,
+    boss: boss,
   ));
   final _Clock clock = _Clock();
   final FightController c = FightController(fight: r.app.fight, input: OneTapStrategy(), nowMs: clock.read, autoCounter: true, restMs: GameTuning.easyRestMs);
@@ -116,6 +117,19 @@ void main() {
   const _Bot casual = _Bot('casual', tapsPerSecond: 2, blockShare: 0.5);
   const _Bot tapOnly = _Bot('tapOnly', tapsPerSecond: 3, blockShare: 0);
   const _Bot idle = _Bot('idle', tapsPerSecond: 0, blockShare: 0);
+
+  test('a boss at level 1 is still beatable by a skilled player, and harder than the plain bout', () async {
+    final StringBuffer table = StringBuffer();
+    for (final StruggleDef s in StruggleCatalog.career.where((StruggleDef s) => s.tier >= 3)) {
+      final _Result plain = await _play(s, skilled);
+      final _Result boss = await _play(s, skilled, boss: true);
+      table.writeln('${s.id}: plain res${plain.resolve} ${plain.seconds.round()}s  boss ${boss.won ? "W" : "L"} res${boss.resolve} ${boss.seconds.round()}s');
+      expect(boss.won, isTrue, reason: '${s.id}: a skilled player must beat the boss\n$table');
+      expect(boss.resolve, lessThanOrEqualTo(plain.resolve), reason: s.id);
+    }
+    // ignore: avoid_print
+    print(table);
+  });
 
   test('every one of the 26 opponents: who wins, and how long the bout lasts', () async {
     final StringBuffer table = StringBuffer();

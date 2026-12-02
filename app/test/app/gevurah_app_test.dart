@@ -100,6 +100,8 @@ void main() {
     await pumpApp(t, r);
     await openMenu(t, l);
     for (final String label in <String>[l.homeJourney, l.homeModes, l.homeCards]) {
+      await t.ensureVisible(find.text(label).first);
+      await t.pump();
       await t.tap(find.text(label).first);
       await go(t);
       expect(find.byType(HomeScreen), findsNothing, reason: label);

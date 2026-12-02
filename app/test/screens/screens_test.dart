@@ -156,13 +156,11 @@ void main() {
         dir: dir,
         scale: scale,
         brightness: b,
+        size: const Size(360, 2400),
       );
     }
 
     testWidgets('continue starts the first struggle and every card navigates', (WidgetTester t) async {
-      t.view.physicalSize = const Size(800, 3000);
-      t.view.devicePixelRatio = 1;
-      addTearDown(t.view.reset);
       final Rigging r = await makeApp();
       final List<String> log = <String>[];
       await t.pumpWidget(home(r.app, log));

@@ -17,6 +17,9 @@ class SettingsModel {
     this.onboardingDone = false,
     this.trainingDone = const <String>[],
     this.dailyRestoredOn = '',
+    this.ratingAsks = 0,
+    this.lastRatingAsk = '',
+    this.reminderOffered = false,
   });
 
   factory SettingsModel.fromJson(Map<String, Object?> json) {
@@ -36,6 +39,9 @@ class SettingsModel {
       onboardingDone: json['onboardingDone'] == true,
       trainingDone: json['trainingDone'] is List ? readStringList(json, 'trainingDone') : const <String>[],
       dailyRestoredOn: json['dailyRestoredOn'] is String ? json['dailyRestoredOn']! as String : '',
+      ratingAsks: json['ratingAsks'] is int ? json['ratingAsks']! as int : 0,
+      lastRatingAsk: json['lastRatingAsk'] is String ? json['lastRatingAsk']! as String : '',
+      reminderOffered: json['reminderOffered'] == true,
     );
   }
 
@@ -67,6 +73,13 @@ class SettingsModel {
   /// Date key of the last Daily day restored with a rewarded ad (empty if never).
   final String dailyRestoredOn;
 
+  /// How many times the store's rating prompt was requested, and when last (ISO 8601, empty if never).
+  final int ratingAsks;
+  final String lastRatingAsk;
+
+  /// The one "Remind me to play daily?" offer after the third win was shown.
+  final bool reminderOffered;
+
   SettingsModel copyWith({
     ThemeChoice? themeChoice,
     String? localeCode,
@@ -80,6 +93,9 @@ class SettingsModel {
     bool? onboardingDone,
     List<String>? trainingDone,
     String? dailyRestoredOn,
+    int? ratingAsks,
+    String? lastRatingAsk,
+    bool? reminderOffered,
   }) {
     return SettingsModel(
       themeChoice: themeChoice ?? this.themeChoice,
@@ -93,6 +109,9 @@ class SettingsModel {
       onboardingDone: onboardingDone ?? this.onboardingDone,
       trainingDone: trainingDone ?? this.trainingDone,
       dailyRestoredOn: dailyRestoredOn ?? this.dailyRestoredOn,
+      ratingAsks: ratingAsks ?? this.ratingAsks,
+      lastRatingAsk: lastRatingAsk ?? this.lastRatingAsk,
+      reminderOffered: reminderOffered ?? this.reminderOffered,
     );
   }
 
@@ -108,6 +127,9 @@ class SettingsModel {
         'onboardingDone': onboardingDone,
         'trainingDone': trainingDone,
         'dailyRestoredOn': dailyRestoredOn,
+        'ratingAsks': ratingAsks,
+        'lastRatingAsk': lastRatingAsk,
+        'reminderOffered': reminderOffered,
       };
 
   @override
@@ -123,7 +145,10 @@ class SettingsModel {
       other.reminderMinuteOfDay == reminderMinuteOfDay &&
       other.onboardingDone == onboardingDone &&
       listEq(other.trainingDone, trainingDone) &&
-      other.dailyRestoredOn == dailyRestoredOn;
+      other.dailyRestoredOn == dailyRestoredOn &&
+      other.ratingAsks == ratingAsks &&
+      other.lastRatingAsk == lastRatingAsk &&
+      other.reminderOffered == reminderOffered;
 
   @override
   int get hashCode => Object.hash(
@@ -138,5 +163,8 @@ class SettingsModel {
         onboardingDone,
         listHash(trainingDone),
         dailyRestoredOn,
+        ratingAsks,
+        lastRatingAsk,
+        reminderOffered,
       );
 }

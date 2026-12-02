@@ -10,6 +10,8 @@ import 'package:gevurah/core/ports/consent_port.dart';
 import 'package:gevurah/core/ports/haptics_port.dart';
 import 'package:gevurah/core/ports/log_port.dart';
 import 'package:gevurah/core/ports/notification_port.dart';
+import 'package:gevurah/core/ports/review_port.dart';
+import 'package:gevurah/core/ports/share_port.dart';
 import 'package:gevurah/core/ports/storage_port.dart';
 
 /// In-memory storage with switches to make reads or writes fail.
@@ -251,4 +253,26 @@ class FakeNotifications implements NotificationPort {
 
   @override
   Future<void> cancelDaily() async => scheduledMinute = null;
+}
+
+class FakeReview implements ReviewPort {
+  bool available = true;
+  int requested = 0;
+  int opened = 0;
+
+  @override
+  Future<bool> isAvailable() async => available;
+
+  @override
+  Future<void> requestReview() async => requested++;
+
+  @override
+  Future<void> openStoreListing() async => opened++;
+}
+
+class FakeShare implements SharePort {
+  final List<String> shared = <String>[];
+
+  @override
+  Future<void> shareText(String text) async => shared.add(text);
 }

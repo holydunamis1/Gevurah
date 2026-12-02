@@ -21,6 +21,8 @@ import '../platform/flags_service.dart';
 import '../platform/haptics_service.dart';
 import '../platform/log_service.dart';
 import '../platform/notification_service.dart';
+import '../platform/review_service.dart';
+import '../platform/share_service.dart';
 import '../platform/storage_service.dart';
 import '../platform/url_service.dart';
 import '../providers/app_providers.dart';
@@ -60,10 +62,12 @@ Future<AppRuntime> buildRuntime() async {
 
   // The first session after install gets no interstitial: the marker is
   // written now, so the next launch is not the first.
-  final bool firstSession = await storage.readString(_installKey) == null;
+  final String? installedRaw = await storage.readString(_installKey);
+  final bool firstSession = installedRaw == null;
   if (firstSession) {
     await storage.writeString(_installKey, clock.now().toIso8601String());
   }
+  final DateTime installedAt = (installedRaw == null ? null : DateTime.tryParse(installedRaw)) ?? clock.now();
 
   late final AppProviders providers;
   final AdService ads = AdService(
@@ -88,6 +92,11 @@ Future<AppRuntime> buildRuntime() async {
     haptics: haptics,
     audio: audio,
     bannerBuilder: (BuildContext _) => BannerAdView(unitId: ids.banner),
+    review: ReviewService(),
+    share: ShareService(),
+    installedAt: installedAt,
+    firstSession: firstSession,
+    android: android,
   );
   await providers.startUpFirstScreen();
   // Billing, flags, consent and ads load behind the first screen.

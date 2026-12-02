@@ -42,7 +42,7 @@ class Rigging {
   final FakeNotifications notifications;
 }
 
-Future<Rigging> makeApp({FakeStorage? storage, Progress? progress, FakeBilling? billing, FakeConsent? consent}) async {
+Future<Rigging> makeApp({FakeStorage? storage, Progress? progress, FakeBilling? billing, FakeConsent? consent, FakeReview? review, FakeShare? share, DateTime? installedAt, bool firstSession = false}) async {
   final FakeStorage s = storage ?? FakeStorage();
   if (progress != null) {
     s.files[ProgressStore.mainFile] = ProgressCodec.encode(progress);
@@ -61,6 +61,10 @@ Future<Rigging> makeApp({FakeStorage? storage, Progress? progress, FakeBilling? 
     deviceLanguages: <String>['en'],
     haptics: FakeHaptics(),
     audio: FakeAudio(),
+    review: review,
+    share: share,
+    installedAt: installedAt,
+    firstSession: firstSession,
   );
   await app.startUp();
   return Rigging(app, s, ads, notes);

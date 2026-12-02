@@ -163,6 +163,13 @@ class SettingsScreen extends StatelessWidget {
                   onPressed: () => unawaited(app.consent.showPrivacyOptions()),
                 ),
               SectionHeader(l.settingsAbout),
+              if (app.engagement.canRate) AppRow(label: l.settingsRate, leadingIcon: AppIcons.star, onPressed: () => unawaited(app.engagement.openStore())),
+              if (app.engagement.canShare)
+                AppRow(
+                  label: l.settingsShare,
+                  leadingIcon: AppIcons.share,
+                  onPressed: () => unawaited(app.engagement.shareText(l.shareGameText(app.engagement.shareLink()))),
+                ),
               AppRow(label: l.settingsSupport, leadingIcon: AppIcons.mail, onPressed: onSupport),
               AppRow(label: l.settingsPrivacy, leadingIcon: AppIcons.privacy, onPressed: onPrivacyPolicy),
               AppRow(label: l.settingsLicenses, leadingIcon: AppIcons.info, onPressed: onLicenses),

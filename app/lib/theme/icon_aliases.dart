@@ -60,6 +60,7 @@ abstract final class AppIcons {
   static const IconData training = LucideIcons400.footprints;
   static const IconData endurance = LucideIcons400.flame;
   static const IconData star = LucideIcons400.star;
+  static const IconData share = LucideIcons400.share2;
   static const IconData achievement = LucideIcons400.award;
   static const IconData trophy = LucideIcons400.trophy;
   static const IconData calendar = LucideIcons400.calendar;

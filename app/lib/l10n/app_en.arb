@@ -1809,5 +1809,54 @@
   "cosmetic_emblem_laurel": "Laurel",
   "@cosmetic_emblem_laurel": {
     "description": "Name of a cosmetic"
+  },
+  "settingsRate": "Rate the game",
+  "@settingsRate": {
+    "description": "Settings row: opens the store page"
+  },
+  "settingsShare": "Share the game",
+  "@settingsShare": {
+    "description": "Settings row: opens the phone's share sheet"
+  },
+  "shareGameText": "Gevurah Boxing: face life's struggles with verses as your strategy. {link}",
+  "@shareGameText": {
+    "description": "Text shared from Settings",
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "resultShare": "Share your win",
+  "@resultShare": {
+    "description": "Result screen button after a win"
+  },
+  "shareWinText": "I stood firm against {name} in Gevurah Boxing! {link}",
+  "@shareWinText": {
+    "description": "Text shared after a win",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderOfferTitle": "Remind me to play daily?",
+  "@reminderOfferTitle": {
+    "description": "Offer shown once after the third win"
+  },
+  "reminderOfferYes": "Yes, remind me",
+  "@reminderOfferYes": {
+    "description": "Accept the daily reminder offer"
+  },
+  "reminderOfferNo": "No thanks",
+  "@reminderOfferNo": {
+    "description": "Decline the daily reminder offer"
+  },
+  "reminderOfferDone": "Reminder on. You can change the time in Settings.",
+  "@reminderOfferDone": {
+    "description": "Shown after accepting the reminder offer"
   }
 }

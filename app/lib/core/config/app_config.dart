@@ -14,6 +14,16 @@ abstract final class AppConfig {
   /// The support page carries the support email; no other page does.
   static const String supportUrl = '$websiteUrl/support';
 
+  /// The Play Store page, used for sharing. The App Store page needs the App
+  /// Store ID, which is not known yet; until it is, iOS shares the website.
+  static const String playStoreUrl = 'https://play.google.com/store/apps/details?id=com.zdmgold.gevurah';
+
+  /// The Apple App Store ID (digits). Empty until Holy supplies it: the iOS
+  /// "Rate the game" row stays hidden while it is empty.
+  static const String appStoreId = '';
+
+  static String shareLink({required bool android}) => android ? playStoreUrl : websiteUrl;
+
   /// Where flags.json lives (https only). Empty means no request is ever made.
   static const String flagsUrl = '';
 

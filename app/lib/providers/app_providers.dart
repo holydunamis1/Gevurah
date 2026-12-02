@@ -7,6 +7,8 @@ import '../core/ports/notification_port.dart';
 import '../core/ports/billing_port.dart';
 import '../core/ports/ads_port.dart';
 import '../core/ports/consent_port.dart';
+import '../core/ports/review_port.dart';
+import '../core/ports/share_port.dart';
 import '../core/ports/storage_port.dart';
 import '../core/config/remote_flags.dart';
 import '../core/storage/progress_store.dart';
@@ -17,6 +19,7 @@ import 'ad_provider.dart';
 import 'consent_provider.dart';
 import 'daily_provider.dart';
 import 'rewards_provider.dart';
+import 'engagement_provider.dart';
 import 'entitlement_provider.dart';
 import 'fight_provider.dart';
 import 'flags_provider.dart';
@@ -46,6 +49,7 @@ class AppProviders {
     required this.fight,
     required this.verses,
     required this.reminder,
+    required this.engagement,
     this.haptics,
     this.audio,
     this.bannerBuilder,
@@ -64,6 +68,11 @@ class AppProviders {
     HapticsPort? haptics,
     AudioPort? audio,
     WidgetBuilder? bannerBuilder,
+    ReviewPort? review,
+    SharePort? share,
+    DateTime? installedAt,
+    bool firstSession = false,
+    bool android = true,
   }) {
     final SettingsProvider settings = SettingsProvider(storage);
     final LocaleProvider locale = LocaleProvider(settings, deviceLanguages: deviceLanguages);
@@ -89,6 +98,7 @@ class AppProviders {
       fight: FightProvider(progress: progress, achievements: achievements, clock: clock),
       verses: VerseProvider(verseRepository, locale),
       reminder: ReminderProvider(notifications: notifications, settings: settings),
+      engagement: EngagementProvider(settings: settings, clock: clock, review: review, share: share, installedAt: installedAt, firstSession: firstSession, android: android),
       haptics: haptics,
       audio: audio,
       bannerBuilder: bannerBuilder,
@@ -110,6 +120,7 @@ class AppProviders {
   final FightProvider fight;
   final VerseProvider verses;
   final ReminderProvider reminder;
+  final EngagementProvider engagement;
 
   /// Device feedback for the fight; null when the platform has none.
   final HapticsPort? haptics;

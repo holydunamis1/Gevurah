@@ -90,6 +90,28 @@ void main() {
       expect(find.text('Privacy choices'), findsOneWidget);
     });
 
+    testWidgets('Rate and Share rows open the store page and the share sheet', (WidgetTester t) async {
+      final FakeReview review = FakeReview();
+      final FakeShare share = FakeShare();
+      final Rigging r = await makeApp(review: review, share: share);
+      await t.pumpWidget(host(r.app, settingsScreen(<String>[])));
+      await t.pump();
+      await tapText(t, 'Rate the game');
+      await t.pump();
+      expect(review.opened, 1);
+      await tapText(t, 'Share the game');
+      await t.pump();
+      expect(share.shared.single, contains('play.google.com'));
+    });
+
+    testWidgets('the rows are hidden when the platform has neither', (WidgetTester t) async {
+      final Rigging r = await makeApp();
+      await t.pumpWidget(host(r.app, settingsScreen(<String>[])));
+      await t.pump();
+      expect(find.text('Rate the game', skipOffstage: false), findsNothing);
+      expect(find.text('Share the game', skipOffstage: false), findsNothing);
+    });
+
     testWidgets('theme choice is saved', (WidgetTester t) async {
       final Rigging r = await makeApp();
       await t.pumpWidget(host(r.app, settingsScreen(<String>[])));

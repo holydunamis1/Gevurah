@@ -13,6 +13,7 @@ import '../l10n/l10n_helpers.dart';
 import '../providers/app_providers.dart';
 import '../providers/app_scope.dart';
 import '../providers/fight_provider.dart';
+import '../providers/reminder_provider.dart';
 import '../theme/app_theme.dart';
 import '../theme/icon_aliases.dart';
 import '../theme/tokens.dart';
@@ -42,10 +43,16 @@ class ResultScreen extends StatefulWidget {
   State<ResultScreen> createState() => _ResultScreenState();
 }
 
+enum _ReminderStep { offer, done, denied, dismissed }
+
 class _ResultScreenState extends State<ResultScreen> {
   Future<FightFinish?>? _finish;
   Timer? _adTimer;
   bool _doubled = false;
+
+  /// The one "Remind me to play daily?" offer, shown at most once ever.
+  bool _offerReminder = false;
+  _ReminderStep _reminderStep = _ReminderStep.offer;
 
   /// The Double reward: after a win that earned XP, once per bout.
   bool _canDouble(FightFinish f, bool won) =>
@@ -76,11 +83,29 @@ class _ResultScreenState extends State<ResultScreen> {
     if (done != null) {
       final bool won = done.view.config.mode == FightMode.endurance || done.view.won;
       unawaited(app.audio?.play(won ? GameTuning.soundWin : GameTuning.soundLose));
-      // The result is on screen first; the interstitial (if one is due) comes
-      // over it and can never hold the result back.
-      _adTimer = Timer(const Duration(milliseconds: 600), () => unawaited(app.ads.maybeShowInterstitial()));
+      // At most one interruption: the store's rating prompt wins over the
+      // interstitial, and either one keeps the reminder offer for another time.
+      // The result is on screen first; neither can hold it back.
+      final bool wonFight = done.view.config.mode != FightMode.endurance && done.view.won;
+      final bool rate = app.engagement.ratingDue(won: wonFight, stars: done.view.stars, progress: app.progress.value.progress);
+      if (rate) {
+        _adTimer = Timer(const Duration(milliseconds: 1200), () => unawaited(app.engagement.askRating()));
+      } else {
+        _adTimer = Timer(const Duration(milliseconds: 600), () => unawaited(app.ads.maybeShowInterstitial()));
+        if (wonFight && app.engagement.reminderOfferDue(app.progress.value.progress)) {
+          _offerReminder = true;
+          unawaited(app.engagement.markReminderOffered());
+        }
+      }
     }
     return done;
+  }
+
+  Future<void> _remind(AppProviders app, AppLocalizations l) async {
+    final ReminderStatus status = await app.reminder.setEnabled(true, title: l.reminderTitle, body: l.reminderBody);
+    if (mounted) {
+      setState(() => _reminderStep = status == ReminderStatus.permissionDenied ? _ReminderStep.denied : _ReminderStep.done);
+    }
   }
 
   /// One earned retry after a loss, in the modes with a fresh seed. Never for
@@ -155,6 +180,21 @@ class _ResultScreenState extends State<ResultScreen> {
                   },
                 ),
               ],
+              if (_offerReminder && _reminderStep != _ReminderStep.dismissed) ...<Widget>[
+                const SizedBox(height: Sp.lg),
+                switch (_reminderStep) {
+                  _ReminderStep.offer => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Text(l.reminderOfferTitle, style: theme.text.title2),
+                        AppRow(label: l.reminderOfferYes, leadingIcon: AppIcons.notifications, onPressed: () => unawaited(_remind(app, l))),
+                        AppRow(label: l.reminderOfferNo, showChevron: false, onPressed: () => setState(() => _reminderStep = _ReminderStep.dismissed)),
+                      ],
+                    ),
+                  _ReminderStep.done => Text(l.reminderOfferDone, style: theme.text.callout),
+                  _ => Text(l.reminderDenied, style: theme.text.callout),
+                },
+              ],
               const SizedBox(height: Sp.lg),
               VerseBlock(load: (verses) => verses.forMoment(won ? VerseMoment.win : VerseMoment.loss, seed: f.view.config.seed)),
               if (card != null) ...<Widget>[
@@ -176,6 +216,12 @@ class _ResultScreenState extends State<ResultScreen> {
                   children: <Widget>[
                     if (_canDouble(f, won)) RewardOffer(label: l.rewardDouble, icon: AppIcons.star, run: app.rewards.watch, onEarned: () => _double(app, f)),
                     if (_canRetry(f, won)) RewardOffer(label: l.rewardRetry, icon: AppIcons.retry, run: app.rewards.watch, onEarned: () => _retry(app, f.view.config)),
+                    if (won && !endurance && app.engagement.canShare)
+                      AppRow(
+                        label: l.resultShare,
+                        leadingIcon: AppIcons.share,
+                        onPressed: () => unawaited(app.engagement.shareText(l.shareWinText(l.struggleName(f.view.struggle.id), app.engagement.shareLink()))),
+                      ),
                     PrimaryButton(label: l.resultContinue, onPressed: widget.onContinue),
                     AppRow(label: l.resultTryAgain, onPressed: widget.onTryAgain),
                     AppRow(label: l.resultHome, onPressed: widget.onHome),

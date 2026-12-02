@@ -444,7 +444,13 @@ class _FightScreenState extends State<FightScreen> {
                     children: <Widget>[
                       for (final _Option o in _Option.values)
                         if (_chips[o] == _Chip.ready || (_chips[o] == _Chip.working) || app.rewards.offered)
-                          GestureDetector(
+                          Semantics(
+                            button: true,
+                            enabled: _chips[o] == _Chip.idle,
+                            label: _chipLabel(l, o),
+                            excludeSemantics: true,
+                            onTap: _chips[o] == _Chip.idle ? () => _watch(o) : null,
+                            child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: _chips[o] == _Chip.idle ? () => _watch(o) : null,
                             child: DecoratedBox(
@@ -454,6 +460,7 @@ class _FightScreenState extends State<FightScreen> {
                                 child: Text(_chipLabel(l, o), style: theme.text.callout),
                               ),
                             ),
+                          ),
                           ),
                     ],
                   ),

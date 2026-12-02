@@ -156,7 +156,6 @@ void main() {
         dir: dir,
         scale: scale,
         brightness: b,
-        size: const Size(360, 2400),
       );
     }
 
@@ -167,13 +166,12 @@ void main() {
       expect(find.text('Continue'), findsOneWidget);
       expect(find.textContaining('Next:'), findsOneWidget);
       await t.tap(find.text('Continue'));
-      await t.tap(find.text('Journey'));
-      await t.tap(find.text('Daily Bout'));
-      await t.tap(find.text('Modes'));
-      await t.tap(find.text('Cards'));
-      await t.tap(find.text('Verse library'));
-      await t.tap(find.text('Your boxer'));
-      expect(log, <String>['continue:$first', 'journey', 'daily', 'modes', 'cards', 'library', 'profile']);
+      for (final String label in <String>['Journey', 'Daily Bout', 'Modes', 'Your boxer', 'Cards', 'Verse library']) {
+        await t.ensureVisible(find.text(label));
+        await t.pump();
+        await t.tap(find.text(label));
+      }
+      expect(log, <String>['continue:$first', 'journey', 'daily', 'modes', 'profile', 'cards', 'library']);
       expect(HomeScreen.nextStruggle(r.app.progress.value.progress), first);
     });
 

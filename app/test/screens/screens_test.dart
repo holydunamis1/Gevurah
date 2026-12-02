@@ -398,6 +398,7 @@ void main() {
       await t.pump();
       expect(find.text('Level 1'), findsOneWidget);
       expect(find.textContaining('to level 2'), findsOneWidget);
+      await t.scrollUntilVisible(find.text('Win a fight to set your first record.'), 300);
       expect(find.text('Win a fight to set your first record.'), findsOneWidget);
     });
 

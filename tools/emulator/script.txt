@@ -291,11 +291,15 @@ wait 3
 shot z4
 wait 3
 shot z5
-wait 4
-shot r0
-swipe 320 280 320 60
+tap 160 543
+wait 3
+shot h0
+swipe 160 560 160 160
 wait 1
-shot r1
-swipe 320 280 320 60
+shot h1
+swipe 160 560 160 160
 wait 1
-shot r2
+shot h2
+swipe 160 560 160 160
+wait 1
+shot h3

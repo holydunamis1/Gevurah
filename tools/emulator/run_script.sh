@@ -33,4 +33,4 @@ while read -r cmd a b c d <&3; do
   esac
 done 3< "$SCRIPT"
 adb shell pidof $PKG || echo "NOT RUNNING" | tee -a /tmp/shots/start_time.txt
-adb logcat -d | grep -E "FATAL EXCEPTION|E/flutter|GevurahAudio|GevurahResult" | head -40 > /tmp/shots/crash_lines.txt || true
+adb logcat -d | grep -E -A30 "FATAL EXCEPTION|E/flutter|GevurahAudio|GevurahResult" | head -120 > /tmp/shots/crash_lines.txt || true

@@ -400,5 +400,6 @@
   "reminderOfferTitle": "Quer um lembrete para jogar todo dia?",
   "reminderOfferYes": "Sim, lembrar",
   "reminderOfferNo": "Agora não",
-  "reminderOfferDone": "Lembrete ativado. Você pode mudar o horário nos Ajustes."
+  "reminderOfferDone": "Lembrete ativado. Você pode mudar o horário nos Ajustes.",
+  "settingsReport": "Enviar um relatório de diagnóstico"
 }

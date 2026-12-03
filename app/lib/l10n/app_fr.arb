@@ -400,5 +400,6 @@
   "reminderOfferTitle": "Te rappeler de jouer chaque jour ?",
   "reminderOfferYes": "Oui, me le rappeler",
   "reminderOfferNo": "Non merci",
-  "reminderOfferDone": "Rappel activé. Tu peux changer l’heure dans les Réglages."
+  "reminderOfferDone": "Rappel activé. Tu peux changer l’heure dans les Réglages.",
+  "settingsReport": "Envoyer un rapport de diagnostic"
 }

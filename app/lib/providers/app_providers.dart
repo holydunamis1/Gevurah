@@ -7,6 +7,7 @@ import '../core/ports/notification_port.dart';
 import '../core/ports/billing_port.dart';
 import '../core/ports/ads_port.dart';
 import '../core/ports/consent_port.dart';
+import '../core/ports/log_port.dart';
 import '../core/ports/review_port.dart';
 import '../core/ports/share_port.dart';
 import '../core/ports/storage_port.dart';
@@ -70,6 +71,7 @@ class AppProviders {
     WidgetBuilder? bannerBuilder,
     ReviewPort? review,
     SharePort? share,
+    LogPort? log,
     DateTime? installedAt,
     bool firstSession = false,
     bool android = true,
@@ -95,7 +97,7 @@ class AppProviders {
       rewards: RewardsProvider(adProvider: adProvider, progressProvider: progress, settingsProvider: settings, clockPort: clock),
       daily: DailyProvider(clock: clock, progress: progress, flags: flags),
       achievements: achievements,
-      fight: FightProvider(progress: progress, achievements: achievements, clock: clock),
+      fight: FightProvider(progress: progress, achievements: achievements, clock: clock, log: log),
       verses: VerseProvider(verseRepository, locale),
       reminder: ReminderProvider(notifications: notifications, settings: settings),
       engagement: EngagementProvider(settings: settings, clock: clock, review: review, share: share, installedAt: installedAt, firstSession: firstSession, android: android),

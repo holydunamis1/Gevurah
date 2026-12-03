@@ -400,5 +400,6 @@
   "reminderOfferTitle": "每天提醒我来玩吗？",
   "reminderOfferYes": "好，提醒我",
   "reminderOfferNo": "不用了",
-  "reminderOfferDone": "提醒已开启。你可以在设置中更改时间。"
+  "reminderOfferDone": "提醒已开启。你可以在设置中更改时间。",
+  "settingsReport": "发送诊断报告"
 }

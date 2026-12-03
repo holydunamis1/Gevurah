@@ -400,5 +400,6 @@
   "reminderOfferTitle": "להזכיר לכם לשחק מדי יום?",
   "reminderOfferYes": "כן, הזכירו לי",
   "reminderOfferNo": "לא, תודה",
-  "reminderOfferDone": "התזכורת פעילה. אפשר לשנות את השעה בהגדרות."
+  "reminderOfferDone": "התזכורת פעילה. אפשר לשנות את השעה בהגדרות.",
+  "settingsReport": "שליחת דוח אבחון"
 }

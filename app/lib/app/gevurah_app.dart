@@ -456,6 +456,7 @@ class _GevurahAppState extends State<GevurahApp> {
           onAchievements: _openAchievements,
           onUpgrade: _openUpgrade,
           onSupport: () => unawaited(widget.urls.openLink(AppConfig.supportUrl)),
+          onReport: widget.exportLog == null ? null : () => unawaited(_reportFatal()),
           onPrivacyPolicy: () => unawaited(widget.urls.openLink(AppConfig.privacyUrl)),
           onLicenses: _openLicenses,
           onHowToPlay: _openHowToPlay,

@@ -400,5 +400,6 @@
   "reminderOfferTitle": "Täglich ans Spielen erinnern?",
   "reminderOfferYes": "Ja, erinnere mich",
   "reminderOfferNo": "Nein, danke",
-  "reminderOfferDone": "Erinnerung ist an. Die Uhrzeit kannst du in den Einstellungen ändern."
+  "reminderOfferDone": "Erinnerung ist an. Die Uhrzeit kannst du in den Einstellungen ändern.",
+  "settingsReport": "Diagnosebericht senden"
 }

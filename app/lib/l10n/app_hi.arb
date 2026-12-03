@@ -400,5 +400,6 @@
   "reminderOfferTitle": "रोज़ खेलने की याद दिलाएँ?",
   "reminderOfferYes": "हाँ, याद दिलाएँ",
   "reminderOfferNo": "नहीं, धन्यवाद",
-  "reminderOfferDone": "रिमाइंडर चालू। आप समय सेटिंग में बदल सकते हैं।"
+  "reminderOfferDone": "रिमाइंडर चालू। आप समय सेटिंग में बदल सकते हैं।",
+  "settingsReport": "डायग्नोस्टिक रिपोर्ट भेजें"
 }

@@ -400,5 +400,6 @@
   "reminderOfferTitle": "毎日プレイをお知らせしますか?",
   "reminderOfferYes": "はい、知らせて",
   "reminderOfferNo": "いいえ、けっこうです",
-  "reminderOfferDone": "通知をオンにしました。時刻は設定で変更できます。"
+  "reminderOfferDone": "通知をオンにしました。時刻は設定で変更できます。",
+  "settingsReport": "診断レポートを送る"
 }

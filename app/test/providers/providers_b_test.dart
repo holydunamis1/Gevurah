@@ -151,6 +151,19 @@ void main() {
       expect(identical(await f.finish(), done), isTrue);
     });
 
+    test('a bout leaves a start line and an end line in the diagnostic log', () async {
+      final ProgressProvider p = newProgress(FakeStorage());
+      await p.load();
+      final FakeLog log = FakeLog();
+      final FightProvider f = FightProvider(progress: p, achievements: AchievementsProvider(p), clock: FakeClock(DateTime(2026, 11, 22)), log: log);
+      f.start(journey());
+      playOut(f);
+      await f.finish();
+      final List<String> lines = log.lines;
+      expect(lines.where((String l) => l.contains('Bout start')).length, 1);
+      expect(lines.where((String l) => l.contains('Bout end')).length, 1);
+    });
+
     test('training records nothing in the career', () async {
       final ProgressProvider p = newProgress(FakeStorage());
       await p.load();

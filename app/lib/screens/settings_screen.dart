@@ -35,6 +35,7 @@ class SettingsScreen extends StatelessWidget {
     required this.onAchievements,
     required this.onUpgrade,
     required this.onSupport,
+    this.onReport,
     required this.onPrivacyPolicy,
     required this.onLicenses,
     required this.onHowToPlay,
@@ -44,6 +45,9 @@ class SettingsScreen extends StatelessWidget {
   final VoidCallback onAchievements;
   final VoidCallback onUpgrade;
   final VoidCallback onSupport;
+
+  /// Opens an email with the diagnostic report. Hidden when null.
+  final VoidCallback? onReport;
   final VoidCallback onPrivacyPolicy;
   final VoidCallback onLicenses;
   final VoidCallback onHowToPlay;
@@ -171,6 +175,7 @@ class SettingsScreen extends StatelessWidget {
                   onPressed: () => unawaited(app.engagement.shareText(l.shareGameText(app.engagement.shareLink()))),
                 ),
               AppRow(label: l.settingsSupport, leadingIcon: AppIcons.mail, onPressed: onSupport),
+              if (onReport != null) AppRow(label: l.settingsReport, leadingIcon: AppIcons.mail, onPressed: onReport),
               AppRow(label: l.settingsPrivacy, leadingIcon: AppIcons.privacy, onPressed: onPrivacyPolicy),
               AppRow(label: l.settingsLicenses, leadingIcon: AppIcons.info, onPressed: onLicenses),
             ],

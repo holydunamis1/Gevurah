@@ -400,5 +400,6 @@
   "reminderOfferTitle": "¿Quieres un recordatorio diario para jugar?",
   "reminderOfferYes": "Sí, recuérdamelo",
   "reminderOfferNo": "No, gracias",
-  "reminderOfferDone": "Recordatorio activado. Puedes cambiar la hora en Ajustes."
+  "reminderOfferDone": "Recordatorio activado. Puedes cambiar la hora en Ajustes.",
+  "settingsReport": "Enviar un informe de diagnóstico"
 }

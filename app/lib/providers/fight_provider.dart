@@ -19,6 +19,7 @@ import '../core/models/player_state.dart';
 import '../core/models/stance.dart';
 import '../core/models/struggle_def.dart';
 import '../core/ports/clock_port.dart';
+import '../core/ports/log_port.dart';
 import '../core/logic/daily_seed.dart';
 import '../core/logic/profile_rules.dart';
 import 'achievements_provider.dart';
@@ -110,11 +111,14 @@ class FightFinish {
 /// decided by the pure core. The same config and the same inputs always give
 /// the same bout.
 class FightProvider extends ValueNotifier<FightView?> {
-  FightProvider({required this.progress, required this.achievements, required this.clock}) : super(null);
+  FightProvider({required this.progress, required this.achievements, required this.clock, this.log}) : super(null);
 
   final ProgressProvider progress;
   final AchievementsProvider achievements;
   final ClockPort clock;
+
+  /// The local diagnostic log: a line when a bout starts and ends. No personal data.
+  final LogPort? log;
 
   SeededRng? _aiRng;
   Modifiers _modifiers = Modifiers.none;
@@ -151,6 +155,7 @@ class FightProvider extends ValueNotifier<FightView?> {
     }
     _finish = null;
     _startedAt = clock.now();
+    log?.log(LogLevel.info, 'Bout start ${config.struggleId} mode=${config.mode.name} level=${config.level} boss=${config.boss} retry=${config.isRetry}');
     _cards.clear();
     _daily = config.mode == FightMode.daily ? daily : null;
     _aiRng = SeededRng(config.seed).fork('ai');
@@ -395,6 +400,7 @@ class FightProvider extends ValueNotifier<FightView?> {
       history: v.history,
       todayKey: DailySeed.dateKey(clock.now()),
     );
+    log?.log(LogLevel.info, 'Bout end ${v.config.struggleId} won=${v.won} end=${v.state.end.name} stars=${v.stars} exchanges=${v.history.length}');
     return _finish = FightFinish(view: v, applied: applied, newAchievements: fresh, roundCards: roundCards, finalCard: currentCard);
   }
 

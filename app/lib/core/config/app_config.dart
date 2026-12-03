@@ -11,6 +11,9 @@ abstract final class AppConfig {
 
   static const String privacyUrl = '$websiteUrl/privacy';
 
+  /// The app version, printed at the top of a diagnostic report. A test keeps it equal to pubspec.yaml.
+  static const String appVersion = '0.1.0+1';
+
   /// The support page carries the support email; no other page does.
   static const String supportUrl = '$websiteUrl/support';
 

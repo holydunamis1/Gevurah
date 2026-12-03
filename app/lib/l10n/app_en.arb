@@ -1858,5 +1858,9 @@
   "reminderOfferDone": "Reminder on. You can change the time in Settings.",
   "@reminderOfferDone": {
     "description": "Shown after accepting the reminder offer"
+  },
+  "settingsReport": "Send a diagnostic report",
+  "@settingsReport": {
+    "description": "Settings row: emails the on-device diagnostic log to support. Nothing is sent unless the player sends the email."
   }
 }

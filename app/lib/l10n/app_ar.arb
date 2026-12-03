@@ -400,5 +400,6 @@
   "reminderOfferTitle": "تذكّرك باللعب يوميًا؟",
   "reminderOfferYes": "نعم، ذكّرني",
   "reminderOfferNo": "لا، شكرًا",
-  "reminderOfferDone": "التذكير مفعّل. يمكنك تغيير الوقت من الإعدادات."
+  "reminderOfferDone": "التذكير مفعّل. يمكنك تغيير الوقت من الإعدادات.",
+  "settingsReport": "إرسال تقرير تشخيصي"
 }

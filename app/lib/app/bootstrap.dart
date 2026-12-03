@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:io' show Platform;
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -48,7 +50,14 @@ const String _installKey = 'first_launch_at';
 /// Builds the real adapters and the providers, and starts them up.
 Future<AppRuntime> buildRuntime() async {
   const SystemClock clock = SystemClock();
-  final LogService log = LogService(directory: getApplicationSupportDirectory);
+  final LogService log = LogService(
+    directory: getApplicationSupportDirectory,
+    header: () => <String>[
+      'Version: ${AppConfig.appVersion}',
+      'System: ${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
+      'Language: ${PlatformDispatcher.instance.locale.toLanguageTag()}',
+    ],
+  );
   final FatalErrorHost fatal = FatalErrorHost();
   GlobalErrorHandler.install(fatalErrorSink(fatal, log));
   final StorageService storage = StorageService.create();
@@ -92,6 +101,7 @@ Future<AppRuntime> buildRuntime() async {
     haptics: haptics,
     audio: audio,
     bannerBuilder: (BuildContext _) => BannerAdView(unitId: ids.banner),
+    log: log,
     review: ReviewService(),
     share: ShareService(),
     installedAt: installedAt,

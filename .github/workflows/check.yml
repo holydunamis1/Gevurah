@@ -46,6 +46,9 @@ jobs:
             echo "No tools/scripture yet"
           fi
 
+      - name: Translations match the English file
+        run: python3 tools/check_arb.py app/lib/l10n
+
       - name: Strings in widget files
         run: |
           python3 -m unittest discover -s tools -p 'test_check_strings.py'

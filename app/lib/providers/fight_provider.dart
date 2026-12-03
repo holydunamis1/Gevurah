@@ -400,7 +400,7 @@ class FightProvider extends ValueNotifier<FightView?> {
       history: v.history,
       todayKey: DailySeed.dateKey(clock.now()),
     );
-    log?.log(LogLevel.info, 'Bout end ${v.config.struggleId} won=${v.won} end=${v.state.end.name} stars=${v.stars} exchanges=${v.history.length}');
+    log?.log(LogLevel.info, 'Bout end ${v.config.struggleId} won=${v.won} end=${v.state.end?.name} stars=${v.stars} exchanges=${v.history.length}');
     return _finish = FightFinish(view: v, applied: applied, newAchievements: fresh, roundCards: roundCards, finalCard: currentCard);
   }
 

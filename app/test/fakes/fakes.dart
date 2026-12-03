@@ -236,6 +236,7 @@ class FakeBilling implements BillingPort {
 class FakeNotifications implements NotificationPort {
   bool granted = false;
   bool grantOnRequest = true;
+  int requests = 0;
   int? scheduledMinute;
   String? scheduledTitle;
 
@@ -243,7 +244,10 @@ class FakeNotifications implements NotificationPort {
   Future<bool> permissionGranted() async => granted;
 
   @override
-  Future<bool> requestPermission() async => granted = grantOnRequest;
+  Future<bool> requestPermission() async {
+    requests++;
+    return granted = grantOnRequest;
+  }
 
   @override
   Future<void> scheduleDaily({required int minuteOfDay, required String title, required String body}) async {

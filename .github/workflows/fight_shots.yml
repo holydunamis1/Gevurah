@@ -7,6 +7,15 @@ name: fight_shots
 
 on:
   workflow_dispatch:
+    inputs:
+      profile:
+        description: Emulator device profile (empty = the small default screen; pixel_5 for store screenshots)
+        required: false
+        default: ''
+      script:
+        description: Script file
+        required: false
+        default: tools/emulator/script.txt
 
 permissions:
   contents: write
@@ -45,7 +54,8 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: bash tools/emulator/run_script.sh
+          profile: ${{ inputs.profile }}
+          script: bash tools/emulator/run_script.sh ${{ inputs.script }}
       - name: Publish screenshots
         if: always()
         run: |

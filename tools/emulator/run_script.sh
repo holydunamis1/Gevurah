@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Runs tools/emulator/script.txt on the emulator. Lines: tap X Y | wait S |
-# shot NAME | rotate land|port | swipe X1 Y1 X2 Y2 | text WORD
+# shot NAME | rotate land|port | swipe X1 Y1 X2 Y2 | swipef (fractions) | text WORD
+# Usage: run_script.sh [script file]
 mkdir -p /tmp/shots
+SCRIPT=${1:-tools/emulator/script.txt}
 PKG=com.zdmgold.gevurah
 adb install -r app/build/app/outputs/flutter-apk/app-release.apk
 adb logcat -c
@@ -22,12 +24,13 @@ while read -r cmd a b c d <&3; do
     burst) for i in $(seq 1 "$a"); do if [ $((i % 2)) = 0 ]; then fx=0.3; else fx=0.7; fi; read -r x y < <(frac $fx 0.5); adb shell input tap "$x" "$y" < /dev/null; done ;;
     hold) read -r x y < <(frac "$a" "$b"); adb shell input swipe "$x" "$y" "$x" "$y" "$c" < /dev/null ;;
     probe) probe ;;
+    swipef) read -r x1 y1 < <(frac "$a" "$b"); read -r x2 y2 < <(frac "$c" "$d"); adb shell input swipe "$x1" "$y1" "$x2" "$y2" 300 < /dev/null ;;
     swipe) adb shell input swipe "$a" "$b" "$c" "$d" 200 < /dev/null ;;
     wait) sleep "$a" ;;
     shot) adb exec-out screencap -p < /dev/null > "/tmp/shots/$a.png" ;;
     rotate) if [ "$a" = land ]; then adb shell settings put system user_rotation 1 < /dev/null; else adb shell settings put system user_rotation 0 < /dev/null; fi ;;
     ''|\#*) ;;
   esac
-done 3< tools/emulator/script.txt
+done 3< "$SCRIPT"
 adb shell pidof $PKG || echo "NOT RUNNING" | tee -a /tmp/shots/start_time.txt
 adb logcat -d | grep -E "FATAL EXCEPTION|E/flutter|GevurahAudio|GevurahResult" | head -40 > /tmp/shots/crash_lines.txt || true

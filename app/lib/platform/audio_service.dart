@@ -21,21 +21,34 @@ class FlameAudioDriver implements AudioDriver {
     FlameAudio.audioCache.prefix = '';
   }
 
-  /// Short effects play from a pool of ready players, so a tap or a hit has no
-  /// start-up delay and overlapping sounds do not cut each other off. The long
-  /// music file is only cached.
-  static const int _poolPlayers = 4;
-  final Map<String, AudioPool> _pools = <String, AudioPool>{};
+  /// Short effects play from a few ready players per sound, taken in turn, so a
+  /// tap or a hit has no start-up delay and overlapping sounds do not cut each
+  /// other off. They use the low-latency engine (a sound pool): the audio
+  /// library's pool of media players crashed the app from a native callback when
+  /// the platform player was in an error state. The long music file is only
+  /// cached and plays through the background-music player.
+  static const int _voicesPerSound = 3;
+  final Map<String, _Voice> _voices = <String, _Voice>{};
 
   @override
   Future<void> load(List<String> paths) async {
     // All at once, and one that fails does not stop the others.
-    await Future.wait<void>(paths.where((String p) => !_pools.containsKey(p)).map((String path) async {
+    await Future.wait<void>(paths.where((String p) => !_voices.containsKey(p)).map((String path) async {
       try {
         if (path.contains('music')) {
           await FlameAudio.audioCache.load(path);
         } else {
-          _pools[path] = await FlameAudio.createPool(path, minPlayers: 1, maxPlayers: _poolPlayers);
+          final AudioContext context = AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build();
+          final List<AudioPlayer> players = <AudioPlayer>[];
+          for (int i = 0; i < _voicesPerSound; i++) {
+            final AudioPlayer player = AudioPlayer()..audioCache = FlameAudio.audioCache;
+            await player.setPlayerMode(PlayerMode.lowLatency);
+            await player.setAudioContext(context);
+            await player.setReleaseMode(ReleaseMode.stop);
+            await player.setSource(AssetSource(path));
+            players.add(player);
+          }
+          _voices[path] = _Voice(players);
         }
       } on Object catch (e) {
         debugPrint('GevurahAudio: could not load $path: $e');
@@ -45,9 +58,11 @@ class FlameAudioDriver implements AudioDriver {
 
   @override
   Future<void> play(String path, double volume) async {
-    final AudioPool? pool = _pools[path];
-    if (pool != null) {
-      await pool.start(volume: volume);
+    final _Voice? voice = _voices[path];
+    if (voice != null) {
+      final AudioPlayer player = voice.next();
+      await player.setVolume(volume);
+      await player.resume();
     } else {
       await FlameAudio.play(path, volume: volume);
     }
@@ -62,6 +77,15 @@ class FlameAudioDriver implements AudioDriver {
   Future<void> stopLoop() async {
     await FlameAudio.bgm.stop();
   }
+}
+
+class _Voice {
+  _Voice(this.players);
+
+  final List<AudioPlayer> players;
+  int _turn = 0;
+
+  AudioPlayer next() => players[_turn++ % players.length];
 }
 
 /// Effects and one menu loop. A missing file or a failing engine is logged

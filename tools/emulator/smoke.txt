@@ -1,0 +1,10 @@
+wait 10
+probe
+shot m0
+burst 6
+wait 3
+shot m1
+hold 0.1 0.78 600
+burst 6
+wait 5
+shot m2

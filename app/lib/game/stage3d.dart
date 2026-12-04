@@ -10,7 +10,6 @@ import '../theme/tokens.dart';
 import 'boxing_game.dart';
 import 'components/character.dart';
 import 'components/fighter.dart';
-import 'components/ring.dart';
 import 'components/shadow.dart';
 import 'tuning.dart';
 
@@ -127,6 +126,32 @@ class _Stage3dState extends State<Stage3d> {
   }
 
   static const double _modelHeight = 2.2;
+  static const double _shrink = 0.85;
+  bool _ringBuilt = false;
+
+  static Node _box(Color c, double w, double h, double d, double x, double y, double z) {
+    final UnlitMaterial m = UnlitMaterial()..baseColorFactor = _v4(c);
+    return Node(mesh: Mesh(CuboidGeometry(vm.Vector3(w, h, d)), m), localTransform: vm.Matrix4.translation(vm.Vector3(x, y, z)));
+  }
+
+  /// The ring in 3D: backdrop, floor, three ropes and two posts. It also fills
+  /// every pixel each frame, so nothing from an earlier frame shows through.
+  void _buildRing(double w, double h, double s) {
+    _ringBuilt = true;
+    final double yf = (0.5 - GameTuning.floorY) * h * s;
+    final double ropeSpan = 0.34 * h * s;
+    _scene
+      ..add(_box(const Color(0xFF7EC8FF), w * s * 2.4, h * s * 2.4, 0.1, 0, 0, 5))
+      ..add(_box(const Color(0xFFFFB74D), w * s * 2.4, 4, 8, 0, yf - 2, 0))
+      ..add(_box(const Color(0xFFE65100), w * s * 2.4, 0.04, 0.05, 0, yf, -4));
+    const List<Color> ropes = <Color>[Color(0xFFE53935), Color(0xFFFFFFFF), Color(0xFF1E88E5)];
+    for (int i = 0; i < 3; i++) {
+      _scene.add(_box(ropes[i], w * s * 0.92, 0.07, 0.07, 0, yf + ropeSpan * (1 - i / 3), 1.5));
+    }
+    for (final double sx in <double>[-1, 1]) {
+      _scene.add(_box(const Color(0xFF455A64), 0.14, ropeSpan + 0.3, 0.14, sx * w * s * 0.46, yf + ropeSpan / 2 - 0.05, 1.5));
+    }
+  }
 
   (double, double) _kindScale(BodyKind k) => switch (k) {
         BodyKind.round => (1.2, 0.9),
@@ -149,6 +174,9 @@ class _Stage3dState extends State<Stage3d> {
       return;
     }
     final double s = _modelHeight / figH;
+    if (!_ringBuilt) {
+      _buildRing(size.x, size.y, s);
+    }
     final double cx = size.x / 2;
     final double cy = size.y / 2;
 
@@ -173,7 +201,8 @@ class _Stage3dState extends State<Stage3d> {
     }
     pa.node.localTransform = vm.Matrix4.identity()
       ..translateByVector3(vm.Vector3((fighter.position.x - cx) * s, (cy - fighter.position.y) * s, 0))
-      ..rotateY(_faceRight);
+      ..rotateY(_faceRight)
+      ..scaleByVector3(vm.Vector3.all(_shrink));
 
     // Opponent.
     if (shadow.state == ShadowState.tell) {
@@ -199,7 +228,7 @@ class _Stage3dState extends State<Stage3d> {
       }
     }
     final (double sx, double sy) = _kindScale(_spec.kind);
-    final double k = _spec.size;
+    final double k = _spec.size * _shrink;
     final double fade = shadow.opacity;
     fa.node.localTransform = vm.Matrix4.identity()
       ..translateByVector3(vm.Vector3((shadow.position.x - cx) * s, (cy - shadow.position.y) * s - (1 - fade) * 0.6, 0))
@@ -223,29 +252,4 @@ class _Stage3dState extends State<Stage3d> {
       },
     );
   }
-}
-
-/// Draws the 2D ring behind the 3D boxers.
-class RingBackdrop extends StatelessWidget {
-  const RingBackdrop({super.key, required this.palette});
-
-  final AppPalette palette;
-
-  @override
-  Widget build(BuildContext context) => CustomPaint(painter: _RingPainter(Ring(palette: palette)), child: const SizedBox.expand());
-}
-
-class _RingPainter extends CustomPainter {
-  _RingPainter(this.ring);
-
-  final Ring ring;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    ring.size = Vector2(size.width, size.height);
-    ring.render(canvas);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

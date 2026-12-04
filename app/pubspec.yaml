@@ -18,8 +18,10 @@ dependencies:
   flame: 1.38.2
   flame_audio: 2.12.2
   flutter_local_notifications: 23.0.3
+  flutter_scene: 0.24.6
   flutter_timezone: 5.1.1
   google_mobile_ads: 9.2.0
+  hooks: 2.2.0
   in_app_purchase: 3.3.1
   in_app_review: 2.0.12
   intl: 0.20.3
@@ -29,6 +31,7 @@ dependencies:
   shared_preferences: 2.5.6
   timezone: 0.11.2
   url_launcher: 6.3.3
+  vector_math: 2.4.4
 
 dev_dependencies:
   flutter_test:
@@ -42,6 +45,7 @@ flutter:
     - assets/verses/
     - assets/licenses/
     - assets/audio/
+    - assets/3d/
   fonts:
     - family: Inter
       fonts:

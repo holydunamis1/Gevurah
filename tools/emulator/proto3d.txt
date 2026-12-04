@@ -1,0 +1,5 @@
+wait 15
+shot p0
+wait 4
+shot p1
+probe

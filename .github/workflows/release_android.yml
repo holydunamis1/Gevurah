@@ -1,0 +1,124 @@
+name: release_android
+
+# Manual. Builds the signed Android App Bundle (for Google Play) and a signed APK,
+# with production AdMob ids. Refuses to run without the signing secrets, the AdMob
+# values, or if the result is signed with a debug key. If the PLAY_SERVICE_ACCOUNT_JSON
+# secret exists it also uploads the bundle to the chosen Play track.
+#
+# Repository secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
+#   ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD, optional PLAY_SERVICE_ACCOUNT_JSON.
+# Repository variables: ADMOB_ANDROID_APP_ID, ADMOB_ANDROID_BANNER,
+#   ADMOB_ANDROID_INTERSTITIAL, ADMOB_ANDROID_REWARDED.
+
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: Play track for the upload (only used when the service account secret exists)
+        type: choice
+        default: internal
+        options: [internal, alpha, beta, production]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check inputs
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          APP: ${{ vars.ADMOB_ANDROID_APP_ID }}
+          B: ${{ vars.ADMOB_ANDROID_BANNER }}
+          I: ${{ vars.ADMOB_ANDROID_INTERSTITIAL }}
+          R: ${{ vars.ADMOB_ANDROID_REWARDED }}
+        run: |
+          missing=""
+          [ -n "$KS" ]  || missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ -n "$KSP" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -n "$KA" ]  || missing="$missing ANDROID_KEY_ALIAS"
+          [ -n "$KP" ]  || missing="$missing ANDROID_KEY_PASSWORD"
+          [ -n "$APP" ] || missing="$missing ADMOB_ANDROID_APP_ID"
+          [ -n "$B" ]   || missing="$missing ADMOB_ANDROID_BANNER"
+          [ -n "$I" ]   || missing="$missing ADMOB_ANDROID_INTERSTITIAL"
+          [ -n "$R" ]   || missing="$missing ADMOB_ANDROID_REWARDED"
+          if [ -n "$missing" ]; then echo "::error::Missing:$missing"; exit 1; fi
+          case "$APP$B$I$R" in *3940256099942544*) echo "::error::A Google sample AdMob id is set; use the production ids"; exit 1;; esac
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+
+      - name: Write signing files
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -e
+          echo "$KS" | base64 -d > app/android/upload-keystore.jks
+          {
+            echo "storeFile=../upload-keystore.jks"
+            echo "storePassword=$KSP"
+            echo "keyAlias=$KA"
+            echo "keyPassword=$KP"
+          } > app/android/key.properties
+
+      - name: Build bundle and APK
+        working-directory: app
+        env:
+          APP: ${{ vars.ADMOB_ANDROID_APP_ID }}
+          B: ${{ vars.ADMOB_ANDROID_BANNER }}
+          I: ${{ vars.ADMOB_ANDROID_INTERSTITIAL }}
+          R: ${{ vars.ADMOB_ANDROID_REWARDED }}
+        run: |
+          set -e
+          flutter pub get --enforce-lockfile
+          flutter gen-l10n
+          DEFS="--build-number=${{ github.run_number }} --dart-define=ADMOB_BANNER=$B --dart-define=ADMOB_INTERSTITIAL=$I --dart-define=ADMOB_REWARDED=$R"
+          export ORG_GRADLE_PROJECT_admobAppId="$APP"
+          flutter build appbundle --release $DEFS
+          flutter build apk --release $DEFS
+
+      - name: Check the signature is not a debug key
+        run: |
+          set -e
+          keytool -printcert -jarfile app/build/app/outputs/flutter-apk/app-release.apk | tee /tmp/cert.txt
+          if grep -qi "Android Debug" /tmp/cert.txt; then echo "::error::Signed with a debug key"; exit 1; fi
+          unzip -p app/build/app/outputs/bundle/release/app-release.aab base/manifest/AndroidManifest.xml | strings | grep -q "ca-app-pub-3940256099942544" && { echo "::error::Sample AdMob app id in the bundle"; exit 1; } || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gevurah-release
+          path: |
+            app/build/app/outputs/bundle/release/app-release.aab
+            app/build/app/outputs/flutter-apk/app-release.apk
+            app/build/app/outputs/mapping/release/mapping.txt
+          retention-days: 30
+
+      - name: Upload to Google Play
+        if: ${{ env.HAS_PLAY == 'true' }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.zdmgold.gevurah
+          releaseFiles: app/build/app/outputs/bundle/release/app-release.aab
+          track: ${{ inputs.track }}
+          status: draft

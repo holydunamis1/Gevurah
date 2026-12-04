@@ -1,1 +1,3 @@
 #include "Generated.xcconfig"
+// Google's sample AdMob app ID; the release pipeline replaces this line.
+ADMOB_APP_ID=ca-app-pub-3940256099942544~1458002511

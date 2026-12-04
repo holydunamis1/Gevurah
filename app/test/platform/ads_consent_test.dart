@@ -302,6 +302,9 @@ void main() {
       expect(AdUnitIds.select(android: true, production: prod), AdUnitIds.androidTest);
       expect(AdUnitIds.select(android: true, release: true), AdUnitIds.androidTest);
       expect(AdUnitIds.select(android: true, release: true, production: prod), prod);
+      expect(AdUnitIds.fromDefines(), isNull, reason: 'no defines, so test ads');
+      expect(AdUnitIds.fromDefines(banner: 'b', interstitial: 'i'), isNull, reason: 'all three are needed');
+      expect(AdUnitIds.fromDefines(banner: 'b', interstitial: 'i', rewarded: 'r'), const AdUnitIds(banner: 'b', interstitial: 'i', rewarded: 'r'));
     });
 
     test('every sample id is a Google sample publisher id', () {

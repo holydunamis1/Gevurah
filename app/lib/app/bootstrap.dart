@@ -63,7 +63,7 @@ Future<AppRuntime> buildRuntime() async {
   final NotificationService notifications = NotificationService();
   await notifications.initialize();
   final bool android = defaultTargetPlatform == TargetPlatform.android;
-  final AdUnitIds ids = AdUnitIds.select(android: android, release: kReleaseMode);
+  final AdUnitIds ids = AdUnitIds.select(android: android, release: kReleaseMode, production: AdUnitIds.fromDefines());
   final HapticsService haptics = HapticsService();
   final AudioService audio = AudioService(log: log);
   final ConsentService consent = ConsentService();

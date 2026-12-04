@@ -21,6 +21,26 @@ class AdUnitIds {
   final String interstitial;
   final String rewarded;
 
+  @override
+  bool operator ==(Object other) => other is AdUnitIds && other.banner == banner && other.interstitial == interstitial && other.rewarded == rewarded;
+
+  @override
+  int get hashCode => Object.hash(banner, interstitial, rewarded);
+
+  /// Production ids passed at build time with --dart-define=ADMOB_BANNER=...,
+  /// ADMOB_INTERSTITIAL=... and ADMOB_REWARDED=... (one set per platform build).
+  /// Null unless all three are given, so a build without them serves test ads.
+  static AdUnitIds? fromDefines({String banner = _banner, String interstitial = _interstitial, String rewarded = _rewarded}) {
+    if (banner.isEmpty || interstitial.isEmpty || rewarded.isEmpty) {
+      return null;
+    }
+    return AdUnitIds(banner: banner, interstitial: interstitial, rewarded: rewarded);
+  }
+
+  static const String _banner = String.fromEnvironment('ADMOB_BANNER');
+  static const String _interstitial = String.fromEnvironment('ADMOB_INTERSTITIAL');
+  static const String _rewarded = String.fromEnvironment('ADMOB_REWARDED');
+
   /// Production ids when supplied for a release build, otherwise the samples.
   static AdUnitIds select({required bool android, bool release = false, AdUnitIds? production}) {
     if (release && production != null) {

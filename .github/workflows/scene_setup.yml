@@ -1,0 +1,37 @@
+name: scene_setup
+
+# Manual only. Runs `flutter pub get` and `dart run flutter_scene:init` with the pinned
+# Flutter and commits what they change (pubspec.lock, hook/build.dart, the generated
+# asset folders) to the branch it is run on. Used once on the 3d-prototype branch.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.0
+          cache: true
+      - name: Resolve and init
+        working-directory: app
+        run: |
+          set -e
+          flutter pub get
+          dart run flutter_scene:init --no-skills
+          git status --short | head -30
+      - name: Commit
+        run: |
+          set -e
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A app
+          if git diff --cached --quiet; then echo "nothing changed"; else git commit -q -m "Flutter Scene setup (pub get, init)"; git push; fi

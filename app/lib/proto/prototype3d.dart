@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart' hide Animation;
 import 'package:flutter_scene/scene.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
@@ -11,7 +11,7 @@ class Prototype3dApp extends StatelessWidget {
   const Prototype3dApp({super.key});
 
   @override
-  Widget build(BuildContext context) => const MaterialApp(debugShowCheckedModeBanner: false, home: Prototype3dScreen());
+  Widget build(BuildContext context) => const Directionality(textDirection: TextDirection.ltr, child: Prototype3dScreen());
 }
 
 class Prototype3dScreen extends StatefulWidget {
@@ -78,25 +78,33 @@ class _Prototype3dScreenState extends State<Prototype3dScreen> {
   @override
   Widget build(BuildContext context) {
     final Scene? scene = _scene;
-    return Scaffold(
-      backgroundColor: const Color(0xFF0B1B3A),
-      body: SafeArea(
+    return ColoredBox(
+      color: const Color(0xFF0B1B3A),
+      child: SafeArea(
         child: Column(
           children: <Widget>[
             Expanded(
               child: _error != null
-                  ? SingleChildScrollView(child: Text(_error!, style: const TextStyle(color: Colors.redAccent, fontSize: 11)))
+                  ? SingleChildScrollView(child: Text(_error!, style: const TextStyle(color: Color(0xFFFF5252), fontSize: 11)))
                   : scene == null
-                      ? const Center(child: CircularProgressIndicator())
+                      ? const Center(child: Text('loading', style: TextStyle(color: Color(0xFFFFFFFF))))
                       : SceneView(scene, camera: PerspectiveCamera(position: vm.Vector3(0, 1.1, -4.5), target: vm.Vector3(0, 0.9, 0))),
             ),
-            Text(_status, style: const TextStyle(color: Colors.white70)),
+            Text(_status, style: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 14)),
             Wrap(
               alignment: WrapAlignment.center,
               spacing: 6,
+              runSpacing: 6,
               children: <Widget>[
                 for (final String n in <String>['punch', 'block', 'block_hit', 'hit_a', 'ko_a', 'rise', 'cheer'])
-                  OutlinedButton(onPressed: () => _play(n), child: Text(n)),
+                  GestureDetector(
+                    onTap: () => _play(n),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      decoration: BoxDecoration(border: Border.all(color: const Color(0xFFFFC107)), borderRadius: BorderRadius.circular(6)),
+                      child: Text(n, style: const TextStyle(color: Color(0xFFFFC107), fontSize: 14)),
+                    ),
+                  ),
               ],
             ),
           ],

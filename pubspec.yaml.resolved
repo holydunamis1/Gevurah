@@ -1,0 +1,25 @@
+name: scratch_deps
+description: "A new Flutter project."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_gpu_shaders: ^0.5.3
+  flutter_scene: ^0.24.6
+  hooks: ^2.2.0
+  material_ui: ^1.1.0
+  native_assets_cli: ^0.18.0
+  vector_math: ^2.4.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

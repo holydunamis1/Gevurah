@@ -8,7 +8,7 @@ import 'screens/fight_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations(FightScreen.menuOrientations);
-  if (const bool.fromEnvironment('PROTO_3D')) {
+  if (const bool.fromEnvironment('PROTO_3D_VIEWER')) {
     runApp(const Prototype3dApp());
     return;
   }

@@ -5,6 +5,7 @@ import 'boxing_game.dart';
 import 'fight_controller.dart';
 import 'hud/fight_hud.dart';
 import 'input/touch_layer.dart';
+import 'stage3d.dart';
 
 /// The whole fight view: the Flame scene, the touch layer and the HUD stacked.
 /// The touch layer sits beneath the HUD so the HUD's buttons never count as
@@ -26,6 +27,8 @@ class FightArena extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
+        if (game.render3d) RingBackdrop(palette: game.palette),
+        if (game.render3d) Stage3d(game: game, palette: game.palette),
         GameWidget<BoxingGame>(game: game),
         FightTouchLayer(onGesture: controller.gesture, nowMs: controller.nowMs, onTapSide: simple ? (bool left) => controller.tapPunch(left: left) : null, child: const SizedBox.expand()),
         FightHud(controller: controller, labels: labels, locale: locale, onPause: onPause, simple: simple),

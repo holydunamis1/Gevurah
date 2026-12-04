@@ -18,6 +18,7 @@ import '../game/tuning.dart';
 import '../providers/rewards_provider.dart';
 import '../game/boxing_game.dart';
 import '../game/fight_arena.dart';
+import '../game/stage3d.dart' show kRender3d;
 import '../game/fight_controller.dart';
 import '../game/hud/fight_hud.dart';
 import '../providers/app_providers.dart';
@@ -376,6 +377,7 @@ class _FightScreenState extends State<FightScreen> {
       palette: theme.palette,
       struggleId: view.struggle.id,
       reduceMotion: MediaQuery.disableAnimationsOf(context),
+      render3d: kRender3d,
       look: LookMapper.boxer(ProfileRules.wornLook(app.progress.progress), gloveTrial: view.config.gloveTrial),
     );
     final FightHudLabels labels = FightHudLabels(

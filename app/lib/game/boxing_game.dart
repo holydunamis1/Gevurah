@@ -12,18 +12,19 @@ import 'fight_world.dart';
 /// the world. The HUD, the touch layer and every pause screen are ordinary
 /// Flutter widgets above it.
 class BoxingGame extends FlameGame {
-  BoxingGame({required this.controller, required this.palette, required this.struggleId, this.reduceMotion = false, this.look = Fighter.standardLook});
+  BoxingGame({required this.controller, required this.palette, required this.struggleId, this.reduceMotion = false, this.render3d = false, this.look = Fighter.standardLook});
 
   final FightController controller;
   final AppPalette palette;
   final String struggleId;
   final bool reduceMotion;
+  final bool render3d;
   final BoxerLook look;
 
-  late final FightWorld fightWorld = FightWorld(controller: controller, palette: palette, struggleId: struggleId, reduceMotion: reduceMotion, look: look);
+  late final FightWorld fightWorld = FightWorld(controller: controller, palette: palette, struggleId: struggleId, reduceMotion: reduceMotion, render3d: render3d, look: look);
 
   @override
-  Color backgroundColor() => palette.bgPrimary;
+  Color backgroundColor() => render3d ? const Color(0x00000000) : palette.bgPrimary;
 
   @override
   Future<void> onLoad() async {

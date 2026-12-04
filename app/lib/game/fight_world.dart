@@ -21,7 +21,7 @@ import 'tuning.dart';
 /// The scene: ring, fighter and shadow, reacting to the controller's events.
 /// It only draws and animates; it never decides an outcome.
 class FightWorld extends PositionComponent {
-  FightWorld({required this.controller, required this.palette, required String struggleId, this.reduceMotion = false, BoxerLook look = Fighter.standardLook})
+  FightWorld({required this.controller, required this.palette, required String struggleId, this.reduceMotion = false, this.render3d = false, BoxerLook look = Fighter.standardLook})
       : shadow = Shadow(shape: ShadowShape.forId(struggleId), palette: palette, reduceMotion: reduceMotion, character: CharacterSpec.forId(struggleId)),
         fighter = Fighter(palette: palette, reduceMotion: reduceMotion, look: look),
         ring = Ring(palette: palette);
@@ -29,6 +29,9 @@ class FightWorld extends PositionComponent {
   final FightController controller;
   final AppPalette palette;
   final bool reduceMotion;
+
+  /// A 3D view draws the ring and both boxers; this world keeps the effects.
+  final bool render3d;
   final Ring ring;
   final Fighter fighter;
   final Shadow shadow;
@@ -61,7 +64,9 @@ class FightWorld extends PositionComponent {
 
   @override
   Future<void> onLoad() async {
-    await addAll(<Component>[ring, shadow, fighter, _HurtFlash(this)]);
+    fighter.hidden = render3d;
+    shadow.hidden = render3d;
+    await addAll(<Component>[if (!render3d) ring, shadow, fighter, _HurtFlash(this)]);
     _layout();
   }
 

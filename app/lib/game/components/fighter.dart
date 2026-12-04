@@ -29,11 +29,18 @@ class Fighter extends PositionComponent {
 
   FighterPose get pose => _pose;
 
+  /// Counts every [show], so a 3D view can replay an animation on a repeated pose.
+  int showCount = 0;
+
+  /// True when a 3D view draws this boxer instead.
+  bool hidden = false;
+
   /// 0 when a pose has just begun, 1 once fully blended.
   double get blend => reduceMotion ? 1 : (_poseMs / GameTuning.poseBlendMs).clamp(0.0, 1.0);
 
   /// Shows a pose, then returns to idle after [holdMs] (a stagger holds longer).
   void show(FighterPose pose, {double? holdMs}) {
+    showCount++;
     _from = _pose;
     _pose = pose;
     _poseMs = 0;
@@ -96,6 +103,9 @@ class Fighter extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
+    if (hidden) {
+      return;
+    }
     final double h = size.y;
     final List<double> s = _lerp();
     final double step = (_steps[_from]! + (_steps[_pose]! - _steps[_from]!) * blend);

@@ -88,6 +88,12 @@ class Shadow extends PositionComponent {
 
   ShadowState get state => _state;
 
+  /// Counts every state entry, so a 3D view can replay an animation.
+  int enterCount = 0;
+
+  /// True when a 3D view draws this opponent instead.
+  bool hidden = false;
+
   /// 0 to 1 while the tell runs.
   double get tellProgress => _tell;
 
@@ -104,6 +110,7 @@ class Shadow extends PositionComponent {
   bool get dissolved => _state == ShadowState.dissolve && _stateMs >= GameTuning.defeatLiftMs;
 
   void _enter(ShadowState s) {
+    enterCount++;
     _state = s;
     _stateMs = 0;
   }
@@ -180,6 +187,9 @@ class Shadow extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
+    if (hidden) {
+      return;
+    }
     final double a = opacity;
     if (a <= 0) {
       return;

@@ -77,6 +77,7 @@ Widget host(
   double scale = 1,
   Brightness brightness = Brightness.light,
   Size size = const Size(360, 720),
+  Locale locale = const Locale('en'),
 }) {
   return AppScope(
     providers: app,
@@ -85,7 +86,7 @@ Widget host(
       child: Directionality(
         textDirection: dir,
         child: Localizations(
-          locale: Locale('en'),
+          locale: locale,
           delegates: const <LocalizationsDelegate<dynamic>>[AppLocalizations.delegate, DefaultWidgetsLocalizations.delegate],
           child: AppTheme.forBrightness(
             brightness: brightness,

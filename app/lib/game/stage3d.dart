@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' show Color;
 
 import 'package:flame/components.dart' show Vector2;
 import 'package:flutter/widgets.dart' hide Animation;

@@ -8,6 +8,7 @@ import 'package:vector_math/vector_math.dart' as vm;
 
 import '../theme/tokens.dart';
 import 'boxing_game.dart';
+import 'components/boxer_art.dart' show BoxerLook;
 import 'components/character.dart';
 import 'components/fighter.dart';
 import 'components/shadow.dart';
@@ -90,6 +91,7 @@ class _Stage3dState extends State<Stage3d> {
     try {
       final Node p = await loadScene('assets/3d/boxer.glb');
       final Node f = await loadScene('assets/3d/boxer.glb');
+      _paintPlayer(p);
       _paintFoe(f);
       _scene
         ..add(p)
@@ -109,16 +111,15 @@ class _Stage3dState extends State<Stage3d> {
 
   static vm.Vector4 _v4(Color c) => vm.Vector4(_lin(c.r), _lin(c.g), _lin(c.b), 1);
 
-  /// The struggle's own colours on a plain mannequin: head and arms in the body
-  /// colour, torso in the belly colour, legs in the accent colour.
-  void _paintFoe(Node root) {
+  /// Paints a plain mannequin: one colour per body part.
+  static void _paint(Node root, {required Color head, required Color body, required Color arms, required Color legs}) {
     for (final Node n in root.meshNodes) {
       final Mesh? mesh = n.mesh;
       if (mesh == null) {
         continue;
       }
       final String name = n.name;
-      final Color c = name.contains('Body') ? _spec.belly : (name.contains('Leg') ? _spec.accent : _spec.body);
+      final Color c = name.contains('Head') ? head : (name.contains('Body') ? body : (name.contains('Arm') ? arms : legs));
       for (final MeshPrimitive prim in mesh.primitives) {
         prim.material = PhysicallyBasedMaterial()
           ..baseColorFactor = _v4(c)
@@ -126,6 +127,17 @@ class _Stage3dState extends State<Stage3d> {
           ..roughnessFactor = 0.8;
       }
     }
+  }
+
+  /// The struggle's own colours: head and arms in the body colour, torso in the
+  /// belly colour, legs in the accent colour.
+  void _paintFoe(Node root) => _paint(root, head: _spec.body, body: _spec.belly, arms: _spec.body, legs: _spec.accent);
+
+  /// The player's chosen look: head in skin, torso in the trunks colour, arms in
+  /// the glove colour (the model has no separate gloves), legs in the stripe colour.
+  void _paintPlayer(Node root) {
+    final BoxerLook look = widget.game.look;
+    _paint(root, head: look.skin, body: look.trunks, arms: look.glove, legs: look.stripe);
   }
 
   static const double _modelHeight = 2.2;
@@ -190,7 +202,11 @@ class _Stage3dState extends State<Stage3d> {
     final double cy = size.y / 2;
 
     // Player.
-    if (pa.count != fighter.showCount) {
+    if (widget.game.fightWorld.victory) {
+      if (pa.current != 'cheer') {
+        pa.play('cheer', loop: true);
+      }
+    } else if (pa.count != fighter.showCount) {
       pa.count = fighter.showCount;
       switch (fighter.pose) {
         case FighterPose.idle:

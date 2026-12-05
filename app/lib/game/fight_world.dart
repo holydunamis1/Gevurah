@@ -174,6 +174,9 @@ class FightWorld extends PositionComponent {
     }
   }
 
+  /// True once the bout is won (the 3D view makes the player cheer).
+  bool get victory => _ended;
+
   /// A punch may end the bout (or knock a resilient struggle down once).
   void _checkEnd() {
     final FightView? v = _fight.value;

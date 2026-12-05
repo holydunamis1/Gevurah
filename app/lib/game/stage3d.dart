@@ -16,7 +16,6 @@ import 'tuning.dart';
 /// Build switch for the 3D fight (branch 3d-prototype): pass
 /// --dart-define=PROTO_3D=true. Off, the game is the 2D game.
 const bool kRender3d = bool.fromEnvironment('PROTO_3D');
-const bool _kCalibrate = bool.fromEnvironment('CAL_3D');
 
 /// Which way the model's front points once placed in the scene, and which sign
 /// puts the player on the left. Tuned on the emulator.
@@ -75,6 +74,7 @@ class _Actor {
 
 class _Stage3dState extends State<Stage3d> {
   final Scene _scene = Scene();
+  bool _rootAdded = false;
   _Actor? _player;
   _Actor? _foe;
   String? _error;
@@ -105,7 +105,9 @@ class _Stage3dState extends State<Stage3d> {
     }
   }
 
-  static vm.Vector4 _v4(Color c) => vm.Vector4(c.r, c.g, c.b, 1);
+  static double _lin(double v) => math.pow(v, 2.2).toDouble();
+
+  static vm.Vector4 _v4(Color c) => vm.Vector4(_lin(c.r), _lin(c.g), _lin(c.b), 1);
 
   /// The struggle's own colours on a plain mannequin: head and arms in the body
   /// colour, torso in the belly colour, legs in the accent colour.
@@ -128,7 +130,8 @@ class _Stage3dState extends State<Stage3d> {
 
   static const double _modelHeight = 2.2;
   static const double _shrink = 0.85;
-  bool _ringBuilt = false;
+  final Node _ringRoot = Node();
+  Size _ringFor = Size.zero;
 
   static Node _box(Color c, double w, double h, double d, double x, double y, double z) {
     final UnlitMaterial m = UnlitMaterial()..baseColorFactor = _v4(c);
@@ -138,36 +141,20 @@ class _Stage3dState extends State<Stage3d> {
   /// The ring in 3D: backdrop, floor, three ropes and two posts. It also fills
   /// every pixel each frame, so nothing from an earlier frame shows through.
   void _buildRing(double w, double h, double s) {
-    _ringBuilt = true;
-    if (_kCalibrate) {
-      _scene.add(_box(const Color(0xFFFFFFFF), 40, 40, 0.1, 0, 0, 8));
-      for (int i = -3; i <= 3; i++) {
-        _scene.add(_box(const Color(0xFFFF0000), 0.2, 0.2, 0.2, i.toDouble(), 0, 0));
-      }
-      for (int j = -3; j <= 3; j++) {
-        if (j != 0) {
-          _scene.add(_box(const Color(0xFF00AA00), 0.2, 0.2, 0.2, 0, j * 0.5, 0));
-        }
-      }
-      for (final double x in <double>[-2, 0, 2]) {
-        _scene.add(_box(const Color(0xFF0000FF), 0.2, 0.2, 0.2, x, 1, 1.5));
-        _scene.add(_box(const Color(0xFFFFFF00), 0.2, 0.2, 0.2, x, -1, -1.5));
-      }
-      _scene.add(_box(const Color(0xFFFF00FF), 1, 1, 0.2, 3, 0, 5));
-      return;
-    }
+    _ringFor = Size(w, h);
+    _ringRoot.removeAll();
     final double yf = (0.5 - GameTuning.floorY) * h * s;
     final double ropeSpan = 0.34 * h * s;
-    _scene
+    _ringRoot
       ..add(_box(const Color(0xFF7EC8FF), w * s * 2.4, h * s * 2.4, 0.1, 0, 0, 5))
-      ..add(_box(const Color(0xFFFFB74D), w * s * 2.4, 4, 8, 0, yf - 2, 0))
-      ..add(_box(const Color(0xFFE65100), w * s * 2.4, 0.04, 0.05, 0, yf, -4));
+      ..add(_box(const Color(0xFFFFB74D), w * s * 2.4, 4, 0.1, 0, yf - 2, 0.6))
+      ..add(_box(const Color(0xFFE65100), w * s * 2.4, 0.06, 0.1, 0, yf, 0.5));
     const List<Color> ropes = <Color>[Color(0xFFE53935), Color(0xFFFFFFFF), Color(0xFF1E88E5)];
     for (int i = 0; i < 3; i++) {
-      _scene.add(_box(ropes[i], w * s * 0.92, 0.07, 0.07, 0, yf + ropeSpan * (1 - i / 3), 1.5));
+      _ringRoot.add(_box(ropes[i], w * s * 0.92, 0.07, 0.07, 0, yf + ropeSpan * (1 - i / 3), 1.5));
     }
     for (final double sx in <double>[-1, 1]) {
-      _scene.add(_box(const Color(0xFF455A64), 0.14, ropeSpan + 0.3, 0.14, sx * w * s * 0.46, yf + ropeSpan / 2 - 0.05, 1.5));
+      _ringRoot.add(_box(const Color(0xFF455A64), 0.14, ropeSpan + 0.3, 0.14, sx * w * s * 0.46, yf + ropeSpan / 2 - 0.05, 1.5));
     }
   }
 
@@ -192,7 +179,11 @@ class _Stage3dState extends State<Stage3d> {
       return;
     }
     final double s = _modelHeight / figH;
-    if (!_ringBuilt) {
+    if (!_rootAdded) {
+      _rootAdded = true;
+      _scene.add(_ringRoot);
+    }
+    if (_ringFor != Size(size.x, size.y)) {
       _buildRing(size.x, size.y, s);
     }
     final double cx = size.x / 2;

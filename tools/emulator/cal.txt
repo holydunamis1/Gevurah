@@ -1,8 +1,0 @@
-wait 6
-probe
-shot c0
-burst 10
-wait 2
-shot c1
-wait 4
-shot c2

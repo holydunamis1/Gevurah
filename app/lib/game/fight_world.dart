@@ -301,7 +301,8 @@ class FightWorld extends PositionComponent {
   }
 
   @override
-  void update(double realDt) {
+  void update(double dt) {
+    final double realDt = dt;
     // Hit-stop and slow motion bend the world's own clock; real time still
     // runs the freeze itself.
     double scale = 1;
@@ -314,12 +315,12 @@ class FightWorld extends PositionComponent {
         scale = 0.35;
       }
     }
-    final double dt = realDt * scale;
-    super.update(dt);
-    _clockMs += dt * 1000;
-    _footwork(dt);
+    final double sdt = realDt * scale;
+    super.update(sdt);
+    _clockMs += sdt * 1000;
+    _footwork(sdt);
     if (_hurtFlashMs > 0) {
-      _hurtFlashMs = (_hurtFlashMs - dt * 1000).clamp(0.0, _hurtFlashTotalMs);
+      _hurtFlashMs = (_hurtFlashMs - sdt * 1000).clamp(0.0, _hurtFlashTotalMs);
     }
     if (_whiteMs > 0) {
       _whiteMs = (_whiteMs - realDt * 1000).clamp(0.0, _whiteTotalMs);
@@ -327,7 +328,7 @@ class FightWorld extends PositionComponent {
     double shakeX = 0;
     double shakeY = 0;
     if (_shakeMs > 0 && !reduceMotion) {
-      _shakeMs = (_shakeMs - dt * 1000).clamp(0.0, _shakeTotalMs * 2);
+      _shakeMs = (_shakeMs - sdt * 1000).clamp(0.0, _shakeTotalMs * 2);
       final double k = math.min(1.0, _shakeMs / _shakeTotalMs);
       shakeX = math.sin(_shakeMs * 0.12) * 11 * k;
       shakeY = math.cos(_shakeMs * 0.17) * 7 * k;
@@ -341,7 +342,7 @@ class FightWorld extends PositionComponent {
     if (controller.phase == ControllerPhase.waitingResponse) {
       shadow.tell(controller.telegraphProgress);
     }
-    final double ms = dt * 1000;
+    final double ms = sdt * 1000;
     for (final _Timer t in List<_Timer>.of(_timers)) {
       t.left -= ms;
       if (t.left <= 0) {

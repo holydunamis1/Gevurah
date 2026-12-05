@@ -41,7 +41,7 @@ jobs:
           set -e
           flutter pub get --enforce-lockfile
           flutter gen-l10n
-          flutter build apk --release --dart-define=PROTO_3D=true
+          flutter build apk --release --dart-define=PROTO_3D=true --dart-define=CAL_3D=true
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

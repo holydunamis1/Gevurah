@@ -16,6 +16,7 @@ import 'tuning.dart';
 /// Build switch for the 3D fight (branch 3d-prototype): pass
 /// --dart-define=PROTO_3D=true. Off, the game is the 2D game.
 const bool kRender3d = bool.fromEnvironment('PROTO_3D');
+const bool _kCalibrate = bool.fromEnvironment('CAL_3D');
 
 /// Which way the model's front points once placed in the scene, and which sign
 /// puts the player on the left. Tuned on the emulator.
@@ -138,6 +139,23 @@ class _Stage3dState extends State<Stage3d> {
   /// every pixel each frame, so nothing from an earlier frame shows through.
   void _buildRing(double w, double h, double s) {
     _ringBuilt = true;
+    if (_kCalibrate) {
+      _scene.add(_box(const Color(0xFFFFFFFF), 40, 40, 0.1, 0, 0, 8));
+      for (int i = -3; i <= 3; i++) {
+        _scene.add(_box(const Color(0xFFFF0000), 0.2, 0.2, 0.2, i.toDouble(), 0, 0));
+      }
+      for (int j = -3; j <= 3; j++) {
+        if (j != 0) {
+          _scene.add(_box(const Color(0xFF00AA00), 0.2, 0.2, 0.2, 0, j * 0.5, 0));
+        }
+      }
+      for (final double x in <double>[-2, 0, 2]) {
+        _scene.add(_box(const Color(0xFF0000FF), 0.2, 0.2, 0.2, x, 1, 1.5));
+        _scene.add(_box(const Color(0xFFFFFF00), 0.2, 0.2, 0.2, x, -1, -1.5));
+      }
+      _scene.add(_box(const Color(0xFFFF00FF), 1, 1, 0.2, 3, 0, 5));
+      return;
+    }
     final double yf = (0.5 - GameTuning.floorY) * h * s;
     final double ropeSpan = 0.34 * h * s;
     _scene

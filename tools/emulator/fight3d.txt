@@ -1,0 +1,293 @@
+wait 16
+probe
+shot a00
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a001
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a002
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a003
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a004
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a005
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a006
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a007
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a008
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a009
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a010
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a011
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a012
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a013
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a014
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a015
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a016
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a017
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a018
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a019
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a020
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a021
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a022
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a023
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a024
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a025
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a026
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a027
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a028
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a029
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a030
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a031
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a032
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a033
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a034
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a035
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a036
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a037
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a038
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a039
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a040
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a041
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a042
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a043
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a044
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a045
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a046
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a047
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a048
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a049
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a050
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a051
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a052
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a053
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a054
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a055
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a056
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a057
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a058
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a059
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a060
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a061
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a062
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a063
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a064
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a065
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a066
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a067
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a068
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a069
+burst 10
+hold 0.1 0.78 600
+tapf 0.74 0.69
+shot a070
+wait 3
+shot z1
+wait 3
+shot z2
+wait 3
+shot z3
+wait 3
+shot z4
+wait 3
+shot z5

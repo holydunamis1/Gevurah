@@ -80,9 +80,9 @@ abstract final class GameTuning {
   /// Footwork: how far the boxers sway, step in on a punch and are pushed back,
   /// as a share of the figure's height.
   static const double swayShare = 0.045;
-  static const double stepInShare = 0.07;
-  static const double pushBackShare = 0.05;
-  static const double hitKnockShare = 0.10;
+  static const double stepInShare = 0.11;
+  static const double pushBackShare = 0.09;
+  static const double hitKnockShare = 0.16;
   static const double approachShare = 0.12;
 
   /// The wait before the first telegraph, and after a corner, ten-count or pause.
@@ -112,7 +112,7 @@ abstract final class GameTuning {
   /// The figures never grow wider than this share of the scene's width, and
   /// stand this many figure heights apart so their gloves reach.
   static const double figureMaxWidth = 0.46;
-  static const double separation = 1.0;
+  static const double separation = 0.84;
 
   // Sound ids, played through the audio port. The files are in assets/audio.
   static const String soundTell = 'tell';

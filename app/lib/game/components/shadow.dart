@@ -133,15 +133,26 @@ class Shadow extends PositionComponent {
     }
   }
 
-  void flinch() {
+  double _flashMs = 0;
+  double _heavy = 0;
+  static const double _flashTotalMs = 140;
+
+  /// 0 to 1: how white the opponent is right now from a landed punch.
+  double get hitFlash => (_flashMs / _flashTotalMs).clamp(0.0, 1.0);
+
+  /// Reels from a punch. [heavy] (0 to 1) makes the recoil deeper.
+  void flinch({double heavy = 0}) {
     if (_state != ShadowState.dissolve && _state != ShadowState.down) {
       _tell = 0;
+      _heavy = heavy.clamp(0.0, 1.0);
+      _flashMs = _flashTotalMs;
       _enter(ShadowState.flinch);
     }
   }
 
   void knockDown() {
     _tell = 0;
+    _flashMs = _flashTotalMs;
     _enter(ShadowState.down);
   }
 
@@ -175,6 +186,9 @@ class Shadow extends PositionComponent {
     final double ms = dt * 1000;
     _clock += ms;
     _stateMs += ms;
+    if (_flashMs > 0) {
+      _flashMs = (_flashMs - ms).clamp(0.0, _flashTotalMs);
+    }
     if (_state == ShadowState.lunge && _stateMs >= GameTuning.lungeMs) {
       settle();
     } else if (_state == ShadowState.flinch && _stateMs >= GameTuning.flinchMs) {
@@ -261,6 +275,12 @@ class Shadow extends PositionComponent {
     double rise = 0;
     bool hurt = false;
     final double bob = still || _state != ShadowState.idle ? 0 : 0.012 * math.sin(_clock / 260);
+    // Idle: shifts his weight and rocks on his feet instead of standing still.
+    if (!still && _state == ShadowState.idle && !_guard) {
+      lean = 0.035 * math.sin(_clock / 520);
+      frontY = 0.02 + 0.03 * math.sin(_clock / 300);
+      backY = 0.08 + 0.03 * math.sin(_clock / 300 + 1.4);
+    }
     switch (_state) {
       case ShadowState.idle:
         break;
@@ -281,14 +301,15 @@ class Shadow extends PositionComponent {
       case ShadowState.flinch:
         final double t = (_stateMs / GameTuning.flinchMs).clamp(0.0, 1.0);
         final double k = math.sin(t * math.pi);
-        lean = -0.16 * k;
-        step = still ? 0 : -0.10 * k;
+        lean = -(0.16 + 0.20 * _heavy) * k;
+        step = still ? 0 : -(0.12 + 0.30 * _heavy) * k;
         hurt = true;
         frontX = 0.12;
         frontY = -0.10;
       case ShadowState.down:
         fall = 1;
         hurt = true;
+        step = still ? 0 : -0.30 * (1 - (1 - (_stateMs / 220).clamp(0.0, 1.0)) * (1 - (_stateMs / 220).clamp(0.0, 1.0)));
       case ShadowState.dissolve:
         fall = 1;
         hurt = true;
@@ -315,7 +336,14 @@ class Shadow extends PositionComponent {
     if (alpha < 1) {
       canvas.saveLayer(null, Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: alpha));
     }
+    final double flash = still ? 0 : hitFlash;
+    if (flash > 0) {
+      canvas.saveLayer(null, Paint()..colorFilter = ColorFilter.mode(const Color(0xFFFFFFFF).withValues(alpha: 0.85 * flash), BlendMode.srcATop));
+    }
     OpponentArt.paint(canvas, spec, pose, size.y, time, glow: palette.tellGlow);
+    if (flash > 0) {
+      canvas.restore();
+    }
     if (alpha < 1) {
       canvas.restore();
     }

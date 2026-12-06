@@ -53,6 +53,49 @@ class FightWorld extends PositionComponent {
   double _shakeMs = 0;
   static const double _shakeTotalMs = 260;
 
+  /// Impact feel (all off with Reduce Motion): a hit freezes the action for a
+  /// few frames, a knockout plays in slow motion, big hits punch the camera in
+  /// and a knockout flashes white.
+  double _freezeMs = 0;
+  double _slowMs = 0;
+  double _zoom = 0;
+  double _zoomGoal = 0;
+  double _whiteMs = 0;
+  static const double _whiteTotalMs = 320;
+
+  /// 0 to 1: how strong the white knock-out flash is now.
+  double get whiteFlash => (_whiteMs / _whiteTotalMs).clamp(0.0, 1.0);
+
+  /// How far the camera is punched in (0 = none), for tests.
+  double get zoom => _zoom;
+
+  /// Real milliseconds of hit-stop still to run, for tests.
+  double get freezeLeftMs => _freezeMs;
+
+  void _hitStop(double ms, {double zoom = 0}) {
+    if (reduceMotion) {
+      return;
+    }
+    _freezeMs = math.max(_freezeMs, ms);
+    _zoomGoal = math.max(_zoomGoal, zoom);
+  }
+
+  Vector2 get _shadowFeet => shadow.position + Vector2(0, 0);
+  Vector2 get _fighterFeet => fighter.position + Vector2(0, 0);
+
+  void _knockOutFx() {
+    shadow.knockDown();
+    _spawn(EffectKind.stars, _shadowCenter, palette.warning, radius: shadow.size.y * 0.3);
+    _spawn(EffectKind.dust, _shadowFeet, palette.hairline, radius: shadow.size.y * 0.6);
+    _spawn(EffectKind.sweat, _shadowCenter, const Color(0xFFFFFFFF), radius: shadow.size.y * 0.5);
+    if (!reduceMotion) {
+      _hitStop(150, zoom: 0.10);
+      _slowMs = 900;
+      _whiteMs = _whiteTotalMs;
+      _shakeMs = _shakeTotalMs * 1.8;
+    }
+  }
+
   /// A red flash over the scene while a hit on the player is felt.
   double _hurtFlashMs = 0;
   static const double _hurtFlashTotalMs = 320;
@@ -66,7 +109,7 @@ class FightWorld extends PositionComponent {
   Future<void> onLoad() async {
     fighter.hidden = render3d;
     shadow.hidden = render3d;
-    await addAll(<Component>[if (!render3d) ring, shadow, fighter, _HurtFlash(this)]);
+    await addAll(<Component>[if (!render3d) ring, shadow, fighter, _HurtFlash(this), _WhiteFlash(this)]);
     _layout();
   }
 
@@ -143,7 +186,11 @@ class FightWorld extends PositionComponent {
         _stepIn = fighter.size.y * GameTuning.stepInShare;
         if (!blocked) {
           _pushBack = fighter.size.y * GameTuning.pushBackShare;
-          shadow.flinch();
+          shadow.flinch(heavy: 0.2);
+          _hitStop(45, zoom: 0.015);
+          _spawn(EffectKind.sweat, _shadowCenter, const Color(0xFFFFFFFF), radius: shadow.size.y * 0.25);
+        } else {
+          _hitStop(20);
         }
         if (_clockMs - _lastEffectMs >= GameTuning.tapEffectGapMs) {
           _lastEffectMs = _clockMs;
@@ -155,10 +202,14 @@ class FightWorld extends PositionComponent {
         fighter.show(FighterPose.combo, holdMs: 520);
         _stepIn = fighter.size.y * GameTuning.stepInShare * 1.6;
         _pushBack = fighter.size.y * GameTuning.pushBackShare * 2.4;
+        _spawn(EffectKind.speed, fighter.position + Vector2(fighter.size.y * 0.2, -fighter.size.y * 0.6), const Color(0xFFFFFFFF), radius: fighter.size.y * 0.5);
         _later(GameTuning.lungeMs * 0.8, () {
-          shadow.flinch();
+          shadow.flinch(heavy: 1);
+          _hitStop(110, zoom: 0.06);
           _spawn(EffectKind.impact, _shadowCenter, palette.warning, radius: shadow.size.y * 0.45);
           _spawn(EffectKind.stars, _shadowCenter, palette.warning, radius: shadow.size.y * 0.35);
+          _spawn(EffectKind.sweat, _shadowCenter, const Color(0xFFFFFFFF), radius: shadow.size.y * 0.45);
+          _spawn(EffectKind.dust, _shadowFeet, palette.hairline, radius: shadow.size.y * 0.5);
         });
         _shakeMs = _shakeTotalMs * 1.6;
         _checkEnd();
@@ -185,17 +236,11 @@ class FightWorld extends PositionComponent {
     }
     if (v.finished && v.won && !_ended) {
       _ended = true;
-      _later(GameTuning.lungeMs + 100, () {
-        shadow.knockDown();
-        _spawn(EffectKind.stars, _shadowCenter, palette.warning, radius: shadow.size.y * 0.3);
-      });
+      _later(GameTuning.lungeMs + 100, _knockOutFx);
       _later(GameTuning.lungeMs + 100 + GameTuning.starsMs * 0.6, shadow.dissolve);
     } else if (v.state.struggleRises > _lastRises) {
       _lastRises = v.state.struggleRises;
-      _later(GameTuning.lungeMs + 100, () {
-        shadow.knockDown();
-        _spawn(EffectKind.stars, _shadowCenter, palette.warning, radius: shadow.size.y * 0.3);
-      });
+      _later(GameTuning.lungeMs + 100, _knockOutFx);
       _later(GameTuning.lungeMs + 100 + GameTuning.defeatLiftMs, shadow.rise);
     }
   }
@@ -209,6 +254,9 @@ class FightWorld extends PositionComponent {
     if (r.outcome.damageTaken > 0) {
       _spawn(EffectKind.impact, _fighterChest, palette.error, radius: fighter.size.y * 0.45);
       fighter.show(FighterPose.hit);
+      _hitStop(90, zoom: 0.03);
+      _spawn(EffectKind.sweat, _fighterChest, const Color(0xFFFFFFFF), radius: fighter.size.y * 0.4);
+      _spawn(EffectKind.dust, _fighterFeet, palette.hairline, radius: fighter.size.y * 0.45);
       _pushBack = 0;
       _stepIn = -fighter.size.y * GameTuning.hitKnockShare;
       _hurtFlashMs = _hurtFlashTotalMs;
@@ -216,7 +264,8 @@ class FightWorld extends PositionComponent {
     if (r.counter != OpeningAction.none && r.outcome.damageDealt > 0) {
       fighter.show(r.counter == OpeningAction.combo ? FighterPose.combo : FighterPose.jab);
       _later(GameTuning.lungeMs, () {
-        shadow.flinch();
+        shadow.flinch(heavy: 0.5);
+        _hitStop(60, zoom: 0.02);
         _spawn(EffectKind.impact, _shadowCenter, palette.accent, radius: shadow.size.y * 0.3);
       });
     }
@@ -225,20 +274,14 @@ class FightWorld extends PositionComponent {
     }
     if (v.state.struggleRises > _lastRises) {
       _lastRises = v.state.struggleRises;
-      _later(GameTuning.lungeMs + 100, () {
-        shadow.knockDown();
-        _spawn(EffectKind.stars, _shadowCenter, palette.warning, radius: shadow.size.y * 0.3);
-      });
+      _later(GameTuning.lungeMs + 100, _knockOutFx);
       _later(GameTuning.lungeMs + 100 + GameTuning.defeatLiftMs, shadow.rise);
     }
     if (v.state.phase == FightPhase.tenCount || (v.finished && !v.won)) {
       fighter.show(FighterPose.stagger);
     }
     if (v.finished && v.won) {
-      _later(GameTuning.lungeMs + 100, () {
-        shadow.knockDown();
-        _spawn(EffectKind.stars, _shadowCenter, palette.warning, radius: shadow.size.y * 0.3);
-      });
+      _later(GameTuning.lungeMs + 100, _knockOutFx);
       _later(GameTuning.lungeMs + 100 + GameTuning.starsMs * 0.6, shadow.dissolve);
     }
   }
@@ -267,23 +310,47 @@ class FightWorld extends PositionComponent {
 
   @override
   void update(double dt) {
-    super.update(dt);
-    _clockMs += dt * 1000;
-    _footwork(dt);
+    final double realDt = dt;
+    // Hit-stop and slow motion bend the world's own clock; real time still
+    // runs the freeze itself.
+    double scale = 1;
+    if (!reduceMotion) {
+      if (_freezeMs > 0) {
+        _freezeMs = math.max(0, _freezeMs - realDt * 1000);
+        scale = 0.03;
+      } else if (_slowMs > 0) {
+        _slowMs = math.max(0, _slowMs - realDt * 1000);
+        scale = 0.35;
+      }
+    }
+    final double sdt = realDt * scale;
+    super.update(sdt);
+    _clockMs += sdt * 1000;
+    _footwork(sdt);
     if (_hurtFlashMs > 0) {
-      _hurtFlashMs = (_hurtFlashMs - dt * 1000).clamp(0.0, _hurtFlashTotalMs);
+      _hurtFlashMs = (_hurtFlashMs - sdt * 1000).clamp(0.0, _hurtFlashTotalMs);
     }
+    if (_whiteMs > 0) {
+      _whiteMs = (_whiteMs - realDt * 1000).clamp(0.0, _whiteTotalMs);
+    }
+    double shakeX = 0;
+    double shakeY = 0;
     if (_shakeMs > 0 && !reduceMotion) {
-      _shakeMs = (_shakeMs - dt * 1000).clamp(0.0, _shakeTotalMs);
-      final double k = _shakeMs / _shakeTotalMs;
-      position = Vector2(math.sin(_shakeMs * 0.12) * 9 * k, math.cos(_shakeMs * 0.17) * 6 * k);
-    } else if (position.x != 0 || position.y != 0) {
-      position = Vector2.zero();
+      _shakeMs = (_shakeMs - sdt * 1000).clamp(0.0, _shakeTotalMs * 2);
+      final double k = math.min(1.0, _shakeMs / _shakeTotalMs);
+      shakeX = math.sin(_shakeMs * 0.12) * 11 * k;
+      shakeY = math.cos(_shakeMs * 0.17) * 7 * k;
     }
+    // The camera punches in on a big hit and eases back out.
+    _zoomGoal *= math.pow(0.03, realDt).toDouble();
+    _zoom += (_zoomGoal - _zoom) * math.min(1.0, realDt * 16);
+    final double z = reduceMotion || _zoom < 0.0005 ? 1 : 1 + _zoom;
+    this.scale = Vector2.all(z);
+    position = Vector2(-size.x * (z - 1) / 2 + shakeX, -size.y * 0.55 * (z - 1) + shakeY);
     if (controller.phase == ControllerPhase.waitingResponse) {
       shadow.tell(controller.telegraphProgress);
     }
-    final double ms = dt * 1000;
+    final double ms = sdt * 1000;
     for (final _Timer t in List<_Timer>.of(_timers)) {
       t.left -= ms;
       if (t.left <= 0) {
@@ -307,6 +374,22 @@ class _HurtFlash extends PositionComponent {
       return;
     }
     canvas.drawRect(Rect.fromLTWH(0, 0, world.size.x, world.size.y), Paint()..color = const Color(0xFFD32F2F).withValues(alpha: 0.38 * a));
+  }
+}
+
+/// A white flash over the scene on the knock-out.
+class _WhiteFlash extends PositionComponent {
+  _WhiteFlash(this.world) : super(priority: 1001);
+
+  final FightWorld world;
+
+  @override
+  void render(Canvas canvas) {
+    final double a = world.whiteFlash;
+    if (a <= 0 || world.size.x <= 0) {
+      return;
+    }
+    canvas.drawRect(Rect.fromLTWH(-40, -40, world.size.x + 80, world.size.y + 80), Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.7 * a));
   }
 }
 

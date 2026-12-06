@@ -115,7 +115,10 @@ void main() {
       expect(s.state, ShadowState.lunge);
       s.update(GameTuning.lungeMs / 1000 + 0.01);
       expect(s.state, ShadowState.idle);
-      s.flinch();
+      s.flinch(heavy: 1);
+      expect(s.hitFlash, 1, reason: 'a landed punch flashes him white');
+      s.update(0.2);
+      expect(s.hitFlash, 0, reason: 'the flash is brief');
       s.update(GameTuning.flinchMs / 1000 + 0.01);
       expect(s.state, ShadowState.idle);
       s.knockDown();

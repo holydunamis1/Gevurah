@@ -93,6 +93,8 @@ class _Stage3dState extends State<Stage3d> {
       final Node ring = await loadScene('assets/3d/ring.glb');
       _ringModel = ring;
       _backdropModel = await loadScene('assets/3d/backdrop.glb');
+      _scene.environmentIntensity = 1.6;
+      _scene.exposure = 1.15;
       _tint(p, widget.game.look.skin, widget.game.look.trunks, widget.game.look.glove);
       _tint(f, _spec.body, _spec.accent, _spec.belly);
       _scene
@@ -129,7 +131,11 @@ class _Stage3dState extends State<Stage3d> {
       for (int i = 0; i < mesh.primitives.length && i < colours.length; i++) {
         final Material m = mesh.primitives[i].material;
         if (m is PhysicallyBasedMaterial) {
-          m.baseColorFactor = _v4(colours[i]);
+          // A fresh material per boxer, so tinting one never recolours the other.
+          mesh.primitives[i].material = PhysicallyBasedMaterial(baseColorTexture: m.baseColorTexture)
+            ..baseColorFactor = _v4(colours[i])
+            ..metallicFactor = 0.02
+            ..roughnessFactor = 0.8;
         }
       }
     }

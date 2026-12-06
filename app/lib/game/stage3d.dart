@@ -115,7 +115,7 @@ class _Stage3dState extends State<Stage3d> {
 
   /// The opponent keeps the model's painted texture but is tinted with the
   /// struggle's own body colour (softened so the paint still shows).
-  Color _foeTint() => Color.lerp(const Color(0xFFFFFFFF), _spec.body, 0.55)!;
+  Color _foeTint() => Color.lerp(const Color(0xFFFFFFFF), _spec.body, 0.92)!;
 
   static void _tint(Node root, Color c) {
     for (final Node n in root.meshNodes) {
@@ -136,7 +136,7 @@ class _Stage3dState extends State<Stage3d> {
   static const double _shrink = 0.85;
 
   /// The boxer model is 1.73 tall; this makes it as tall as the 2D figure.
-  static const double _charScale = 1.08;
+  static const double _charScale = 0.88;
 
   /// Seconds into each Mixamo clip at which the glove is fully out (measured
   /// from the hand's reach), and how long before that a punch starts playing.

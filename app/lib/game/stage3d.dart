@@ -8,7 +8,6 @@ import 'package:vector_math/vector_math.dart' as vm;
 
 import '../theme/tokens.dart';
 import 'boxing_game.dart';
-import 'components/boxer_art.dart' show BoxerLook;
 import 'components/character.dart';
 import 'components/fighter.dart';
 import 'components/shadow.dart';
@@ -91,8 +90,9 @@ class _Stage3dState extends State<Stage3d> {
     try {
       final Node p = await loadScene('assets/3d/boxer.glb');
       final Node f = await loadScene('assets/3d/boxer.glb');
-      _paintPlayer(p);
-      _paintFoe(f);
+      final Node ring = await loadScene('assets/3d/ring.glb');
+      _ringModel = ring;
+      _tint(f, _foeTint());
       _scene
         ..add(p)
         ..add(f);
@@ -107,41 +107,43 @@ class _Stage3dState extends State<Stage3d> {
     }
   }
 
+  Node? _ringModel;
+
   static double _lin(double v) => math.pow(v, 2.2).toDouble();
 
   static vm.Vector4 _v4(Color c) => vm.Vector4(_lin(c.r), _lin(c.g), _lin(c.b), 1);
 
-  /// Paints a plain mannequin: one colour per body part.
-  static void _paint(Node root, {required Color head, required Color body, required Color arms, required Color legs}) {
+  /// The opponent keeps the model's painted texture but is tinted with the
+  /// struggle's own body colour (softened so the paint still shows).
+  Color _foeTint() => Color.lerp(const Color(0xFFFFFFFF), _spec.body, 0.55)!;
+
+  static void _tint(Node root, Color c) {
     for (final Node n in root.meshNodes) {
       final Mesh? mesh = n.mesh;
       if (mesh == null) {
         continue;
       }
-      final String name = n.name;
-      final Color c = name.contains('Head') ? head : (name.contains('Body') ? body : (name.contains('Arm') ? arms : legs));
       for (final MeshPrimitive prim in mesh.primitives) {
-        prim.material = PhysicallyBasedMaterial()
-          ..baseColorFactor = _v4(c)
-          ..metallicFactor = 0
-          ..roughnessFactor = 0.8;
+        final Material m = prim.material;
+        if (m is PhysicallyBasedMaterial) {
+          m.baseColorFactor = _v4(c);
+        }
       }
     }
   }
 
-  /// The struggle's own colours: head and arms in the body colour, torso in the
-  /// belly colour, legs in the accent colour.
-  void _paintFoe(Node root) => _paint(root, head: _spec.body, body: _spec.belly, arms: _spec.body, legs: _spec.accent);
-
-  /// The player's chosen look: head in skin, torso in the trunks colour, arms in
-  /// the glove colour (the model has no separate gloves), legs in the stripe colour.
-  void _paintPlayer(Node root) {
-    final BoxerLook look = widget.game.look;
-    _paint(root, head: look.skin, body: look.trunks, arms: look.glove, legs: look.stripe);
-  }
-
   static const double _modelHeight = 2.2;
   static const double _shrink = 0.85;
+
+  /// The boxer model is 1.73 tall; this makes it as tall as the 2D figure.
+  static const double _charScale = 1.08;
+
+  /// Seconds into each Mixamo clip at which the glove is fully out (measured
+  /// from the hand's reach), and how long before that a punch starts playing.
+  static const double _crossPeak = 0.93;
+  static const double _hookPeak = 1.17;
+  static const double _punchLead = 0.20;
+  static const double _punchSpeed = 1.8;
   final Node _ringRoot = Node();
   Size _ringFor = Size.zero;
 
@@ -156,17 +158,16 @@ class _Stage3dState extends State<Stage3d> {
     _ringFor = Size(w, h);
     _ringRoot.removeAll();
     final double yf = (0.5 - GameTuning.floorY) * h * s;
-    final double ropeSpan = 0.34 * h * s;
     _ringRoot
-      ..add(_box(const Color(0xFF7EC8FF), w * s * 2.4, h * s * 2.4, 0.1, 0, 0, 5))
-      ..add(_box(const Color(0xFFFFB74D), w * s * 2.4, 4, 0.1, 0, yf - 2, 0.6))
-      ..add(_box(const Color(0xFFE65100), w * s * 2.4, 0.06, 0.1, 0, yf, 0.5));
-    const List<Color> ropes = <Color>[Color(0xFFE53935), Color(0xFFFFFFFF), Color(0xFF1E88E5)];
-    for (int i = 0; i < 3; i++) {
-      _ringRoot.add(_box(ropes[i], w * s * 0.92, 0.07, 0.07, 0, yf + ropeSpan * (1 - i / 3), 1.5));
-    }
-    for (final double sx in <double>[-1, 1]) {
-      _ringRoot.add(_box(const Color(0xFF455A64), 0.14, ropeSpan + 0.3, 0.14, sx * w * s * 0.46, yf + ropeSpan / 2 - 0.05, 1.5));
+      ..add(_box(const Color(0xFF14172B), w * s * 3, h * s * 3, 0.1, 0, 0, 9))
+      ..add(_box(const Color(0xFF2A2F55), w * s * 3, h * s * 0.5, 0.1, 0, h * s * 0.12, 8))
+      ..add(_box(const Color(0xFF3B2A1E), w * s * 3, 8, 0.1, 0, yf - 4.2, 0.6));
+    final Node? r = _ringModel;
+    if (r != null) {
+      r.localTransform = vm.Matrix4.identity()
+        ..translateByVector3(vm.Vector3(0, yf, 0))
+        ..scaleByVector3(vm.Vector3.all(_shrink));
+      _ringRoot.add(r);
     }
   }
 
@@ -204,7 +205,9 @@ class _Stage3dState extends State<Stage3d> {
     // Player.
     if (widget.game.fightWorld.victory) {
       if (pa.current != 'cheer') {
-        pa.play('cheer', loop: true);
+        pa.current = 'cheer';
+        pa.play('uppercut_jab', from: 1.0);
+        pa.current = 'cheer';
       }
     } else if (pa.count != fighter.showCount) {
       pa.count = fighter.showCount;
@@ -212,26 +215,28 @@ class _Stage3dState extends State<Stage3d> {
         case FighterPose.idle:
           pa.play('idle', loop: true);
         case FighterPose.guard:
-          pa.play('block', loop: true);
+          pa.play('block', loop: true, speed: 1.5);
         case FighterPose.slip:
-          pa.play('block_up', speed: 1.6);
+          pa.play('block', speed: 1.6);
         case FighterPose.jab:
+          pa.play('cross', speed: _punchSpeed, from: _crossPeak - _punchLead);
         case FighterPose.combo:
-          pa.play('punch', speed: 2.6);
+          pa.play('hook', speed: _punchSpeed, from: _hookPeak - _punchLead);
         case FighterPose.stagger:
-          pa.play('ko_a', speed: 1.2);
+          pa.play('stunned', speed: 1.3);
         case FighterPose.hit:
-          pa.play('hit_a', speed: 1.4);
+          pa.play('face_hit', speed: 1.5);
       }
     }
     pa.node.localTransform = vm.Matrix4.identity()
       ..translateByVector3(vm.Vector3((fighter.position.x - cx) * s, (cy - fighter.position.y) * s, 0))
       ..rotateY(_faceRight)
-      ..scaleByVector3(vm.Vector3.all(_shrink));
+      ..scaleByVector3(vm.Vector3.all(_charScale));
 
     // Opponent.
     if (shadow.state == ShadowState.tell) {
-      fa.scrub('punch', shadow.tellProgress * 0.45 * 1.17);
+      final double t = shadow.tellProgress;
+      fa.scrub('cross', _crossPeak - 0.55 + 0.43 * t);
       fa.count = shadow.enterCount;
     } else if (fa.count != shadow.enterCount) {
       fa.count = shadow.enterCount;
@@ -241,19 +246,19 @@ class _Stage3dState extends State<Stage3d> {
         case ShadowState.tell:
           break;
         case ShadowState.lunge:
-          fa.play('punch', speed: 1.17 * 0.55 / (GameTuning.lungeMs / 1000), from: 0.45 * 1.17);
+          fa.play('cross', speed: 0.12 / (GameTuning.lungeMs / 2000), from: _crossPeak - 0.12);
         case ShadowState.flinch:
-          fa.play('hit_a', speed: 0.67 / (GameTuning.flinchMs / 1000));
+          fa.play('face_hit', speed: 1.4);
         case ShadowState.down:
-          fa.play('ko_a', speed: 1.3);
+          fa.play('dying', speed: 1.6);
         case ShadowState.dissolve:
           break;
         case ShadowState.rise:
-          fa.play('rise', speed: 2.33 / (GameTuning.riseMs / 1000));
+          fa.play('stunned');
       }
     }
     final (double sx, double sy) = _kindScale(_spec.kind);
-    final double k = _spec.size * _shrink;
+    final double k = _spec.size * _charScale;
     final double fade = shadow.opacity;
     fa.node.localTransform = vm.Matrix4.identity()
       ..translateByVector3(vm.Vector3((shadow.position.x - cx) * s, (cy - shadow.position.y) * s - (1 - fade) * 0.6, 0))

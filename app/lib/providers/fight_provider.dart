@@ -161,7 +161,9 @@ class FightProvider extends ValueNotifier<FightView?> {
     _aiRng = SeededRng(config.seed).fork('ai');
     _modifiers = Modifiers.from(cardIds: config.cardIds, stance: config.stance);
     final int percent = (config.mode == FightMode.sparring ? DifficultyTuning.percent(config.difficulty) : 100) * (config.boss ? ProfileTuning.bossWeightPercent : 100) ~/ 100;
-    final int base = (def.weight * percent / 100).round() * (config.easy && config.mode != FightMode.endurance ? FightTuning.easyWeightFactor : 1);
+    // Test builds only (dart-define QUICK_KO_PERCENT): shrinks the Weight so a knockout is quick to reach.
+    const int quickKo = int.fromEnvironment('QUICK_KO_PERCENT', defaultValue: 100);
+    final int base = (def.weight * percent / 100 * quickKo / 100).round().clamp(1, 1 << 30).toInt() * (config.easy && config.mode != FightMode.endurance ? FightTuning.easyWeightFactor : 1);
     final int weight = config.mode == FightMode.endurance ? base * FightTuning.enduranceWeightFactor : base;
     final bool bonusAllowed = config.mode != FightMode.daily && config.mode != FightMode.training;
     final int breath = bonusAllowed ? config.extraBreath.clamp(0, 1) : 0;

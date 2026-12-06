@@ -92,7 +92,11 @@ class _Stage3dState extends State<Stage3d> {
       final Node f = await loadScene('assets/3d/boxer.glb');
       final Node ring = await loadScene('assets/3d/ring.glb');
       _ringModel = ring;
-      _tint(f, _foeTint());
+      _backdropModel = await loadScene('assets/3d/backdrop.glb');
+      _scene.environmentIntensity = 2.0;
+      _scene.exposure = 1.3;
+      _tint(p, widget.game.look.skin, widget.game.look.trunks, widget.game.look.glove);
+      _tint(f, _spec.belly, _spec.body, _spec.accent);
       _scene
         ..add(p)
         ..add(f);
@@ -108,35 +112,38 @@ class _Stage3dState extends State<Stage3d> {
   }
 
   Node? _ringModel;
+  Node? _backdropModel;
 
   static double _lin(double v) => math.pow(v, 2.2).toDouble();
 
   static vm.Vector4 _v4(Color c) => vm.Vector4(_lin(c.r), _lin(c.g), _lin(c.b), 1);
 
-  /// The opponent keeps the model's painted texture but is tinted with the
-  /// struggle's own body colour (softened so the paint still shows).
-  Color _foeTint() => Color.lerp(const Color(0xFFFFFFFF), _spec.body, 0.92)!;
-
-  static void _tint(Node root, Color c) {
+  /// The boxer's mesh has four parts, in this order: skin, trunks, gloves and
+  /// details (hair, eyes, boots) which keep their painted colours. The first
+  /// three share a neutral grey texture that is tinted here.
+  static void _tint(Node root, Color skin, Color trunks, Color gloves) {
+    final List<Color> colours = <Color>[skin, trunks, gloves];
     for (final Node n in root.meshNodes) {
       final Mesh? mesh = n.mesh;
       if (mesh == null) {
         continue;
       }
-      for (final MeshPrimitive prim in mesh.primitives) {
-        final Material m = prim.material;
+      for (int i = 0; i < mesh.primitives.length && i < colours.length; i++) {
+        final Material m = mesh.primitives[i].material;
         if (m is PhysicallyBasedMaterial) {
-          m.baseColorFactor = _v4(c);
+          m.baseColorFactor = _v4(colours[i]);
         }
       }
     }
   }
 
   static const double _modelHeight = 2.2;
-  static const double _shrink = 0.85;
 
   /// The boxer model is 1.73 tall; this makes it as tall as the 2D figure.
-  static const double _charScale = 0.88;
+  static const double _charScale = 0.5;
+
+  /// Units per metre for the ring model, matched to the boxers.
+  static const double _ringScale = 1.1;
 
   /// Seconds into each Mixamo clip at which the glove is fully out (measured
   /// from the hand's reach), and how long before that a punch starts playing.
@@ -159,14 +166,18 @@ class _Stage3dState extends State<Stage3d> {
     _ringRoot.removeAll();
     final double yf = (0.5 - GameTuning.floorY) * h * s;
     _ringRoot
-      ..add(_box(const Color(0xFF14172B), w * s * 3, h * s * 3, 0.1, 0, 0, 9))
-      ..add(_box(const Color(0xFF2A2F55), w * s * 3, h * s * 0.5, 0.1, 0, h * s * 0.12, 8))
-      ..add(_box(const Color(0xFF3B2A1E), w * s * 3, 8, 0.1, 0, yf - 4.2, 0.6));
+      ..add(_box(const Color(0xFF14172B), w * s * 3, h * s * 3, 0.1, 0, 0, 14))
+      ..add(_box(const Color(0xFF6A4B32), w * s * 3, 8, 0.1, 0, yf - 4.2, 0.6));
+    final Node? bd = _backdropModel;
+    if (bd != null) {
+      bd.localTransform = vm.Matrix4.translation(vm.Vector3(0, 0.6, 7));
+      _ringRoot.add(bd);
+    }
     final Node? r = _ringModel;
     if (r != null) {
       r.localTransform = vm.Matrix4.identity()
         ..translateByVector3(vm.Vector3(0, yf, 0))
-        ..scaleByVector3(vm.Vector3.all(_shrink));
+        ..scaleByVector3(vm.Vector3.all(_ringScale));
       _ringRoot.add(r);
     }
   }

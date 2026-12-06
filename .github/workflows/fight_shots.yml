@@ -12,6 +12,10 @@ on:
         description: Emulator device profile (empty = the small default screen; pixel_5 for store screenshots)
         required: false
         default: ''
+      extra_defines:
+        description: Extra dart-define flags (e.g. --dart-define=QUICK_KO_PERCENT=1)
+        required: false
+        default: ''
       script:
         description: Script file
         required: false
@@ -41,7 +45,7 @@ jobs:
           set -e
           flutter pub get --enforce-lockfile
           flutter gen-l10n
-          flutter build apk --release --dart-define=PROTO_3D=true
+          flutter build apk --release --dart-define=PROTO_3D=true ${{ inputs.extra_defines }}
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

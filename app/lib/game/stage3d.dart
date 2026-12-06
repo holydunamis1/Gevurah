@@ -93,10 +93,8 @@ class _Stage3dState extends State<Stage3d> {
       final Node ring = await loadScene('assets/3d/ring.glb');
       _ringModel = ring;
       _backdropModel = await loadScene('assets/3d/backdrop.glb');
-      _scene.environmentIntensity = 2.0;
-      _scene.exposure = 1.3;
       _tint(p, widget.game.look.skin, widget.game.look.trunks, widget.game.look.glove);
-      _tint(f, _spec.belly, _spec.body, _spec.accent);
+      _tint(f, _spec.body, _spec.accent, _spec.belly);
       _scene
         ..add(p)
         ..add(f);
@@ -140,7 +138,7 @@ class _Stage3dState extends State<Stage3d> {
   static const double _modelHeight = 2.2;
 
   /// The boxer model is 1.73 tall; this makes it as tall as the 2D figure.
-  static const double _charScale = 0.5;
+  static const double _charScale = 0.72;
 
   /// Units per metre for the ring model, matched to the boxers.
   static const double _ringScale = 1.1;

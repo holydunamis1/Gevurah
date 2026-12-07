@@ -1,0 +1,45 @@
+wait 14
+probe
+shot n00
+tapf 0.5 0.3
+wait 3
+shot n1a
+back
+wait 2
+shot n1b
+tapf 0.5 0.4
+wait 3
+shot n2a
+back
+wait 2
+shot n2b
+tapf 0.5 0.5
+wait 3
+shot n3a
+back
+wait 2
+shot n3b
+tapf 0.5 0.6
+wait 3
+shot n4a
+back
+wait 2
+shot n4b
+tapf 0.5 0.7
+wait 3
+shot n5a
+back
+wait 2
+shot n5b
+tapf 0.5 0.8
+wait 3
+shot n6a
+back
+wait 2
+shot n6b
+tapf 0.5 0.9
+wait 3
+shot n7a
+back
+wait 2
+shot n7b

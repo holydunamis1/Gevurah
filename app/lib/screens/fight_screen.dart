@@ -52,7 +52,9 @@ class FightScreen extends StatefulWidget {
   final Future<void> Function(List<DeviceOrientation> orientations) setOrientations;
 
   /// The fight is played in landscape.
-  static const List<DeviceOrientation> fightOrientations = <DeviceOrientation>[DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight];
+  static const List<DeviceOrientation> fightOrientations = bool.fromEnvironment('PORTRAIT_FIGHT')
+      ? <DeviceOrientation>[DeviceOrientation.portraitUp]
+      : <DeviceOrientation>[DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight];
 
   /// The rest of the app is portrait.
   static const List<DeviceOrientation> menuOrientations = <DeviceOrientation>[DeviceOrientation.portraitUp];

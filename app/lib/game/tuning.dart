@@ -134,6 +134,24 @@ abstract final class GameTuning {
   static const String soundSuper = 'super';
   static const String soundGuardUp = 'guard_up';
   static const String soundCrowd = 'crowd';
+  static const String soundHit2 = 'hit2';
+  static const String soundHit3 = 'hit3';
+  static const String soundGrunt = 'grunt';
+  static const String soundCheer = 'cheer';
+  static const String soundGasp = 'gasp';
+  static const String refFight = 'ref_fight';
+  static const String refKnockout = 'ref_knockout';
+
+  /// The referee counting: index 0 is "one".
+  static const List<String> refCount = <String>[
+    'ref_one', 'ref_two', 'ref_three', 'ref_four', 'ref_five',
+    'ref_six', 'ref_seven', 'ref_eight', 'ref_nine', 'ref_ten',
+  ];
+  static const List<String> _hits = <String>[soundHit, soundHit2, soundHit3];
+  static int _hitCycle = 0;
+
+  /// Lands rotate through three hit sounds so a long fight never sounds looped.
+  static String nextHitSound() => _hits[_hitCycle++ % _hits.length];
   static const List<String> allSounds = <String>[
     soundTell,
     soundTellHeavy,
@@ -154,6 +172,14 @@ abstract final class GameTuning {
     soundSuper,
     soundGuardUp,
     soundCrowd,
+    soundHit2,
+    soundHit3,
+    soundGrunt,
+    soundCheer,
+    soundGasp,
+    refFight,
+    refKnockout,
+    ...refCount,
   ];
 
   /// The tell's sound by move. A fake and a bait sound like the strike they

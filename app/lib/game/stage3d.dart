@@ -95,7 +95,7 @@ class _Stage3dState extends State<Stage3d> {
       _backdropModel = await loadScene('assets/3d/backdrop.glb');
       _scene.environmentIntensity = 1.6;
       _scene.exposure = 1.15;
-      _tint(p, widget.game.look.skin, widget.game.look.trunks, widget.game.look.glove);
+      _paintOriginal(p);
       _tint(f, _spec.body, _spec.accent, _spec.belly);
       _scene
         ..add(p)
@@ -117,6 +117,26 @@ class _Stage3dState extends State<Stage3d> {
   static double _lin(double v) => math.pow(v, 2.2).toDouble();
 
   static vm.Vector4 _v4(Color c) => vm.Vector4(_lin(c.r), _lin(c.g), _lin(c.b), 1);
+
+  /// The player keeps the model's own hand-painted colours: every part uses
+  /// the original texture (the fourth part already does), untinted.
+  static void _paintOriginal(Node root) {
+    for (final Node n in root.meshNodes) {
+      final Mesh? mesh = n.mesh;
+      if (mesh == null || mesh.primitives.length < 4) {
+        continue;
+      }
+      final Material original = mesh.primitives[3].material;
+      if (original is! PhysicallyBasedMaterial) {
+        continue;
+      }
+      for (int i = 0; i < 3; i++) {
+        mesh.primitives[i].material = PhysicallyBasedMaterial(baseColorTexture: original.baseColorTexture)
+          ..metallicFactor = 0.02
+          ..roughnessFactor = 0.8;
+      }
+    }
+  }
 
   /// The boxer's mesh has four parts, in this order: skin, trunks, gloves and
   /// details (hair, eyes, boots) which keep their painted colours. The first

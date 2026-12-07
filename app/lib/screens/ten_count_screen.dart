@@ -75,7 +75,9 @@ class _TenCountScreenState extends State<TenCountScreen> {
     if (_done) {
       return;
     }
+    final int voice = _taps.clamp(0, GameTuning.refCount.length - 1).toInt();
     unawaited(AppScope.of(context).audio?.play(GameTuning.soundCount));
+    unawaited(AppScope.of(context).audio?.play(GameTuning.refCount[voice]));
     final double now = _now();
     final double? last = _last;
     final bool steady = last == null || TenCountScreen.isSteady(now - last);

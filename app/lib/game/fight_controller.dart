@@ -223,6 +223,7 @@ class FightController {
     if (a != null) {
       unawaited(a.preload(GameTuning.allSounds));
       unawaited(a.play(GameTuning.soundBell));
+      unawaited(Future<void>.delayed(const Duration(milliseconds: 900), () => a.play(GameTuning.refFight)));
     }
     _enterLead(GameTuning.resumeLeadMs);
   }
@@ -492,9 +493,10 @@ class FightController {
     if (record.outcome.damageTaken > 0) {
       _haptic(HapticKind.hit);
       _sound(GameTuning.soundHitTaken);
+      _sound(GameTuning.soundGrunt);
     } else if (record.counter != OpeningAction.none && record.outcome.damageDealt > 0) {
       _haptic(HapticKind.hit);
-      _sound(record.counter == OpeningAction.combo ? GameTuning.soundPerfect : GameTuning.soundHit);
+      _sound(record.counter == OpeningAction.combo ? GameTuning.soundPerfect : GameTuning.nextHitSound());
     }
     _phase = ControllerPhase.resolving;
     _until = now + GameTuning.resolveShowMs;
@@ -509,6 +511,8 @@ class FightController {
     }
     if (v.finished) {
       _sound(v.won ? GameTuning.soundDefeat : GameTuning.soundDown);
+      _sound(GameTuning.refKnockout);
+      _sound(v.won ? GameTuning.soundCheer : GameTuning.soundGasp);
       _pause(PauseReason.finished);
     } else if (v.state.phase == FightPhase.tenCount) {
       if (autoCounter && secondWind && !_windUsed) {
@@ -520,6 +524,7 @@ class FightController {
         return;
       }
       _sound(GameTuning.soundDown);
+      _sound(GameTuning.soundGasp);
       _pause(PauseReason.tenCount);
     } else if (v.state.phase == FightPhase.corner) {
       _pause(PauseReason.corner);

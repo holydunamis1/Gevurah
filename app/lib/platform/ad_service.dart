@@ -126,9 +126,9 @@ class AdService implements AdsPort {
     this.log,
     this.gap = AppConfig.interstitialGap,
     this.firstSession = false,
-    DateTime? lastInterstitial,
+    this.lastInterstitial,
     this.onInterstitialShown,
-  }) : _lastInterstitial = lastInterstitial;
+  });
 
   final AdsDriver driver;
   final AdUnitIds unitIds;
@@ -147,7 +147,8 @@ class AdService implements AdsPort {
   /// across restarts (the gap is 5 minutes from the last one, however the app is closed).
   final void Function(DateTime shownAt)? onInterstitialShown;
 
-  DateTime? _lastInterstitial;
+  /// When the last interstitial was shown (restored from storage at launch).
+  DateTime? lastInterstitial;
   bool _initialized = false;
   bool _interstitialReady = false;
   bool _rewardedReady = false;
@@ -196,7 +197,7 @@ class AdService implements AdsPort {
       return false;
     }
     final DateTime now = clock.now();
-    final DateTime? last = _lastInterstitial;
+    final DateTime? last = lastInterstitial;
     if (last != null && now.difference(last) < gap) {
       return false;
     }
@@ -204,8 +205,8 @@ class AdService implements AdsPort {
     try {
       final bool shown = await driver.showInterstitial();
       if (shown) {
-        _lastInterstitial = clock.now();
-        onInterstitialShown?.call(_lastInterstitial!);
+        lastInterstitial = clock.now();
+        onInterstitialShown?.call(lastInterstitial!);
       }
       return shown;
     } on Object catch (e) {

@@ -395,7 +395,14 @@ class _FightScreenState extends State<FightScreen> {
       scoreYou: l.fightScoreYou,
       scoreFoe: l.fightScoreFoe,
     );
-    return ColoredBox(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, Object? _) {
+        if (!didPop && !_sheetOpen) {
+          unawaited(_showPause(l, c));
+        }
+      },
+      child: ColoredBox(
       color: theme.palette.bgPrimary,
       child: SafeArea(
         child: Stack(
@@ -522,6 +529,7 @@ class _FightScreenState extends State<FightScreen> {
               Positioned.fill(child: LessonOverlay(run: widget.lesson!, met: _lessonEnd == _LessonEnd.met)),
           ],
         ),
+      ),
       ),
     );
   }

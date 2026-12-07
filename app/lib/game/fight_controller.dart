@@ -223,7 +223,7 @@ class FightController {
     if (a != null) {
       unawaited(a.preload(GameTuning.allSounds));
       unawaited(a.play(GameTuning.soundBell));
-      unawaited(Future<void>.delayed(const Duration(milliseconds: 900), () => a.play(GameTuning.refFight)));
+      _voiceTimer = Timer(const Duration(milliseconds: 900), () => unawaited(a.play(GameTuning.refFight)));
     }
     _enterLead(GameTuning.resumeLeadMs);
   }
@@ -625,7 +625,10 @@ class FightController {
     return () => sw.elapsedMicroseconds / 1000.0;
   }
 
+  Timer? _voiceTimer;
+
   Future<void> dispose() {
+    _voiceTimer?.cancel();
     phaseNotifier.dispose();
     progressNotifier.dispose();
     powerNotifier.dispose();

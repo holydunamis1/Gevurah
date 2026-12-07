@@ -523,8 +523,10 @@ void main() {
       expect(asked.last, FightScreen.menuOrientations);
     });
 
-    testWidgets('before the bell a Second wind chip is offered; the ad arms it, and the bell rings by itself', (WidgetTester t) async {
-      final Rigging r = await makeApp();
+    final Progress fought = Progress.initial(starterCardIds: const <String>[]).copyWith(bouts: <String, BoutRecord>{'other': const BoutRecord(stars: 1, wins: 1)});
+
+    testWidgets('before the bell Second wind is offered; the ad arms it, and the bell waits for the Fight button', (WidgetTester t) async {
+      final Rigging r = await makeApp(progress: fought);
       r.app.fight.start(journeyConfig(first).copyWith(easy: true));
       await t.pumpWidget(host(r.app, FightScreen(onFinished: () {}, onLeave: () {}, setOrientations: (List<DeviceOrientation> o) async {}), size: const Size(740, 360)));
       await t.pump(const Duration(milliseconds: 100));
@@ -533,20 +535,19 @@ void main() {
       await t.pump();
       await t.pump();
       expect(find.text('Second wind ready'), findsOneWidget);
-      await t.pump(const Duration(seconds: 5));
+      await t.pump(const Duration(seconds: 10));
+      expect(find.text('Second wind ready'), findsOneWidget, reason: 'no timer: the bell has not rung');
+      await t.tap(find.text('Start bout'));
+      await t.pump();
       expect(find.textContaining('Second wind'), findsNothing, reason: 'the bell has rung');
       expect(t.takeException(), isNull);
     });
 
-    testWidgets('without the tap the chip goes at the bell after about four seconds', (WidgetTester t) async {
+    testWidgets('the first bout ever skips the boost panel and starts at once', (WidgetTester t) async {
       final Rigging r = await makeApp();
       r.app.fight.start(journeyConfig(first).copyWith(easy: true));
       await t.pumpWidget(host(r.app, FightScreen(onFinished: () {}, onLeave: () {}, setOrientations: (List<DeviceOrientation> o) async {}), size: const Size(740, 360)));
       await t.pump(const Duration(milliseconds: 100));
-      expect(find.text('Second wind · Ad'), findsOneWidget);
-      await t.pump(const Duration(seconds: 3));
-      expect(find.text('Second wind · Ad'), findsOneWidget);
-      await t.pump(const Duration(seconds: 2));
       expect(find.text('Second wind · Ad'), findsNothing);
       expect(t.takeException(), isNull);
     });

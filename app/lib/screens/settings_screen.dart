@@ -38,6 +38,7 @@ class SettingsScreen extends StatelessWidget {
     this.onReport,
     required this.onPrivacyPolicy,
     required this.onLicenses,
+    required this.onBoosts,
     required this.onHowToPlay,
   });
 
@@ -50,6 +51,7 @@ class SettingsScreen extends StatelessWidget {
   final VoidCallback? onReport;
   final VoidCallback onPrivacyPolicy;
   final VoidCallback onLicenses;
+  final VoidCallback onBoosts;
   final VoidCallback onHowToPlay;
 
   Future<void> _pickLanguage(BuildContext context, AppLocalizations l, AppProviders app) async {
@@ -148,6 +150,7 @@ class SettingsScreen extends StatelessWidget {
               ),
               SectionHeader(l.settingsReminder),
               const ReminderControls(),
+              AppRow(label: l.settingsBoosts, leadingIcon: AppIcons.star, onPressed: onBoosts),
               SectionHeader(l.settingsStore),
               const PurchaseFeedback(),
               if (removed)

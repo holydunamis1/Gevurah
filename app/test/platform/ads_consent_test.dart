@@ -234,13 +234,10 @@ void main() {
       expect(await s.showRewarded(), true);
     });
 
-    test('the 5-minute gap counts from app start, then from the last ad', () async {
+    test('the first bout can show an interstitial; then a 5-minute gap from the last one', () async {
       final AdService s = make();
       await s.loadInterstitial();
-      expect(await s.showInterstitial(), false, reason: 'too soon after start');
-      clock.current = clock.current.add(const Duration(minutes: 5));
-      await s.loadInterstitial();
-      expect(await s.showInterstitial(), true);
+      expect(await s.showInterstitial(), true, reason: 'no wait before the first');
       await s.loadInterstitial();
       clock.current = clock.current.add(const Duration(minutes: 4, seconds: 59));
       expect(await s.showInterstitial(), false);
@@ -249,12 +246,32 @@ void main() {
       expect(driver.shownInterstitials, 2);
     });
 
-    test('the first session after install never shows an interstitial', () async {
-      final AdService s = make(firstSession: true);
-      clock.current = clock.current.add(const Duration(minutes: 30));
-      await s.loadInterstitial();
-      expect(await s.showInterstitial(), false);
-      expect(driver.shownInterstitials, 0);
+    test('the gap survives an app restart', () async {
+      final List<DateTime> saved = <DateTime>[];
+      final AdService first = AdService(
+        driver: driver,
+        unitIds: AdUnitIds.androidTest,
+        canRequestAds: () => consent,
+        adsRemoved: () => removed,
+        clock: clock,
+        onInterstitialShown: saved.add,
+      );
+      await first.loadInterstitial();
+      expect(await first.showInterstitial(), true);
+      expect(saved, hasLength(1));
+      clock.current = clock.current.add(const Duration(minutes: 2));
+      final AdService restarted = AdService(
+        driver: driver,
+        unitIds: AdUnitIds.androidTest,
+        canRequestAds: () => consent,
+        adsRemoved: () => removed,
+        clock: clock,
+        lastInterstitial: saved.single,
+      );
+      await restarted.loadInterstitial();
+      expect(await restarted.showInterstitial(), false, reason: 'only 2 minutes since the last one');
+      clock.current = clock.current.add(const Duration(minutes: 3, seconds: 1));
+      expect(await restarted.showInterstitial(), true);
     });
 
     test('showing needs a loaded ad and still-valid consent and entitlement', () async {

@@ -28,6 +28,7 @@ SettingsScreen settingsScreen(List<String> log) => SettingsScreen(
       onSupport: () => log.add('support'),
       onPrivacyPolicy: () => log.add('privacy'),
       onLicenses: () => log.add('licenses'),
+      onBoosts: () => log.add('boosts'),
       onHowToPlay: () => log.add('howto'),
     );
 

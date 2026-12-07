@@ -33,6 +33,7 @@ void main() {
               onSupport: () {},
               onPrivacyPolicy: () {},
               onLicenses: () {},
+              onBoosts: () {},
               onHowToPlay: () {},
             ),
         () => ProfileScreen(onBack: () {}),

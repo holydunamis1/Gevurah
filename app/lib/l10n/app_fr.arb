@@ -401,5 +401,9 @@
   "reminderOfferYes": "Oui, me le rappeler",
   "reminderOfferNo": "Non merci",
   "reminderOfferDone": "Rappel activé. Tu peux changer l’heure dans les Réglages.",
-  "settingsReport": "Envoyer un rapport de diagnostic"
+  "settingsReport": "Envoyer un rapport de diagnostic",
+  "settingsBoosts": "Bonus gratuits",
+  "boostsIntro": "Regardez une courte pub pour gagner un bonus. Les bonus gagnés ici servent lors de votre prochain combat.",
+  "boostsWaiting": "Chargement de la pub…",
+  "boostsEarned": "Bonus gagné"
 }

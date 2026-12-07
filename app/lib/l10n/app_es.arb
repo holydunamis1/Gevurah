@@ -401,5 +401,9 @@
   "reminderOfferYes": "Sí, recuérdamelo",
   "reminderOfferNo": "No, gracias",
   "reminderOfferDone": "Recordatorio activado. Puedes cambiar la hora en Ajustes.",
-  "settingsReport": "Enviar un informe de diagnóstico"
+  "settingsReport": "Enviar un informe de diagnóstico",
+  "settingsBoosts": "Mejoras gratis",
+  "boostsIntro": "Mira un anuncio corto para ganar una mejora. Las que ganes aquí se usan en tu próximo combate.",
+  "boostsWaiting": "Cargando anuncio…",
+  "boostsEarned": "Mejora conseguida"
 }

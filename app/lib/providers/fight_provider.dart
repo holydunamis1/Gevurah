@@ -195,6 +195,20 @@ class FightProvider extends ValueNotifier<FightView?> {
     return cut == 0 ? move : move.copyWith(telegraphMs: ms < StruggleAi.minTelegraphMs ? StruggleAi.minTelegraphMs : ms);
   }
 
+  final Set<String> _banked = <String>{};
+
+  /// Boosts watched in Settings, waiting for the next bout: 'wind', 'glove', 'star'.
+  Set<String> get bankedBoosts => Set<String>.unmodifiable(_banked);
+
+  void bankBoost(String id) => _banked.add(id);
+
+  /// Hands over the banked boosts to the bout that is starting, and clears them.
+  Set<String> takeBankedBoosts() {
+    final Set<String> out = Set<String>.of(_banked);
+    _banked.clear();
+    return out;
+  }
+
   /// Arms a rewarded option for the bout about to start (the Glove trial, the
   /// Extra star chance). Only before the first exchange.
   void arm({bool? starChance, bool? gloveTrial}) {

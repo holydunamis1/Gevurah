@@ -19,6 +19,7 @@ import '../providers/app_providers.dart';
 import '../providers/app_scope.dart';
 import '../providers/fight_provider.dart';
 import '../screens/achievements_screen.dart';
+import '../screens/boosts_screen.dart';
 import '../screens/card_picker_screen.dart';
 import '../screens/daily_bout_screen.dart';
 import '../screens/fight_screen.dart';
@@ -459,6 +460,7 @@ class _GevurahAppState extends State<GevurahApp> {
           onReport: widget.exportLog == null ? null : () => unawaited(_reportFatal()),
           onPrivacyPolicy: () => unawaited(widget.urls.openLink(AppConfig.privacyUrl)),
           onLicenses: _openLicenses,
+          onBoosts: () => _push('boosts', (BuildContext _) => BoostsScreen(onBack: _pop)),
           onHowToPlay: _openHowToPlay,
         ),
       );

@@ -25,7 +25,9 @@ import '../providers/app_providers.dart';
 import '../providers/app_scope.dart';
 import '../providers/fight_provider.dart';
 import '../theme/app_theme.dart';
+import '../theme/icon_aliases.dart';
 import '../theme/tokens.dart';
+import '../widgets/primary_button.dart';
 import '../widgets/app_dialog.dart';
 import '../widgets/app_row.dart';
 import '../widgets/bottom_sheet.dart';
@@ -94,6 +96,7 @@ class _FightScreenState extends State<FightScreen> {
   bool _preBell = false;
   final Map<_Option, _Chip> _chips = <_Option, _Chip>{for (final _Option o in _Option.values) o: _Chip.idle};
   Timer? _bellTimer;
+  Timer? _prepTimer;
 
   /// The first fight's arrows: tap first, then BLOCK at the first wind-up.
   FightHintKind _hint = FightHintKind.none;
@@ -158,6 +161,7 @@ class _FightScreenState extends State<FightScreen> {
 
   void _ring() {
     _bellTimer?.cancel();
+    _prepTimer?.cancel();
     if (!mounted || _controller == null) {
       return;
     }
@@ -167,11 +171,22 @@ class _FightScreenState extends State<FightScreen> {
     _controller!.begin();
   }
 
+  void _applyOption(_Option option) {
+    switch (option) {
+      case _Option.wind:
+        _controller?.secondWind = true;
+      case _Option.glove:
+        _app!.fight.arm(gloveTrial: true);
+        _game?.fightWorld.fighter.look = LookMapper.boxer(ProfileRules.wornLook(_app!.progress.progress), gloveTrial: true);
+      case _Option.star:
+        _app!.fight.arm(starChance: true);
+    }
+  }
+
   Future<void> _watch(_Option option) async {
     if (_chips[option] != _Chip.idle || _chips.containsValue(_Chip.working)) {
       return;
     }
-    _bellTimer?.cancel();
     setState(() => _chips[option] = _Chip.working);
     RewardResult result = RewardResult.notEarned;
     try {
@@ -184,18 +199,9 @@ class _FightScreenState extends State<FightScreen> {
     }
     final bool earned = result == RewardResult.earned;
     if (earned) {
-      switch (option) {
-        case _Option.wind:
-          _controller?.secondWind = true;
-        case _Option.glove:
-          _app!.fight.arm(gloveTrial: true);
-          _game?.fightWorld.fighter.look = LookMapper.boxer(ProfileRules.wornLook(_app!.progress.progress), gloveTrial: true);
-        case _Option.star:
-          _app!.fight.arm(starChance: true);
-      }
+      _applyOption(option);
     }
     setState(() => _chips[option] = earned ? _Chip.ready : _Chip.idle);
-    _bellTimer = Timer(Duration(milliseconds: earned ? GameTuning.preBellAfterAdMs : GameTuning.preBellMs), _ring);
   }
 
   @override
@@ -229,13 +235,42 @@ class _FightScreenState extends State<FightScreen> {
       app.fight.addListener(_checkLesson);
     }
     final FightView? first = app.fight.value;
+    // Before the bell the player can opt into rewarded boosts at their own pace:
+    // the bell waits for the Fight button. Never on the very first bout (play
+    // first), a retry, a lesson, or the modes where boosts do not apply.
     final bool offerWind = widget.lesson == null &&
         first != null &&
-        first.config.easy &&
         !first.config.isRetry &&
         (first.config.mode == FightMode.journey || first.config.mode == FightMode.trials || first.config.mode == FightMode.sparring) &&
-        app.rewards.available;
+        app.ads.rewardedAllowed &&
+        app.progress.value.progress.bouts.isNotEmpty;
     _preBell = offerWind;
+    if (offerWind) {
+      // Boosts the player already earned in Settings > Free boosts count here.
+      final Set<String> banked = app.fight.takeBankedBoosts();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        setState(() {
+          for (final _Option o in _Option.values) {
+            if (banked.contains(o.name)) {
+              _chips[o] = _Chip.ready;
+              _applyOption(o);
+            }
+          }
+        });
+      });
+      app.ads.preloadRewarded();
+      _prepTimer = Timer.periodic(const Duration(seconds: 1), (Timer t) {
+        if (!mounted || !_preBell) {
+          t.cancel();
+          return;
+        }
+        app.ads.preloadRewarded();
+        setState(() {});
+      });
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => app.immersive.value = true);
     _hintsOn = widget.lesson == null && (first?.config.easy ?? false) && app.progress.value.progress.bouts.isEmpty;
     if (_hintsOn) {
@@ -245,9 +280,7 @@ class _FightScreenState extends State<FightScreen> {
       if (!mounted) {
         return;
       }
-      if (offerWind) {
-        _bellTimer = Timer(const Duration(milliseconds: GameTuning.preBellMs), _ring);
-      } else {
+      if (!offerWind) {
         c.begin();
       }
     });
@@ -444,35 +477,47 @@ class _FightScreenState extends State<FightScreen> {
             FightHint(kind: _preBell ? FightHintKind.none : _hint, tapLabel: l.fightHintTap, blockLabel: l.fightHintBlock),
             if (_preBell)
               Positioned(
-                bottom: Sp.xl,
+                bottom: Sp.lg,
                 left: 0,
                 right: 0,
                 child: Center(
-                  child: Wrap(
-                    spacing: Sp.md,
-                    runSpacing: Sp.sm,
-                    alignment: WrapAlignment.center,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      for (final _Option o in _Option.values)
-                        if (_chips[o] == _Chip.ready || (_chips[o] == _Chip.working) || app.rewards.offered)
-                          Semantics(
-                            button: true,
-                            enabled: _chips[o] == _Chip.idle,
-                            label: _chipLabel(l, o),
-                            excludeSemantics: true,
-                            onTap: _chips[o] == _Chip.idle ? () => _watch(o) : null,
-                            child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: _chips[o] == _Chip.idle ? () => _watch(o) : null,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(color: theme.palette.bgSecondary, borderRadius: BorderRadius.circular(Radii.chip), border: Border.all(color: _chips[o] == _Chip.ready ? theme.palette.success : theme.palette.accent, width: Strokes.hairline)),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: Sp.lg, vertical: Sp.md),
-                                child: Text(_chipLabel(l, o), style: theme.text.callout),
-                              ),
-                            ),
-                          ),
-                          ),
+                      Wrap(
+                        spacing: Sp.md,
+                        runSpacing: Sp.sm,
+                        alignment: WrapAlignment.center,
+                        children: <Widget>[
+                          for (final _Option o in _Option.values)
+                            Builder(builder: (BuildContext context) {
+                              final bool usable = _chips[o] == _Chip.idle && app.rewards.available;
+                              return Semantics(
+                                button: true,
+                                enabled: usable,
+                                label: _chipLabel(l, o),
+                                excludeSemantics: true,
+                                onTap: usable ? () => _watch(o) : null,
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: usable ? () => _watch(o) : null,
+                                  child: Opacity(
+                                    opacity: usable || _chips[o] == _Chip.ready ? 1 : 0.5,
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(color: theme.palette.bgSecondary, borderRadius: BorderRadius.circular(Radii.chip), border: Border.all(color: _chips[o] == _Chip.ready ? theme.palette.success : theme.palette.accent, width: Strokes.hairline)),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: Sp.lg, vertical: Sp.md),
+                                        child: Text(_chipLabel(l, o), style: theme.text.callout),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }),
+                        ],
+                      ),
+                      const SizedBox(height: Sp.md),
+                      PrimaryButton(label: l.opponentStart, icon: AppIcons.fight, expand: false, onPressed: _chips.containsValue(_Chip.working) ? null : _ring),
                     ],
                   ),
                 ),
@@ -537,6 +582,7 @@ class _FightScreenState extends State<FightScreen> {
   @override
   void dispose() {
     _bellTimer?.cancel();
+    _prepTimer?.cancel();
     _endTimer?.cancel();
     final AppProviders? appRef = _app;
     if (appRef != null) {

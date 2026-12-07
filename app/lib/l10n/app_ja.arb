@@ -401,5 +401,9 @@
   "reminderOfferYes": "はい、知らせて",
   "reminderOfferNo": "いいえ、けっこうです",
   "reminderOfferDone": "通知をオンにしました。時刻は設定で変更できます。",
-  "settingsReport": "診断レポートを送る"
+  "settingsReport": "診断レポートを送る",
+  "settingsBoosts": "無料ブースト",
+  "boostsIntro": "短い広告を見るとブーストがもらえます。ここで獲得したブーストは次の試合で使われます。",
+  "boostsWaiting": "広告を読み込み中…",
+  "boostsEarned": "ブースト獲得"
 }

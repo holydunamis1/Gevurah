@@ -401,5 +401,9 @@
   "reminderOfferYes": "네, 알려 주세요",
   "reminderOfferNo": "괜찮아요",
   "reminderOfferDone": "알림을 켰어요. 시간은 설정에서 바꿀 수 있어요.",
-  "settingsReport": "진단 보고서 보내기"
+  "settingsReport": "진단 보고서 보내기",
+  "settingsBoosts": "무료 부스트",
+  "boostsIntro": "짧은 광고를 보면 부스트를 받습니다. 여기서 얻은 부스트는 다음 경기에서 사용됩니다.",
+  "boostsWaiting": "광고 불러오는 중…",
+  "boostsEarned": "부스트 획득"
 }

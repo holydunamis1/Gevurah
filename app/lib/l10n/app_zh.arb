@@ -401,5 +401,9 @@
   "reminderOfferYes": "好，提醒我",
   "reminderOfferNo": "不用了",
   "reminderOfferDone": "提醒已开启。你可以在设置中更改时间。",
-  "settingsReport": "发送诊断报告"
+  "settingsReport": "发送诊断报告",
+  "settingsBoosts": "免费加成",
+  "boostsIntro": "观看一段短广告即可获得加成。在此获得的加成将用于你的下一场比赛。",
+  "boostsWaiting": "广告加载中…",
+  "boostsEarned": "已获得加成"
 }

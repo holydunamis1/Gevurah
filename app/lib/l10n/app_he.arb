@@ -401,5 +401,9 @@
   "reminderOfferYes": "כן, הזכירו לי",
   "reminderOfferNo": "לא, תודה",
   "reminderOfferDone": "התזכורת פעילה. אפשר לשנות את השעה בהגדרות.",
-  "settingsReport": "שליחת דוח אבחון"
+  "settingsReport": "שליחת דוח אבחון",
+  "settingsBoosts": "בוסטים בחינם",
+  "boostsIntro": "צפו בפרסומת קצרה כדי לקבל בוסט. בוסטים שמרוויחים כאן ישמשו בקרב הבא.",
+  "boostsWaiting": "הפרסומת נטענת…",
+  "boostsEarned": "הבוסט התקבל"
 }

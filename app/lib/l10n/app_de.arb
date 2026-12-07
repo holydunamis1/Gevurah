@@ -401,5 +401,9 @@
   "reminderOfferYes": "Ja, erinnere mich",
   "reminderOfferNo": "Nein, danke",
   "reminderOfferDone": "Erinnerung ist an. Die Uhrzeit kannst du in den Einstellungen ändern.",
-  "settingsReport": "Diagnosebericht senden"
+  "settingsReport": "Diagnosebericht senden",
+  "settingsBoosts": "Gratis-Boosts",
+  "boostsIntro": "Sieh dir eine kurze Werbung an, um einen Boost zu verdienen. Hier verdiente Boosts gelten im nächsten Kampf.",
+  "boostsWaiting": "Werbung lädt…",
+  "boostsEarned": "Boost verdient"
 }

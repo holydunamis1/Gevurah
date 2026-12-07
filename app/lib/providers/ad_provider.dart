@@ -67,7 +67,12 @@ class AdProvider extends ValueNotifier<bool> {
 
   /// Offered only at a natural pause after a bout. Returns whether one was shown.
   Future<bool> maybeShowInterstitial() async {
-    if (!interstitialAllowed || !ads.interstitialReady) {
+    if (!interstitialAllowed) {
+      return false;
+    }
+    if (!ads.interstitialReady) {
+      // Not loaded yet (or an earlier load failed): try again for the next pause.
+      unawaited(ads.loadInterstitial().timeout(const Duration(seconds: 30), onTimeout: () => false));
       return false;
     }
     try {
@@ -82,6 +87,15 @@ class AdProvider extends ValueNotifier<bool> {
   }
 
   bool get rewardedReady => rewardedAllowed && ads.rewardedReady;
+
+  /// Loads a rewarded ad in the background when none is ready, so one is
+  /// waiting by the time the player reaches an offer. Safe to call often.
+  void preloadRewarded() {
+    if (!rewardedAllowed || ads.rewardedReady) {
+      return;
+    }
+    unawaited(ads.loadRewarded().timeout(const Duration(seconds: 30), onTimeout: () {}).catchError((Object _) {}));
+  }
 
   /// Shows a rewarded ad the player chose to watch. True only if the reward was earned.
   Future<bool> watchRewarded() async {

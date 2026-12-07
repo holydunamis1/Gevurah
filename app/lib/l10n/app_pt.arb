@@ -401,5 +401,9 @@
   "reminderOfferYes": "Sim, lembrar",
   "reminderOfferNo": "Agora não",
   "reminderOfferDone": "Lembrete ativado. Você pode mudar o horário nos Ajustes.",
-  "settingsReport": "Enviar um relatório de diagnóstico"
+  "settingsReport": "Enviar um relatório de diagnóstico",
+  "settingsBoosts": "Bônus grátis",
+  "boostsIntro": "Assista a um anúncio curto para ganhar um bônus. Os bônus ganhos aqui valem na sua próxima luta.",
+  "boostsWaiting": "Carregando anúncio…",
+  "boostsEarned": "Bônus ganho"
 }

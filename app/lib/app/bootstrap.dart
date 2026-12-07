@@ -45,6 +45,7 @@ class AppRuntime {
 }
 
 const String _installKey = 'first_launch_at';
+const String _lastInterstitialKey = 'last_interstitial_at';
 
 /// Builds the real adapters and the providers, and starts them up.
 Future<AppRuntime> buildRuntime() async {
@@ -77,8 +78,11 @@ Future<AppRuntime> buildRuntime() async {
   }
   final DateTime installedAt = (installedRaw == null ? null : DateTime.tryParse(installedRaw)) ?? clock.now();
 
+  final String? lastAdRaw = await storage.readString(_lastInterstitialKey);
   late final AppProviders providers;
   final AdService ads = AdService(
+    lastInterstitial: lastAdRaw == null ? null : DateTime.tryParse(lastAdRaw),
+    onInterstitialShown: (DateTime at) => unawaited(storage.writeString(_lastInterstitialKey, at.toIso8601String())),
     driver: GoogleAdsDriver(),
     unitIds: ids,
     canRequestAds: () => providers.consent.canRequestAds,

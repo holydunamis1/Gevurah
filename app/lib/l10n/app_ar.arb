@@ -401,5 +401,9 @@
   "reminderOfferYes": "نعم، ذكّرني",
   "reminderOfferNo": "لا، شكرًا",
   "reminderOfferDone": "التذكير مفعّل. يمكنك تغيير الوقت من الإعدادات.",
-  "settingsReport": "إرسال تقرير تشخيصي"
+  "settingsReport": "إرسال تقرير تشخيصي",
+  "settingsBoosts": "تعزيزات مجانية",
+  "boostsIntro": "شاهد إعلانًا قصيرًا لتحصل على تعزيز. التعزيزات التي تكسبها هنا تُستخدم في نزالك القادم.",
+  "boostsWaiting": "جارٍ تحميل الإعلان…",
+  "boostsEarned": "تم كسب التعزيز"
 }

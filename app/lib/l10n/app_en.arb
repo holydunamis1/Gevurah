@@ -1862,5 +1862,21 @@
   "settingsReport": "Send a diagnostic report",
   "@settingsReport": {
     "description": "Settings row: emails the on-device diagnostic log to support. Nothing is sent unless the player sends the email."
+  },
+  "settingsBoosts": "Free boosts",
+  "@settingsBoosts": {
+    "description": "Settings row opening the free boosts screen"
+  },
+  "boostsIntro": "Watch a short ad to earn a boost. Boosts you earn here are used in your next bout.",
+  "@boostsIntro": {
+    "description": "Intro line on the free boosts screen"
+  },
+  "boostsWaiting": "Ad loading…",
+  "@boostsWaiting": {
+    "description": "Shown while a rewarded ad loads"
+  },
+  "boostsEarned": "Boost earned",
+  "@boostsEarned": {
+    "description": "Shown once a boost is earned"
   }
 }

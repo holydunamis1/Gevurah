@@ -527,7 +527,7 @@
   "@fightResume": {
     "description": "Pause sheet"
   },
-  "fightLeave": "Leave bout",
+  "fightLeave": "Main menu",
   "@fightLeave": {
     "description": "Pause sheet"
   },

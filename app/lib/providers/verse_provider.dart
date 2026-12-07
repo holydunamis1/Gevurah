@@ -53,14 +53,42 @@ class VerseProvider extends ValueNotifier<String> {
     }
   }
 
-  /// The license notice for every bundled source; empty if they cannot be read.
+  /// The license notice for every bundled source, then the 3D art credits the
+  /// Creative Commons licence requires; the credits show even if the verse
+  /// notices cannot be read.
   Future<List<LicenseNotice>> notices() async {
+    List<LicenseNotice> verses = const <LicenseNotice>[];
     try {
-      return await _repo.allNotices();
+      verses = await _repo.allNotices();
     } on Object {
-      return const <LicenseNotice>[];
+      verses = const <LicenseNotice>[];
     }
+    return <LicenseNotice>[...verses, ..._artNotices];
   }
+
+  static const List<LicenseNotice> _artNotices = <LicenseNotice>[
+    LicenseNotice(
+      id: 'art-boxer',
+      sourceName: 'Boxing Character - Handpainted, by Tishkok',
+      license: 'Creative Commons Attribution 4.0 (CC BY 4.0)',
+      attribution: '"Boxing Character - Handpainted" (https://skfb.ly/pKoJM) by Tishkok is licensed under Creative Commons Attribution 4.0. Modified: re-rigged, boxing animations added, texture reduced.',
+      link: 'http://creativecommons.org/licenses/by/4.0/',
+    ),
+    LicenseNotice(
+      id: 'art-ring',
+      sourceName: 'Professional Boxing Ring Arena, by Inditrion Dradnon',
+      license: 'Creative Commons Attribution 4.0 (CC BY 4.0)',
+      attribution: '"Professional Boxing Ring Arena" (https://skfb.ly/oMVZX) by Inditrion Dradnon is licensed under Creative Commons Attribution 4.0. Modified: arena shell and near ropes removed, rescaled, re-centred.',
+      link: 'http://creativecommons.org/licenses/by/4.0/',
+    ),
+    LicenseNotice(
+      id: 'art-mixamo',
+      sourceName: 'Boxing animations, Adobe Mixamo',
+      license: 'Adobe Mixamo terms',
+      attribution: 'Character animations from Adobe Mixamo.',
+      link: 'https://www.mixamo.com',
+    ),
+  ];
 
   Future<Verse?> preBout(String struggleId) => _guard(() => _repo.preBoutFor(struggleId, value));
 

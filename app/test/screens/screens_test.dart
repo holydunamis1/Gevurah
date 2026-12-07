@@ -586,7 +586,7 @@ void main() {
       expect(find.text('Paused'), findsNothing);
       await t.tap(find.bySemanticsLabel('Pause'));
       await settle(t);
-      await t.tap(find.text('Leave bout'));
+      await t.tap(find.text('Main menu'));
       await settle(t);
       expect(find.text('Leave this bout?'), findsOneWidget);
       await t.tap(find.text('Keep fighting'));
@@ -595,9 +595,9 @@ void main() {
       expect(r.app.fight.value, isNotNull);
       await t.tap(find.bySemanticsLabel('Pause'));
       await settle(t);
-      await t.tap(find.text('Leave bout'));
+      await t.tap(find.text('Main menu'));
       await settle(t);
-      await t.tap(find.text('Leave bout'));
+      await t.tap(find.text('Main menu'));
       await settle(t);
       expect(left, 1);
       expect(finished, 0);

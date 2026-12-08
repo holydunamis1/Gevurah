@@ -100,6 +100,6 @@ void main() {
 
   test('every sound a fight can make is a bundled, preloaded one', () async {
     final List<String> heard = await _sounds(tier3, play: true);
-    expect(GameTuning.allSounds.toSet().containsAll(heard), isTrue, reason: 'unknown sound in $heard');
+    expect(<String>{...GameTuning.allSounds, ...GameTuning.lateSounds}.containsAll(heard), isTrue, reason: 'unknown sound in $heard');
   });
 }

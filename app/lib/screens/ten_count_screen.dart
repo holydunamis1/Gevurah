@@ -54,6 +54,12 @@ class _TenCountScreenState extends State<TenCountScreen> {
   void initState() {
     super.initState();
     _timer = Timer(widget.limit, _finish);
+    // The referee's count loads now, on the first screen that needs it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(AppScope.of(context).audio?.preload(GameTuning.refCount) ?? Future<void>.value());
+      }
+    });
   }
 
   void _finish() {

@@ -152,33 +152,41 @@ abstract final class GameTuning {
 
   /// Lands rotate through three hit sounds so a long fight never sounds looped.
   static String nextHitSound() => _hits[_hitCycle++ % _hits.length];
+  /// Loaded up front: the sounds a fight needs at once. (Loading every sound at
+  /// once stalled the platform audio engine and froze the app, so the rest load
+  /// the first time they are needed; that first play is skipped, later ones play.)
   static const List<String> allSounds = <String>[
     soundTell,
     soundTellHeavy,
     soundTellFlurry,
     soundHit,
-    soundPerfect,
-    soundGuard,
-    soundSlip,
-    soundDown,
-    soundDefeat,
-    soundCount,
-    soundBell,
-    soundWin,
-    soundLose,
-    soundMusic,
-    soundPunch,
-    soundHitTaken,
-    soundSuper,
-    soundGuardUp,
-    soundCrowd,
     soundHit2,
     soundHit3,
+    soundPunch,
+    soundHitTaken,
     soundGrunt,
-    soundCheer,
-    soundGasp,
+    soundPerfect,
+    soundGuard,
+    soundGuardUp,
+    soundSlip,
+    soundDown,
+    soundCount,
+    soundBell,
     refFight,
     refKnockout,
+    soundMusic,
+  ];
+
+  /// Loaded on first use: results jingles, crowd, the big super move, and the
+  /// referee's count (the ten-count screen loads that one when it opens).
+  static const List<String> lateSounds = <String>[
+    soundWin,
+    soundLose,
+    soundDefeat,
+    soundSuper,
+    soundCrowd,
+    soundCheer,
+    soundGasp,
     ...refCount,
   ];
 

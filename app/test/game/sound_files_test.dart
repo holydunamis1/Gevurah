@@ -6,7 +6,7 @@ import 'package:gevurah/game/tuning.dart';
 
 void main() {
   test('every sound id has a WAV file under assets/audio', () {
-    for (final String id in GameTuning.allSounds) {
+    for (final String id in <String>[...GameTuning.allSounds, ...GameTuning.lateSounds]) {
       final File f = File('assets/audio/$id.wav');
       expect(f.existsSync(), isTrue, reason: id);
       final List<int> head = f.readAsBytesSync().sublist(0, 12);

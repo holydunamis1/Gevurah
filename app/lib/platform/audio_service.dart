@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/foundation.dart';
 
@@ -54,6 +56,7 @@ class FlameAudioDriver implements AudioDriver {
   static const int _batch = 4;
   static const Duration _loadTimeout = Duration(seconds: 10);
   final Map<String, _Voice> _voices = <String, _Voice>{};
+  final Set<String> _loading = <String>{};
 
   int _voicesFor(String path) {
     final String name = path.split('/').last.split('.').first;
@@ -98,8 +101,11 @@ class FlameAudioDriver implements AudioDriver {
       final AudioPlayer player = voice.next();
       await player.setVolume(volume);
       await player.resume();
-    } else {
-      await FlameAudio.play(path, volume: volume);
+    } else if (!path.contains('music') && !_loading.contains(path)) {
+      // Not loaded yet: load it now in the background (this first play is
+      // skipped; the media-player fallback is what crashed the app natively).
+      _loading.add(path);
+      unawaited(_loadOne(path).whenComplete(() => _loading.remove(path)));
     }
   }
 

@@ -63,6 +63,13 @@ class _Actor {
     current = name;
   }
 
+  /// Plays [name] backwards from its last frame so that it takes [seconds]
+  /// (the fall run in reverse is the get-up).
+  void playReversed(String name, double seconds) {
+    final double end = node.findAnimationByName(name)!.endTime;
+    play(name, speed: -end / seconds, from: end);
+  }
+
   void scrub(String name, double time) {
     if (current != name) {
       play(name, speed: 0, from: time);
@@ -289,7 +296,7 @@ class _Stage3dState extends State<Stage3d> {
         case ShadowState.dissolve:
           break;
         case ShadowState.rise:
-          fa.play('stunned');
+          fa.playReversed('dying', GameTuning.riseMs / 1000);
       }
     }
     final (double sx, double sy) = _kindScale(_spec.kind);

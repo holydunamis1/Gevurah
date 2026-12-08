@@ -15,6 +15,24 @@ abstract class AudioDriver {
   Future<void> stopLoop();
 }
 
+/// Test-only (`--dart-define=NO_AUDIO=true`): runs the game with no sound engine,
+/// to tell whether a freeze comes from the audio library.
+const bool _noAudio = bool.fromEnvironment('NO_AUDIO');
+
+class _SilentDriver implements AudioDriver {
+  @override
+  Future<void> load(List<String> paths) async {}
+
+  @override
+  Future<void> play(String path, double volume) async {}
+
+  @override
+  Future<void> startLoop(String path, double volume) async {}
+
+  @override
+  Future<void> stopLoop() async {}
+}
+
 /// flame_audio underneath. Assets are addressed by their full path.
 class FlameAudioDriver implements AudioDriver {
   FlameAudioDriver() {
@@ -109,7 +127,7 @@ class _Voice {
 /// and ignored: sound is never worth a crash.
 class AudioService implements AudioPort {
   AudioService({AudioDriver? driver, this.log, this.basePath = 'assets/audio/', this.extension = '.wav'})
-      : _driver = driver ?? FlameAudioDriver();
+      : _driver = driver ?? (_noAudio ? _SilentDriver() : FlameAudioDriver());
 
   final AudioDriver _driver;
   final LogPort? log;

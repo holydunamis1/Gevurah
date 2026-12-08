@@ -27,33 +27,50 @@ class FlameAudioDriver implements AudioDriver {
   /// library's pool of media players crashed the app from a native callback when
   /// the platform player was in an error state. The long music file is only
   /// cached and plays through the background-music player.
-  static const int _voicesPerSound = 3;
+  ///
+  /// Every ready player is a native sound-pool player, and loading dozens at once
+  /// made the platform audio service stall (the app stopped responding and the
+  /// loads timed out). So only the sounds that really overlap (punches, hits,
+  /// tells) get two players, the rest one, and they load a few at a time.
+  static const Set<String> _overlapping = <String>{'punch', 'hit', 'hit2', 'hit3', 'hit_taken', 'tell', 'tell_heavy', 'guard', 'slip', 'grunt', 'count'};
+  static const int _batch = 4;
+  static const Duration _loadTimeout = Duration(seconds: 10);
   final Map<String, _Voice> _voices = <String, _Voice>{};
+
+  int _voicesFor(String path) {
+    final String name = path.split('/').last.split('.').first;
+    return _overlapping.contains(name) ? 2 : 1;
+  }
+
+  Future<void> _loadOne(String path) async {
+    try {
+      if (path.contains('music')) {
+        await FlameAudio.audioCache.load(path).timeout(_loadTimeout);
+      } else {
+        final AudioContext context = AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build();
+        final List<AudioPlayer> players = <AudioPlayer>[];
+        for (int i = 0; i < _voicesFor(path); i++) {
+          final AudioPlayer player = AudioPlayer()..audioCache = FlameAudio.audioCache;
+          await player.setPlayerMode(PlayerMode.lowLatency).timeout(_loadTimeout);
+          await player.setAudioContext(context).timeout(_loadTimeout);
+          await player.setReleaseMode(ReleaseMode.stop).timeout(_loadTimeout);
+          await player.setSource(AssetSource(path)).timeout(_loadTimeout);
+          players.add(player);
+        }
+        _voices[path] = _Voice(players);
+      }
+    } on Object catch (e) {
+      debugPrint('GevurahAudio: could not load $path: $e');
+    }
+  }
 
   @override
   Future<void> load(List<String> paths) async {
-    // All at once, and one that fails does not stop the others.
-    await Future.wait<void>(paths.where((String p) => !_voices.containsKey(p)).map((String path) async {
-      try {
-        if (path.contains('music')) {
-          await FlameAudio.audioCache.load(path);
-        } else {
-          final AudioContext context = AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build();
-          final List<AudioPlayer> players = <AudioPlayer>[];
-          for (int i = 0; i < _voicesPerSound; i++) {
-            final AudioPlayer player = AudioPlayer()..audioCache = FlameAudio.audioCache;
-            await player.setPlayerMode(PlayerMode.lowLatency);
-            await player.setAudioContext(context);
-            await player.setReleaseMode(ReleaseMode.stop);
-            await player.setSource(AssetSource(path));
-            players.add(player);
-          }
-          _voices[path] = _Voice(players);
-        }
-      } on Object catch (e) {
-        debugPrint('GevurahAudio: could not load $path: $e');
-      }
-    }));
+    // A few at a time; one that fails or stalls does not stop the others.
+    final List<String> todo = paths.where((String p) => !_voices.containsKey(p)).toList();
+    for (int i = 0; i < todo.length; i += _batch) {
+      await Future.wait<void>(todo.skip(i).take(_batch).map(_loadOne));
+    }
   }
 
   @override

@@ -75,4 +75,23 @@ void main() {
     expect(Progress.fromJson(p.toJson()), p);
     expect(Progress.fromJson(fresh.toJson()).xp, 0);
   });
+
+  test('boosts stack to the cap, are used one at a time, and survive saving', () {
+    Progress p = fresh;
+    for (int i = 0; i < 5; i++) {
+      p = ProfileRules.addBoost(p, 'wind');
+    }
+    expect(p.boostCount('wind'), ProfileRules.boostCap);
+    expect(ProfileRules.canAddBoost(p, 'wind'), isFalse);
+    expect(ProfileRules.addBoost(p, 'nonsense'), p);
+    p = ProfileRules.addBoost(p, 'revive');
+    expect(ProfileRules.boostTotal(p), ProfileRules.boostCap + 1);
+    final Progress back = Progress.fromJson(p.toJson());
+    expect(back.boostCount('wind'), ProfileRules.boostCap);
+    expect(back.boostCount('revive'), 1);
+    p = ProfileRules.useBoost(p, 'revive');
+    expect(p.boostCount('revive'), 0);
+    expect(p.boosts.containsKey('revive'), isFalse);
+    expect(ProfileRules.useBoost(p, 'revive'), p);
+  });
 }

@@ -238,6 +238,12 @@ class _FightScreenState extends State<FightScreen> {
         (app.progress.progress.boostCount('revive') > 0 || app.rewards.available);
   }
 
+  String _reviveLabel(AppLocalizations l, AppProviders app) {
+    final int n = app.progress.progress.boostCount('revive');
+    final String tail = n > 0 ? '×$n' : l.rewardAdTag;
+    return '${l.fightRevive} · $tail';
+  }
+
   Future<void> _doRevive() async {
     final AppProviders? app = _app;
     if (app == null || _reviveWorking) {
@@ -584,7 +590,7 @@ class _FightScreenState extends State<FightScreen> {
                         Text(l.reviveTitle, style: theme.text.title1),
                         const SizedBox(height: Sp.lg),
                         PrimaryButton(
-                          label: '${l.fightRevive} · ${app.progress.progress.boostCount('revive') > 0 ? '×${app.progress.progress.boostCount('revive')}' : l.rewardAdTag}',
+                          label: _reviveLabel(l, app),
                           icon: AppIcons.star,
                           expand: false,
                           onPressed: _reviveWorking ? null : () => unawaited(_doRevive()),

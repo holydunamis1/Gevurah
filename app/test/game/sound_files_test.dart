@@ -17,12 +17,12 @@ void main() {
 
   test('no audio file is left without an id', () {
     final Set<String> files = Directory('assets/audio').listSync().map((FileSystemEntity e) => e.uri.pathSegments.last.replaceAll('.wav', '')).toSet();
-    expect(files, GameTuning.allSounds.toSet());
+    expect(files, <String>{...GameTuning.allSounds, ...GameTuning.lateSounds});
   });
 
   test('every move kind has a tell sound; fakes and baits sound like a strike', () {
     for (final MoveKind k in MoveKind.values) {
-      expect(GameTuning.allSounds, contains(GameTuning.tellSound(k)));
+      expect(<String>{...GameTuning.allSounds, ...GameTuning.lateSounds}, contains(GameTuning.tellSound(k)));
     }
     expect(GameTuning.tellSound(MoveKind.fake), GameTuning.tellSound(MoveKind.strike));
     expect(GameTuning.tellSound(MoveKind.bait), GameTuning.tellSound(MoveKind.strike));

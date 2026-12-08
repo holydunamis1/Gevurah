@@ -66,7 +66,7 @@ class _FightHintState extends State<FightHint> with SingleTickerProviderStateMix
             );
           }
           return Align(
-            alignment: const Alignment(-0.6, 0.72),
+            alignment: const Alignment(-0.97, 0.12),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[

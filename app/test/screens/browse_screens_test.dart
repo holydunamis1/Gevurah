@@ -91,10 +91,10 @@ void main() {
   });
 
   group('TrialsScreen', () {
-    testWidgets('are locked until tier 1 is cleared', (WidgetTester t) async {
-      final Rigging r = await makeApp(progress: wonCareer(3));
+    testWidgets('are open from a fresh install', (WidgetTester t) async {
+      final Rigging r = await makeApp();
       await t.pumpWidget(host(r.app, TrialsScreen(onOpen: (String id) {}, onBack: () {})));
-      expect(find.text('Clear tier 1 of the Journey to open the Trials.'), findsOneWidget);
+      expect(find.text('Clear tier 1 of the Journey to open the Trials.'), findsNothing);
     });
 
     testWidgets('every trial is open', (WidgetTester t) async {
@@ -131,16 +131,15 @@ void main() {
       expect(ModesScreen.order.toSet(), FightMode.values.toSet());
     });
 
-    testWidgets('open modes choose, locked modes explain how to open and do nothing', (WidgetTester t) async {
+    testWidgets('every mode is open and chooses from a fresh install', (WidgetTester t) async {
       final Rigging r = await makeApp();
       final List<FightMode> chosen = <FightMode>[];
       await t.pumpWidget(host(r.app, ModesScreen(onChoose: chosen.add, onBack: () {})));
-      expect(find.text('Clear tier 1 to open'), findsOneWidget);
+      expect(find.text('Clear tier 1 to open'), findsNothing);
+      expect(find.text('Clear tier 2 to open'), findsNothing);
       await tapText(t, 'One bout each day, the same for everyone.');
-      await tapText(t, 'Learn each tell and the timing windows. No pressure and no stars.');
-      expect(chosen, <FightMode>[FightMode.daily, FightMode.training]);
-      await tapText(t, 'Clear tier 2 to open');
-      expect(chosen.length, 2);
+      await tapText(t, 'Answer as many exchanges as you can as the pace rises.');
+      expect(chosen, <FightMode>[FightMode.daily, FightMode.endurance]);
     });
 
     testWidgets('everything opens with progress', (WidgetTester t) async {

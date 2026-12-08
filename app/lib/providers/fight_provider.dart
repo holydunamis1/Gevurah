@@ -195,18 +195,38 @@ class FightProvider extends ValueNotifier<FightView?> {
     return cut == 0 ? move : move.copyWith(telegraphMs: ms < StruggleAi.minTelegraphMs ? StruggleAi.minTelegraphMs : ms);
   }
 
-  final Set<String> _banked = <String>{};
+  /// Endurance Revive: after the run ended with the player down, goes on with
+  /// half the Resolve, full Stamina and one down already counted. False in any
+  /// other case.
+  bool revive() {
+    final FightView? v = value;
+    if (v == null || v.config.mode != FightMode.endurance || v.state.end != FightEnd.playerDown) {
+      return false;
+    }
+    final FightState s = v.state;
+    _set(
+      FightState(
+        round: s.round,
+        startingWeight: s.startingWeight,
+        weight: s.weight,
+        player: s.player.copyWith(resolve: PlayerState.maxResolve ~/ 2, stamina: s.player.staminaCap, downs: 1),
+        exchangeIndex: s.exchangeIndex,
+        phase: FightPhase.telegraph,
+        struggleRises: s.struggleRises,
+        exchangesPerRound: s.exchangesPerRound,
+      ),
+      v.history,
+    );
+    return true;
+  }
 
-  /// Boosts watched in Settings, waiting for the next bout: 'wind', 'glove', 'star'.
-  Set<String> get bankedBoosts => Set<String>.unmodifiable(_banked);
-
-  void bankBoost(String id) => _banked.add(id);
-
-  /// Hands over the banked boosts to the bout that is starting, and clears them.
-  Set<String> takeBankedBoosts() {
-    final Set<String> out = Set<String>.of(_banked);
-    _banked.clear();
-    return out;
+  /// Endurance Head start: two extra Breath charges for the whole run.
+  void headStart() {
+    final FightView? v = value;
+    if (v == null || v.finished) {
+      return;
+    }
+    _set(v.state.copyWith(player: v.state.player.copyWith(breathCharges: v.state.player.breathCharges + 2)), v.history);
   }
 
   /// Arms a rewarded option for the bout about to start (the Glove trial, the

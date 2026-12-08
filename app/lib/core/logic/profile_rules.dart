@@ -192,6 +192,40 @@ abstract final class ProfileRules {
     return p.copyWith(bonusDay: DailySeed.dateKey(now), xp: p.xp + chestXp(p.chestStreak));
   }
 
+  // ---- boosts (rewarded, stored) -------------------------------------------
+
+  /// Most of each boost a player can hold.
+  static const int boostCap = 3;
+  static const List<String> boostIds = <String>['wind', 'glove', 'star', 'head', 'revive'];
+
+  static bool canAddBoost(Progress p, String id) => p.boostCount(id) < boostCap;
+
+  /// One more [id], unless the player already holds the cap.
+  static Progress addBoost(Progress p, String id) {
+    if (!boostIds.contains(id) || !canAddBoost(p, id)) {
+      return p;
+    }
+    return p.copyWith(boosts: <String, int>{...p.boosts, id: p.boostCount(id) + 1});
+  }
+
+  /// Uses one [id]; unchanged when none is held.
+  static Progress useBoost(Progress p, String id) {
+    final int n = p.boostCount(id);
+    if (n <= 0) {
+      return p;
+    }
+    final Map<String, int> next = <String, int>{...p.boosts};
+    if (n == 1) {
+      next.remove(id);
+    } else {
+      next[id] = n - 1;
+    }
+    return p.copyWith(boosts: next);
+  }
+
+  /// Boosts held, all kinds together.
+  static int boostTotal(Progress p) => p.boosts.values.fold(0, (int a, int b) => a + b);
+
   // ---- a finished bout -----------------------------------------------------
 
   /// Adds what a finished bout earns on top of ProgressionRules.applyResult:

@@ -405,5 +405,12 @@
   "settingsBoosts": "Gratis-Boosts",
   "boostsIntro": "Sieh dir eine kurze Werbung an, um einen Boost zu verdienen. Hier verdiente Boosts gelten im nächsten Kampf.",
   "boostsWaiting": "Werbung lädt…",
-  "boostsEarned": "Boost verdient"
+  "boostsEarned": "Boost verdient",
+  "fightRevive": "Wiederbeleben",
+  "fightHeadStart": "Vorsprung",
+  "fightHeadStartReady": "Vorsprung bereit",
+  "boostsFull": "Voll",
+  "homeBoostsReady": "Boosts bereit: {count}",
+  "reviveTitle": "Weitermachen?",
+  "reviveNo": "Nein danke"
 }

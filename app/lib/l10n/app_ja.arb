@@ -405,5 +405,12 @@
   "settingsBoosts": "無料ブースト",
   "boostsIntro": "短い広告を見るとブーストがもらえます。ここで獲得したブーストは次の試合で使われます。",
   "boostsWaiting": "広告を読み込み中…",
-  "boostsEarned": "ブースト獲得"
+  "boostsEarned": "ブースト獲得",
+  "fightRevive": "復活",
+  "fightHeadStart": "ヘッドスタート",
+  "fightHeadStartReady": "ヘッドスタート準備完了",
+  "boostsFull": "満タン",
+  "homeBoostsReady": "使えるブースト：{count}",
+  "reviveTitle": "続けますか？",
+  "reviveNo": "いいえ"
 }

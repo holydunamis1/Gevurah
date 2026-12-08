@@ -154,6 +154,12 @@ class ProgressProvider extends ValueNotifier<ProgressState> {
 
   Future<bool> openChest(DateTime now) => _apply(ProfileRules.openChest(value.progress, now));
 
+  /// Adds one boost (false when the player already holds the cap).
+  Future<bool> addBoost(String id) => _apply(ProfileRules.addBoost(value.progress, id));
+
+  /// Uses one boost (false when none is held).
+  Future<bool> useBoost(String id) => _apply(ProfileRules.useBoost(value.progress, id));
+
   Future<bool> openBonusChest(DateTime now) => _apply(ProfileRules.openBonus(value.progress, now));
 
   /// Wears [look]; only unlocked cosmetics are kept.

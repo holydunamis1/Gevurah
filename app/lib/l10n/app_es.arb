@@ -405,5 +405,12 @@
   "settingsBoosts": "Mejoras gratis",
   "boostsIntro": "Mira un anuncio corto para ganar una mejora. Las que ganes aquí se usan en tu próximo combate.",
   "boostsWaiting": "Cargando anuncio…",
-  "boostsEarned": "Mejora conseguida"
+  "boostsEarned": "Mejora conseguida",
+  "fightRevive": "Revivir",
+  "fightHeadStart": "Ventaja inicial",
+  "fightHeadStartReady": "Ventaja inicial lista",
+  "boostsFull": "Lleno",
+  "homeBoostsReady": "Mejoras listas: {count}",
+  "reviveTitle": "¿Seguir?",
+  "reviveNo": "No, gracias"
 }

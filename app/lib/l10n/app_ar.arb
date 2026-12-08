@@ -405,5 +405,12 @@
   "settingsBoosts": "تعزيزات مجانية",
   "boostsIntro": "شاهد إعلانًا قصيرًا لتحصل على تعزيز. التعزيزات التي تكسبها هنا تُستخدم في نزالك القادم.",
   "boostsWaiting": "جارٍ تحميل الإعلان…",
-  "boostsEarned": "تم كسب التعزيز"
+  "boostsEarned": "تم كسب التعزيز",
+  "fightRevive": "إحياء",
+  "fightHeadStart": "بداية قوية",
+  "fightHeadStartReady": "البداية القوية جاهزة",
+  "boostsFull": "ممتلئ",
+  "homeBoostsReady": "تعزيزات جاهزة: {count}",
+  "reviveTitle": "هل تواصل؟",
+  "reviveNo": "لا شكرًا"
 }

@@ -87,6 +87,7 @@ class Progress {
     this.chestStreak = 0,
     this.bonusDay = '',
     this.bossWeeks = const <String>[],
+    this.boosts = const <String, int>{},
   });
 
   /// A new player's progress with the starter cards owned.
@@ -138,7 +139,21 @@ class Progress {
       chestStreak: json['chestStreak'] is int ? json['chestStreak']! as int : 0,
       bonusDay: json['bonusDay'] is String ? json['bonusDay']! as String : '',
       bossWeeks: json['bossWeeks'] is List<Object?> ? readStringList(json, 'bossWeeks') : const <String>[],
+      boosts: _readBoosts(json['boosts']),
     );
+  }
+
+  static Map<String, int> _readBoosts(Object? raw) {
+    final Map<String, int> out = <String, int>{};
+    if (raw is Map<String, Object?>) {
+      for (final MapEntry<String, Object?> e in raw.entries) {
+        final Object? v = e.value;
+        if (v is int && v > 0) {
+          out[e.key] = v;
+        }
+      }
+    }
+    return Map<String, int>.unmodifiable(out);
   }
 
   /// The schema the app writes. Migrations in p2c move older files up to it.
@@ -176,6 +191,12 @@ class Progress {
   /// The weeks (like "2026-W49") whose boss has been beaten.
   final List<String> bossWeeks;
 
+  /// Rewarded boosts the player holds, by id ('wind', 'glove', 'star', 'head',
+  /// 'revive'); each is kept until used, up to a small cap.
+  final Map<String, int> boosts;
+
+  int boostCount(String id) => boosts[id] ?? 0;
+
   bool ownsCard(String id) => cardsEarned.contains(id);
 
   int starsFor(String struggleId) => bouts[struggleId]?.stars ?? 0;
@@ -197,6 +218,7 @@ class Progress {
     int? chestStreak,
     String? bonusDay,
     List<String>? bossWeeks,
+    Map<String, int>? boosts,
   }) {
     return Progress(
       schemaVersion: schemaVersion ?? this.schemaVersion,
@@ -213,6 +235,7 @@ class Progress {
       chestStreak: chestStreak ?? this.chestStreak,
       bonusDay: bonusDay ?? this.bonusDay,
       bossWeeks: bossWeeks ?? this.bossWeeks,
+      boosts: boosts ?? this.boosts,
     );
   }
 
@@ -231,6 +254,7 @@ class Progress {
         if (chestStreak != 0) 'chestStreak': chestStreak,
         if (bonusDay.isNotEmpty) 'bonusDay': bonusDay,
         if (bossWeeks.isNotEmpty) 'bossWeeks': bossWeeks,
+        if (boosts.isNotEmpty) 'boosts': boosts,
       };
 
   @override
@@ -249,7 +273,8 @@ class Progress {
       other.chestDay == chestDay &&
       other.chestStreak == chestStreak &&
       other.bonusDay == bonusDay &&
-      listEq(other.bossWeeks, bossWeeks);
+      listEq(other.bossWeeks, bossWeeks) &&
+      mapEq(other.boosts, boosts);
 
   @override
   int get hashCode => Object.hash(
@@ -267,5 +292,6 @@ class Progress {
         chestStreak,
         bonusDay,
         listHash(bossWeeks),
+        mapHash(boosts),
       );
 }

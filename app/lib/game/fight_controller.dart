@@ -583,6 +583,16 @@ class FightController {
     _pause(PauseReason.user);
   }
 
+  /// Goes on after an Endurance run ended: the provider restores the player and
+  /// the controller picks the fight back up.
+  bool revive() {
+    if (_phase != ControllerPhase.paused || !fight.revive()) {
+      return false;
+    }
+    resume();
+    return true;
+  }
+
   /// Continues after a pause, the corner or the ten-count. Does nothing once the bout is over.
   void resume() {
     if (_phase != ControllerPhase.paused) {

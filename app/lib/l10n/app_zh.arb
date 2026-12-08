@@ -405,5 +405,12 @@
   "settingsBoosts": "免费加成",
   "boostsIntro": "观看一段短广告即可获得加成。在此获得的加成将用于你的下一场比赛。",
   "boostsWaiting": "广告加载中…",
-  "boostsEarned": "已获得加成"
+  "boostsEarned": "已获得加成",
+  "fightRevive": "复活",
+  "fightHeadStart": "领先起步",
+  "fightHeadStartReady": "领先起步已就绪",
+  "boostsFull": "已满",
+  "homeBoostsReady": "可用加成：{count}",
+  "reviveTitle": "继续吗？",
+  "reviveNo": "不用了"
 }

@@ -405,5 +405,12 @@
   "settingsBoosts": "Bônus grátis",
   "boostsIntro": "Assista a um anúncio curto para ganhar um bônus. Os bônus ganhos aqui valem na sua próxima luta.",
   "boostsWaiting": "Carregando anúncio…",
-  "boostsEarned": "Bônus ganho"
+  "boostsEarned": "Bônus ganho",
+  "fightRevive": "Reviver",
+  "fightHeadStart": "Vantagem inicial",
+  "fightHeadStartReady": "Vantagem inicial pronta",
+  "boostsFull": "Cheio",
+  "homeBoostsReady": "Bônus prontos: {count}",
+  "reviveTitle": "Continuar?",
+  "reviveNo": "Não, obrigado"
 }

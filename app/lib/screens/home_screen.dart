@@ -131,6 +131,10 @@ class HomeScreen extends StatelessWidget {
         onPressed: ready ? () => app.progress.openChest(now) : null,
       ),
       const SizedBox(height: Sp.md),
+      if (ProfileRules.boostTotal(p) > 0) ...<Widget>[
+        AppCard(leadingIcon: AppIcons.star, label: l.homeBoostsReady(ProfileRules.boostTotal(p)), showChevron: false),
+        const SizedBox(height: Sp.md),
+      ],
       if (ProfileRules.bonusReady(p, now)) ...<Widget>[
         RewardOffer(label: l.rewardBonusChest, icon: AppIcons.star, run: app.rewards.watch, onEarned: () => app.progress.openBonusChest(now)),
         const SizedBox(height: Sp.md),

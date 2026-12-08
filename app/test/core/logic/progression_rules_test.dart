@@ -84,9 +84,9 @@ void main() {
     test('a new player has every career fight, daily and training', () {
       final Unlocks u = ProgressionRules.unlocksFor(fresh());
       expect(u.careerOpen, StruggleCatalog.career.map((StruggleDef d) => d.id).toList());
-      expect(u.trialsOpen, false);
-      expect(u.sparringOpen, false);
-      expect(u.enduranceOpen, false);
+      expect(u.trialsOpen, true);
+      expect(u.sparringOpen, true);
+      expect(u.enduranceOpen, true);
       expect(u.dailyOpen && u.trainingOpen, true);
     });
 
@@ -96,12 +96,12 @@ void main() {
       expect(ProgressionRules.unlocksFor(p).sparringOpen, true);
     });
 
-    test('tier 1 opens Trials, tier 2 opens Endurance', () {
+    test('every mode is open from the start; tiers still record progress', () {
       final Progress t1 = winAll(fresh(), StruggleCatalog.careerTier(1));
       expect(t1.tiersCleared, <int>[1]);
       expect(ProgressionRules.unlocksFor(t1).trialsOpen, true);
-      expect(ProgressionRules.unlocksFor(t1).trialIdsOpen, <String>[StruggleCatalog.trials.first.id]);
-      expect(ProgressionRules.unlocksFor(t1).enduranceOpen, false);
+      expect(ProgressionRules.unlocksFor(t1).trialIdsOpen, StruggleCatalog.trials.map((StruggleDef d) => d.id).toList());
+      expect(ProgressionRules.unlocksFor(t1).enduranceOpen, true);
       final Progress t2 = winAll(t1, StruggleCatalog.careerTier(2));
       expect(t2.tiersCleared, <int>[1, 2]);
       expect(ProgressionRules.unlocksFor(t2).enduranceOpen, true);
@@ -114,8 +114,8 @@ void main() {
       expect(ProgressionRules.canFight(p, FightMode.journey, first), true);
       expect(ProgressionRules.canFight(p, FightMode.journey, second), true);
       expect(ProgressionRules.canFight(p, FightMode.sparring, first), false);
-      expect(ProgressionRules.canFight(p, FightMode.trials, StruggleCatalog.trials.first.id), false);
-      expect(ProgressionRules.canFight(p, FightMode.endurance, first), false);
+      expect(ProgressionRules.canFight(p, FightMode.trials, StruggleCatalog.trials.first.id), true);
+      expect(ProgressionRules.canFight(p, FightMode.endurance, first), true);
       expect(ProgressionRules.canFight(p, FightMode.training, second), true);
       expect(ProgressionRules.canFight(p, FightMode.daily, 'nonsense'), false);
       final Progress won = winAll(p, <StruggleDef>[StruggleCatalog.career.first]);

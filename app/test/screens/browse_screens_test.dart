@@ -97,16 +97,14 @@ void main() {
       expect(find.text('Clear tier 1 of the Journey to open the Trials.'), findsOneWidget);
     });
 
-    testWidgets('open one at a time once tier 1 is cleared', (WidgetTester t) async {
+    testWidgets('every trial is open', (WidgetTester t) async {
       final Rigging r = await makeApp(progress: wonCareer(4));
       final List<String> opened = <String>[];
       await t.pumpWidget(host(r.app, TrialsScreen(onOpen: opened.add, onBack: () {})));
-      expect(find.text('Ready'), findsOneWidget);
       await tapText(t, l.struggleName(trials.first));
       expect(opened, <String>[trials.first]);
       await tapText(t, l.struggleName(trials[1]));
-      expect(opened.length, 1);
-      expect(ProgressionRules.unlocksFor(r.app.progress.value.progress).trialIdsOpen, <String>[trials.first]);
+      expect(opened, <String>[trials.first, trials[1]]);
     });
 
     testWidgets('every layout renders', (WidgetTester t) async {
@@ -123,9 +121,9 @@ void main() {
       expect(ModesScreen.isOpen(none, FightMode.journey), isTrue);
       expect(ModesScreen.isOpen(none, FightMode.daily), isTrue);
       expect(ModesScreen.isOpen(none, FightMode.training), isTrue);
-      expect(ModesScreen.isOpen(none, FightMode.trials), isFalse);
-      expect(ModesScreen.isOpen(none, FightMode.sparring), isFalse);
-      expect(ModesScreen.isOpen(none, FightMode.endurance), isFalse);
+      expect(ModesScreen.isOpen(none, FightMode.trials), isTrue);
+      expect(ModesScreen.isOpen(none, FightMode.sparring), isTrue);
+      expect(ModesScreen.isOpen(none, FightMode.endurance), isTrue);
       final Unlocks later = ProgressionRules.unlocksFor(wonCareer(8));
       for (final FightMode m in FightMode.values) {
         expect(ModesScreen.isOpen(later, m), isTrue, reason: '$m');
@@ -188,13 +186,9 @@ void main() {
       expect(log, <String>['procrastination:standard']);
     });
 
-    testWidgets('Endurance starts only once it is open', (WidgetTester t) async {
+    testWidgets('Endurance starts from a fresh install', (WidgetTester t) async {
       final List<String?> log = <String?>[];
-      final Rigging locked = await makeApp();
-      await t.pumpWidget(host(locked.app, ModeIntroScreen(mode: FightMode.endurance, onChoose: (String? id, Difficulty d) => log.add(id), onBack: () {})));
-      await t.tap(find.text('Start'), warnIfMissed: false);
-      expect(log, isEmpty);
-      final Rigging open = await makeApp(progress: wonCareer(8));
+      final Rigging open = await makeApp();
       await t.pumpWidget(host(open.app, ModeIntroScreen(mode: FightMode.endurance, onChoose: (String? id, Difficulty d) => log.add(id), onBack: () {})));
       await t.tap(find.text('Start'));
       expect(log, <String?>[null]);

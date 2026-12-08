@@ -405,5 +405,12 @@
   "settingsBoosts": "무료 부스트",
   "boostsIntro": "짧은 광고를 보면 부스트를 받습니다. 여기서 얻은 부스트는 다음 경기에서 사용됩니다.",
   "boostsWaiting": "광고 불러오는 중…",
-  "boostsEarned": "부스트 획득"
+  "boostsEarned": "부스트 획득",
+  "fightRevive": "부활",
+  "fightHeadStart": "선행 보너스",
+  "fightHeadStartReady": "선행 보너스 준비됨",
+  "boostsFull": "가득 참",
+  "homeBoostsReady": "사용 가능한 부스트: {count}",
+  "reviveTitle": "계속할까요?",
+  "reviveNo": "괜찮아요"
 }

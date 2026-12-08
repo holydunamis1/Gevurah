@@ -405,5 +405,12 @@
   "settingsBoosts": "मुफ़्त बूस्ट",
   "boostsIntro": "बूस्ट पाने के लिए एक छोटा विज्ञापन देखें। यहाँ मिले बूस्ट आपके अगले मुक़ाबले में काम आएँगे।",
   "boostsWaiting": "विज्ञापन लोड हो रहा है…",
-  "boostsEarned": "बूस्ट मिल गया"
+  "boostsEarned": "बूस्ट मिल गया",
+  "fightRevive": "फिर से जिएँ",
+  "fightHeadStart": "शानदार शुरुआत",
+  "fightHeadStartReady": "शानदार शुरुआत तैयार",
+  "boostsFull": "पूरा",
+  "homeBoostsReady": "बूस्ट तैयार: {count}",
+  "reviveTitle": "जारी रखें?",
+  "reviveNo": "नहीं, धन्यवाद"
 }

@@ -90,30 +90,20 @@ abstract final class ProgressionRules {
 
   static bool _won(Progress p, String id) => (p.bouts[id]?.wins ?? 0) > 0;
 
-  /// Unlocks. Every career fight is open from the start. Trials open after tier 1, Sparring after the first win, Endurance
-  /// after tier 2. Trials run in order too.
+  /// Unlocks. Everything is open from the start: every career fight, all Trials, Sparring (against
+  /// opponents already met) and Endurance. Stars and tiers are rewards, not gates.
   static Unlocks unlocksFor(Progress p) {
     final List<String> career = <String>[];
     for (final StruggleDef s in StruggleCatalog.career) {
       career.add(s.id);
     }
-    final List<int> tiers = tiersClearedFor(p);
-    final bool trials = tiers.contains(1);
-    final List<String> trialIds = <String>[];
-    if (trials) {
-      for (int i = 0; i < StruggleCatalog.trials.length; i++) {
-        if (i == 0 || _won(p, StruggleCatalog.trials[i - 1].id)) {
-          trialIds.add(StruggleCatalog.trials[i].id);
-        }
-      }
-    }
     return Unlocks(
       careerOpen: career,
-      tiersCleared: tiers,
-      trialsOpen: trials,
-      trialIdsOpen: trialIds,
-      sparringOpen: p.bouts.values.any((BoutRecord r) => r.wins > 0),
-      enduranceOpen: tiers.contains(2),
+      tiersCleared: tiersClearedFor(p),
+      trialsOpen: true,
+      trialIdsOpen: <String>[for (final StruggleDef s in StruggleCatalog.trials) s.id],
+      sparringOpen: true,
+      enduranceOpen: true,
     );
   }
 

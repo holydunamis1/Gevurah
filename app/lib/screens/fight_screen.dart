@@ -76,7 +76,7 @@ class FightScreen extends StatefulWidget {
 }
 
 /// The three rewarded options on the ring screen before the bell.
-enum _Option { wind, glove, star }
+enum _Option { wind, glove, star, head }
 
 enum _Chip { idle, working, ready }
 
@@ -147,15 +147,25 @@ class _FightScreenState extends State<FightScreen> {
     }
   }
 
+  /// The boosts this bout offers: Head start for an Endurance run, the other
+  /// three for Journey, Trials and Sparring.
+  List<_Option> get _options => _app?.fight.value?.config.mode == FightMode.endurance ? const <_Option>[_Option.head] : const <_Option>[_Option.wind, _Option.glove, _Option.star];
+
+  int _stored(_Option o) => _app?.progress.progress.boostCount(o.name) ?? 0;
+
   String _chipLabel(AppLocalizations l, _Option o) {
     final bool ready = _chips[o] == _Chip.ready;
+    final int n = _stored(o);
+    final String tail = n > 0 ? '×$n' : l.rewardAdTag;
     switch (o) {
       case _Option.wind:
-        return ready ? l.fightSecondWindReady : '${l.fightSecondWind} · ${l.rewardAdTag}';
+        return ready ? l.fightSecondWindReady : '${l.fightSecondWind} · $tail';
       case _Option.glove:
-        return ready ? l.fightGloveTrialReady : '${l.fightGloveTrial} · ${l.rewardAdTag}';
+        return ready ? l.fightGloveTrialReady : '${l.fightGloveTrial} · $tail';
       case _Option.star:
-        return ready ? l.fightStarChanceReady : '${l.fightStarChance} · ${l.rewardAdTag}';
+        return ready ? l.fightStarChanceReady : '${l.fightStarChance} · $tail';
+      case _Option.head:
+        return ready ? l.fightHeadStartReady : '${l.fightHeadStart} · $tail';
     }
   }
 
@@ -180,11 +190,20 @@ class _FightScreenState extends State<FightScreen> {
         _game?.fightWorld.fighter.look = LookMapper.boxer(ProfileRules.wornLook(_app!.progress.progress), gloveTrial: true);
       case _Option.star:
         _app!.fight.arm(starChance: true);
+      case _Option.head:
+        _app!.fight.headStart();
     }
   }
 
   Future<void> _watch(_Option option) async {
     if (_chips[option] != _Chip.idle || _chips.containsValue(_Chip.working)) {
+      return;
+    }
+    // A boost the player already holds is used straight away; otherwise an ad earns it.
+    if (_stored(option) > 0) {
+      unawaited(_app!.progress.useBoost(option.name));
+      _applyOption(option);
+      setState(() => _chips[option] = _Chip.ready);
       return;
     }
     setState(() => _chips[option] = _Chip.working);
@@ -202,6 +221,51 @@ class _FightScreenState extends State<FightScreen> {
       _applyOption(option);
     }
     setState(() => _chips[option] = earned ? _Chip.ready : _Chip.idle);
+  }
+
+  // ---- Endurance Revive ----------------------------------------------------
+
+  bool _reviveOffer = false;
+  bool _reviveUsed = false;
+  bool _reviveWorking = false;
+
+  bool _canOfferRevive(AppProviders app) {
+    final FightView? v = app.fight.value;
+    return v != null &&
+        v.config.mode == FightMode.endurance &&
+        v.state.end == FightEnd.playerDown &&
+        !_reviveUsed &&
+        (app.progress.progress.boostCount('revive') > 0 || app.rewards.available);
+  }
+
+  Future<void> _doRevive() async {
+    final AppProviders? app = _app;
+    if (app == null || _reviveWorking) {
+      return;
+    }
+    setState(() => _reviveWorking = true);
+    bool ok = app.progress.progress.boostCount('revive') > 0;
+    if (ok) {
+      unawaited(app.progress.useBoost('revive'));
+    } else {
+      RewardResult result = RewardResult.notEarned;
+      try {
+        result = await app.rewards.watch();
+      } on Object {
+        result = RewardResult.notEarned;
+      }
+      ok = result == RewardResult.earned;
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() => _reviveWorking = false);
+    if (ok && (_controller?.revive() ?? false)) {
+      setState(() {
+        _reviveOffer = false;
+        _reviveUsed = true;
+      });
+    }
   }
 
   @override
@@ -241,26 +305,11 @@ class _FightScreenState extends State<FightScreen> {
     final bool offerWind = widget.lesson == null &&
         first != null &&
         !first.config.isRetry &&
-        (first.config.mode == FightMode.journey || first.config.mode == FightMode.trials || first.config.mode == FightMode.sparring) &&
-        app.ads.rewardedAllowed &&
+        (first.config.mode == FightMode.journey || first.config.mode == FightMode.trials || first.config.mode == FightMode.sparring || first.config.mode == FightMode.endurance) &&
+        (app.ads.rewardedAllowed || app.progress.value.progress.boosts.isNotEmpty) &&
         app.progress.value.progress.bouts.isNotEmpty;
     _preBell = offerWind;
     if (offerWind) {
-      // Boosts the player already earned in Settings > Free boosts count here.
-      final Set<String> banked = app.fight.takeBankedBoosts();
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) {
-          return;
-        }
-        setState(() {
-          for (final _Option o in _Option.values) {
-            if (banked.contains(o.name)) {
-              _chips[o] = _Chip.ready;
-              _applyOption(o);
-            }
-          }
-        });
-      });
       app.ads.preloadRewarded();
       _prepTimer = Timer.periodic(const Duration(seconds: 1), (Timer t) {
         if (!mounted || !_preBell) {
@@ -315,7 +364,9 @@ class _FightScreenState extends State<FightScreen> {
           case PauseReason.tenCount:
             setState(() => _pause = _Pause.tenCount);
           case PauseReason.finished:
-            if (widget.lesson == null) {
+            if (widget.lesson == null && _app != null && _canOfferRevive(_app!)) {
+              setState(() => _reviveOffer = true);
+            } else if (widget.lesson == null) {
               if (_app?.fight.value?.config.easy ?? false) {
                 _endSequence();
               } else {
@@ -489,9 +540,9 @@ class _FightScreenState extends State<FightScreen> {
                         runSpacing: Sp.sm,
                         alignment: WrapAlignment.center,
                         children: <Widget>[
-                          for (final _Option o in _Option.values)
+                          for (final _Option o in _options)
                             Builder(builder: (BuildContext context) {
-                              final bool usable = _chips[o] == _Chip.idle && app.rewards.available;
+                              final bool usable = _chips[o] == _Chip.idle && (_stored(o) > 0 || app.rewards.available);
                               return Semantics(
                                 button: true,
                                 enabled: usable,
@@ -519,6 +570,41 @@ class _FightScreenState extends State<FightScreen> {
                       const SizedBox(height: Sp.md),
                       PrimaryButton(label: l.opponentStart, icon: AppIcons.fight, expand: false, onPressed: _chips.containsValue(_Chip.working) ? null : _ring),
                     ],
+                  ),
+                ),
+              ),
+            if (_reviveOffer)
+              Positioned.fill(
+                child: ColoredBox(
+                  color: const Color(0xCC000000),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(l.reviveTitle, style: theme.text.title1),
+                        const SizedBox(height: Sp.lg),
+                        PrimaryButton(
+                          label: '${l.fightRevive} · ${app.progress.progress.boostCount('revive') > 0 ? '×${app.progress.progress.boostCount('revive')}' : l.rewardAdTag}',
+                          icon: AppIcons.star,
+                          expand: false,
+                          onPressed: _reviveWorking ? null : () => unawaited(_doRevive()),
+                        ),
+                        const SizedBox(height: Sp.md),
+                        GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: _reviveWorking
+                              ? null
+                              : () {
+                                  setState(() => _reviveOffer = false);
+                                  widget.onFinished();
+                                },
+                          child: Padding(
+                            padding: const EdgeInsets.all(Sp.md),
+                            child: Text(l.reviveNo, style: theme.text.callout),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

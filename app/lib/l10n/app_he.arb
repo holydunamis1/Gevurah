@@ -405,5 +405,12 @@
   "settingsBoosts": "בוסטים בחינם",
   "boostsIntro": "צפו בפרסומת קצרה כדי לקבל בוסט. בוסטים שמרוויחים כאן ישמשו בקרב הבא.",
   "boostsWaiting": "הפרסומת נטענת…",
-  "boostsEarned": "הבוסט התקבל"
+  "boostsEarned": "הבוסט התקבל",
+  "fightRevive": "החייאה",
+  "fightHeadStart": "פתיחה מהירה",
+  "fightHeadStartReady": "הפתיחה המהירה מוכנה",
+  "boostsFull": "מלא",
+  "homeBoostsReady": "בוסטים מוכנים: {count}",
+  "reviveTitle": "להמשיך?",
+  "reviveNo": "לא, תודה"
 }

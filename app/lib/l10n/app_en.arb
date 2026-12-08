@@ -1878,5 +1878,38 @@
   "boostsEarned": "Boost earned",
   "@boostsEarned": {
     "description": "Shown once a boost is earned"
+  },
+  "fightRevive": "Revive",
+  "@fightRevive": {
+    "description": "Endurance: rewarded second chance after a knockout"
+  },
+  "fightHeadStart": "Head start",
+  "@fightHeadStart": {
+    "description": "Endurance pre-bout boost"
+  },
+  "fightHeadStartReady": "Head start ready",
+  "@fightHeadStartReady": {
+    "description": "Endurance boost earned"
+  },
+  "boostsFull": "Full",
+  "@boostsFull": {
+    "description": "Boost already held at the cap"
+  },
+  "homeBoostsReady": "Boosts ready: {count}",
+  "@homeBoostsReady": {
+    "description": "Home line: how many boosts the player holds",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviveTitle": "Keep going?",
+  "@reviveTitle": {
+    "description": "Endurance revive question"
+  },
+  "reviveNo": "No thanks",
+  "@reviveNo": {
+    "description": "Declines the revive"
   }
 }

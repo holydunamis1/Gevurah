@@ -405,5 +405,12 @@
   "settingsBoosts": "Bonus gratuits",
   "boostsIntro": "Regardez une courte pub pour gagner un bonus. Les bonus gagnés ici servent lors de votre prochain combat.",
   "boostsWaiting": "Chargement de la pub…",
-  "boostsEarned": "Bonus gagné"
+  "boostsEarned": "Bonus gagné",
+  "fightRevive": "Réanimer",
+  "fightHeadStart": "Départ lancé",
+  "fightHeadStartReady": "Départ lancé prêt",
+  "boostsFull": "Plein",
+  "homeBoostsReady": "Bonus prêts : {count}",
+  "reviveTitle": "Continuer ?",
+  "reviveNo": "Non merci"
 }

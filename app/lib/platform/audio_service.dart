@@ -63,6 +63,20 @@ class FlameAudioDriver implements AudioDriver {
     return _overlapping.contains(name) ? 2 : 1;
   }
 
+  // Loads after start-up (the late sounds) go one at a time with a short gap, so
+  // the knockout never asks the platform audio engine for a dozen players at once.
+  Future<void> _queue = Future<void>.value();
+
+  Future<void> _loadLater(String path) {
+    final Future<void> next = _queue.then((_) async {
+      if (_voices.containsKey(path)) return;
+      await _loadOne(path);
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+    });
+    _queue = next.catchError((Object _) {});
+    return next;
+  }
+
   Future<void> _loadOne(String path) async {
     try {
       if (path.contains('music')) {
@@ -89,6 +103,12 @@ class FlameAudioDriver implements AudioDriver {
   Future<void> load(List<String> paths) async {
     // A few at a time; one that fails or stalls does not stop the others.
     final List<String> todo = paths.where((String p) => !_voices.containsKey(p)).toList();
+    if (_voices.isNotEmpty) {
+      for (final String p in todo) {
+        unawaited(_loadLater(p));
+      }
+      return;
+    }
     for (int i = 0; i < todo.length; i += _batch) {
       await Future.wait<void>(todo.skip(i).take(_batch).map(_loadOne));
     }
@@ -105,7 +125,7 @@ class FlameAudioDriver implements AudioDriver {
       // Not loaded yet: load it now in the background (this first play is
       // skipped; the media-player fallback is what crashed the app natively).
       _loading.add(path);
-      unawaited(_loadOne(path).whenComplete(() => _loading.remove(path)));
+      unawaited(_loadLater(path).whenComplete(() => _loading.remove(path)));
     }
   }
 

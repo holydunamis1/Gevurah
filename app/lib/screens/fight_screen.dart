@@ -531,7 +531,7 @@ class _FightScreenState extends State<FightScreen> {
                   ),
                 ),
               ),
-            FightHint(kind: _preBell ? FightHintKind.none : _hint, tapLabel: l.fightHintTap, blockLabel: l.fightHintBlock),
+            FightHint(kind: (_preBell || _pause != _Pause.none) ? FightHintKind.none : _hint, tapLabel: l.fightHintTap, blockLabel: l.fightHintBlock),
             if (_preBell)
               Positioned(
                 bottom: Sp.lg,

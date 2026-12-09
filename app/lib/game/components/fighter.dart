@@ -7,7 +7,7 @@ import '../../theme/tokens.dart';
 import '../tuning.dart';
 import 'boxer_art.dart';
 
-enum FighterPose { idle, guard, slip, jab, combo, stagger, hit }
+enum FighterPose { idle, guard, slip, jab, combo, stagger, hit, down }
 
 /// The player: a neutral silhouette made of a head, a body and two arms with
 /// gloves. Poses blend over [GameTuning.poseBlendMs]. Facing right; the scene
@@ -44,7 +44,7 @@ class Fighter extends PositionComponent {
     _from = _pose;
     _pose = pose;
     _poseMs = 0;
-    _holdMs = pose == FighterPose.idle ? 0 : (holdMs ?? (pose == FighterPose.stagger ? GameTuning.staggerMs : (pose == FighterPose.hit ? GameTuning.hitMs : GameTuning.poseHoldMs)));
+    _holdMs = pose == FighterPose.idle ? 0 : pose == FighterPose.down ? double.infinity : (holdMs ?? (pose == FighterPose.stagger ? GameTuning.staggerMs : (pose == FighterPose.hit ? GameTuning.hitMs : GameTuning.poseHoldMs)));
   }
 
   @override
@@ -67,6 +67,7 @@ class Fighter extends PositionComponent {
     FighterPose.combo: <double>[0.12, 0.64, -0.02, 0.50, 0.02],
     FighterPose.stagger: <double>[-0.12, -0.05, 0.16, -0.10, 0.20],
     FighterPose.hit: <double>[-0.20, 0.02, 0.16, -0.04, 0.18],
+    FighterPose.down: <double>[-0.12, -0.05, 0.16, -0.10, 0.20],
   };
 
   List<double> _lerp() {
@@ -88,6 +89,7 @@ class Fighter extends PositionComponent {
     FighterPose.combo: 0.34,
     FighterPose.stagger: -0.10,
     FighterPose.hit: -0.14,
+    FighterPose.down: -0.10,
   };
 
   /// The player: big, broad and muscular, in red gloves and gold trunks.
@@ -115,7 +117,7 @@ class Fighter extends PositionComponent {
     BoxerArt.paint(
       canvas,
       look,
-      BoxerPose(lean: s[0], frontX: s[1], frontY: s[2], backX: s[3], backY: s[4], step: step, hurt: _pose == FighterPose.stagger || _pose == FighterPose.hit, bob: bob),
+      BoxerPose(lean: s[0], frontX: s[1], frontY: s[2], backX: s[3], backY: s[4], step: step, hurt: _pose == FighterPose.stagger || _pose == FighterPose.hit || _pose == FighterPose.down, bob: bob),
       h,
     );
     canvas.restore();

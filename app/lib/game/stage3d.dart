@@ -84,6 +84,7 @@ class _Stage3dState extends State<Stage3d> {
   bool _rootAdded = false;
   _Actor? _player;
   _Actor? _foe;
+  DateTime? _playerSettleAt;
   String? _error;
   late final CharacterSpec _spec = CharacterSpec.forId(widget.game.struggleId);
 
@@ -245,6 +246,11 @@ class _Stage3dState extends State<Stage3d> {
     final double cy = size.y / 2;
 
     // Player.
+    final DateTime? settle = _playerSettleAt;
+    if (settle != null && fighter.pose == FighterPose.idle && DateTime.now().isAfter(settle)) {
+      _playerSettleAt = null;
+      pa.play('idle', loop: true);
+    }
     if (widget.game.fightWorld.victory) {
       if (pa.current != 'cheer') {
         pa.current = 'cheer';
@@ -253,9 +259,16 @@ class _Stage3dState extends State<Stage3d> {
       }
     } else if (pa.count != fighter.showCount) {
       pa.count = fighter.showCount;
+      final bool wasDown = pa.current == 'dying';
       switch (fighter.pose) {
         case FighterPose.idle:
-          pa.play('idle', loop: true);
+          if (wasDown) {
+            // The get-up is the fall run backwards, then he settles into his stance.
+            pa.playReversed('dying', GameTuning.riseMs / 1000);
+            _playerSettleAt = DateTime.now().add(Duration(milliseconds: GameTuning.riseMs.round()));
+          } else {
+            pa.play('idle', loop: true);
+          }
         case FighterPose.guard:
           pa.play('block', loop: true, speed: 1.5);
         case FighterPose.slip:
@@ -268,6 +281,8 @@ class _Stage3dState extends State<Stage3d> {
           pa.play('stunned', speed: 1.3);
         case FighterPose.hit:
           pa.play('face_hit', speed: 1.5);
+        case FighterPose.down:
+          pa.play('dying', speed: 1.6);
       }
     }
     pa.node.localTransform = vm.Matrix4.identity()

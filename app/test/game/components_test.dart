@@ -70,6 +70,15 @@ void main() {
       expect(f.pose, FighterPose.idle);
     });
 
+    test('a boxer who is down stays down until the fight resumes', () {
+      final Fighter f = Fighter(palette: pal)..size = Vector2(100, 200);
+      f.show(FighterPose.down);
+      f.update(60);
+      expect(f.pose, FighterPose.down);
+      f.show(FighterPose.idle);
+      expect(f.pose, FighterPose.idle);
+    });
+
     test('the glove positions move between idle and jab', () {
       final Fighter f = Fighter(palette: pal)..size = Vector2(100, 200);
       final List<double> idle = f.shape;

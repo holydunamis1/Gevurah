@@ -278,7 +278,9 @@ class FightWorld extends PositionComponent {
       _later(GameTuning.lungeMs + 100 + GameTuning.defeatLiftMs, shadow.rise);
     }
     if (v.state.phase == FightPhase.tenCount || (v.finished && !v.won)) {
-      fighter.show(FighterPose.stagger);
+      if (fighter.pose != FighterPose.down) {
+        fighter.show(FighterPose.down);
+      }
     }
     if (v.finished && v.won) {
       _later(GameTuning.lungeMs + 100, _knockOutFx);

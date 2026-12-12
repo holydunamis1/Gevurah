@@ -237,11 +237,11 @@ class FightWorld extends PositionComponent {
     if (v.finished && v.won && !_ended) {
       _ended = true;
       _later(GameTuning.lungeMs + 100, _knockOutFx);
-      _later(GameTuning.lungeMs + 100 + GameTuning.starsMs * 0.6, shadow.dissolve);
+      _later(GameTuning.lungeMs + 100 + GameTuning.koLieMs, shadow.dissolve);
     } else if (v.state.struggleRises > _lastRises) {
       _lastRises = v.state.struggleRises;
       _later(GameTuning.lungeMs + 100, _knockOutFx);
-      _later(GameTuning.lungeMs + 100 + GameTuning.defeatLiftMs, shadow.rise);
+      _later(GameTuning.lungeMs + 100 + GameTuning.riseLieMs, shadow.rise);
     }
   }
 
@@ -275,7 +275,7 @@ class FightWorld extends PositionComponent {
     if (v.state.struggleRises > _lastRises) {
       _lastRises = v.state.struggleRises;
       _later(GameTuning.lungeMs + 100, _knockOutFx);
-      _later(GameTuning.lungeMs + 100 + GameTuning.defeatLiftMs, shadow.rise);
+      _later(GameTuning.lungeMs + 100 + GameTuning.riseLieMs, shadow.rise);
     }
     if (v.state.phase == FightPhase.tenCount || (v.finished && !v.won)) {
       if (fighter.pose != FighterPose.down) {
@@ -284,7 +284,7 @@ class FightWorld extends PositionComponent {
     }
     if (v.finished && v.won) {
       _later(GameTuning.lungeMs + 100, _knockOutFx);
-      _later(GameTuning.lungeMs + 100 + GameTuning.starsMs * 0.6, shadow.dissolve);
+      _later(GameTuning.lungeMs + 100 + GameTuning.koLieMs, shadow.dissolve);
     }
   }
 

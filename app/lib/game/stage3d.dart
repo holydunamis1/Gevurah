@@ -85,6 +85,8 @@ class _Stage3dState extends State<Stage3d> {
   _Actor? _player;
   _Actor? _foe;
   DateTime? _playerSettleAt;
+  DateTime? _playerPunchAt;
+  DateTime? _foeLungeAt;
   String? _error;
   late final CharacterSpec _spec = CharacterSpec.forId(widget.game.struggleId);
 
@@ -172,6 +174,27 @@ class _Stage3dState extends State<Stage3d> {
   static const double _hookPeak = 1.13;
   static const double _punchLead = 0.20;
   static const double _punchSpeed = 1.8;
+
+  /// Boxers fight at glove range: each steps in from the base spacing, and a
+  /// punch carries its owner forward so the glove lands on the other's face.
+  static const double _closeIn = 0.42;
+  static const double _lungeReach = 0.42;
+
+  /// 0 to 1: a punch thrown [since] ago, peaking at [peak] seconds.
+  static double _bump(DateTime? since, double peak) {
+    if (since == null) {
+      return 0;
+    }
+    final double t = DateTime.now().difference(since).inMicroseconds / 1e6;
+    if (t < 0) {
+      return 0;
+    }
+    if (t < peak) {
+      final double u = t / peak;
+      return u * u * (3 - 2 * u);
+    }
+    return math.max(0.0, 1 - (t - peak) / 0.28);
+  }
   final Node _ringRoot = Node();
   Size _ringFor = Size.zero;
 
@@ -263,8 +286,10 @@ class _Stage3dState extends State<Stage3d> {
         case FighterPose.slip:
           pa.play('block', speed: 1.6);
         case FighterPose.jab:
+          _playerPunchAt = DateTime.now();
           pa.play('cross', speed: _punchSpeed, from: _crossPeak - _punchLead);
         case FighterPose.combo:
+          _playerPunchAt = DateTime.now();
           pa.play('hook', speed: _punchSpeed, from: _hookPeak - _punchLead);
         case FighterPose.stagger:
           pa.play('stunned', speed: 1.3);
@@ -275,7 +300,7 @@ class _Stage3dState extends State<Stage3d> {
       }
     }
     pa.node.localTransform = vm.Matrix4.identity()
-      ..translateByVector3(vm.Vector3((fighter.position.x - cx) * s, (cy - fighter.position.y) * s, 0))
+      ..translateByVector3(vm.Vector3((fighter.position.x - cx) * s + _closeIn + _lungeReach * _bump(_playerPunchAt, _punchLead / _punchSpeed), (cy - fighter.position.y) * s, 0))
       ..rotateY(_faceRight)
       ..scaleByVector3(vm.Vector3.all(_charScale));
 
@@ -292,6 +317,7 @@ class _Stage3dState extends State<Stage3d> {
         case ShadowState.tell:
           break;
         case ShadowState.lunge:
+          _foeLungeAt = DateTime.now();
           fa.play('cross', speed: 0.12 / (GameTuning.lungeMs / 2000), from: _crossPeak - 0.12);
         case ShadowState.flinch:
           fa.play('face_hit', speed: 1.4);
@@ -305,9 +331,10 @@ class _Stage3dState extends State<Stage3d> {
     }
     final (double sx, double sy) = _kindScale(_spec.kind);
     final double k = _spec.size * _charScale;
-    final double fade = shadow.opacity;
+    // A beaten foe stays on the canvas for the count rather than fading out.
+    const double fade = 1.0;
     fa.node.localTransform = vm.Matrix4.identity()
-      ..translateByVector3(vm.Vector3((shadow.position.x - cx) * s, (cy - shadow.position.y) * s - (1 - fade) * 0.6, 0))
+      ..translateByVector3(vm.Vector3((shadow.position.x - cx) * s - _closeIn - _lungeReach * _bump(_foeLungeAt, 0.09), (cy - shadow.position.y) * s, 0))
       ..rotateY(-_faceRight)
       ..scaleByVector3(vm.Vector3(sx * k * fade, sy * k * fade, sx * k * fade));
   }

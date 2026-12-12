@@ -98,6 +98,12 @@ abstract final class GameTuning {
   static const double impactMs = 280;
   static const double starsMs = 700;
   static const double defeatLiftMs = 600;
+
+  /// How long a knocked-out foe lies on the canvas before the bout ends.
+  static const double koLieMs = 3600;
+
+  /// How long a foe who will get back up lies there first.
+  static const double riseLieMs = 1700;
   static const double riseMs = 500;
 
   /// With Reduce Motion, effects become a flash of this length with no movement.

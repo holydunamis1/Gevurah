@@ -25,8 +25,9 @@ class PlayerState {
   /// The state at the start of a bout with a reward applied: [extraBreath]
   /// more Breath charges and [extraStamina] more Stamina, which also raises the
   /// Stamina cap for the whole bout.
+  // Test builds only (dart-define PLAYER_RESOLVE): start with little Resolve so a knock-down is quick to reach.
   const PlayerState.boosted({int extraBreath = 0, int extraStamina = 0})
-      : resolve = maxResolve,
+      : resolve = int.fromEnvironment('PLAYER_RESOLVE', defaultValue: maxResolve),
         stamina = maxStamina + extraStamina,
         downs = 0,
         breathCharges = breathPerRound + extraBreath,

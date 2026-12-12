@@ -107,6 +107,7 @@ class _FightScreenState extends State<FightScreen> {
   String? _endBanner;
   int _endCount = 0;
   Timer? _endTimer;
+  Timer? _downTimer;
 
   void _endSequence() {
     final FightView? v = _app?.fight.value;
@@ -368,7 +369,13 @@ class _FightScreenState extends State<FightScreen> {
           case PauseReason.corner:
             setState(() => _pause = _Pause.corner);
           case PauseReason.tenCount:
-            setState(() => _pause = _Pause.tenCount);
+            // He falls in view first; the count panel opens once he is down.
+            _downTimer?.cancel();
+            _downTimer = Timer(const Duration(milliseconds: GameTuning.downViewMs), () {
+              if (mounted) {
+                setState(() => _pause = _Pause.tenCount);
+              }
+            });
           case PauseReason.finished:
             if (widget.lesson == null && _app != null && _canOfferRevive(_app!)) {
               setState(() => _reviveOffer = true);
@@ -676,6 +683,7 @@ class _FightScreenState extends State<FightScreen> {
     _bellTimer?.cancel();
     _prepTimer?.cancel();
     _endTimer?.cancel();
+    _downTimer?.cancel();
     final AppProviders? appRef = _app;
     if (appRef != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => appRef.immersive.value = false);

@@ -1,0 +1,8 @@
+Starting: Intent { cmp=com.zdmgold.gevurah/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.zdmgold.gevurah/.MainActivity
+TotalTime: 3770
+WaitTime: 3777
+Complete
+screen 320 x 640

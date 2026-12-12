@@ -1,0 +1,31 @@
+12-12 03:31:38.618  2930  2930 I flutter : GevurahResult: finish -> ok
+12-12 03:31:38.730  2930  3868 I Ads     : This request is sent from a test device.
+12-12 03:31:38.751  2882  2882 W binder:2882_6: type=1400 audit(0.0:22): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-12 03:31:38.759  2882  4626 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-12 03:31:38.759  2882  2882 W binder:2882_6: type=1400 audit(0.0:23): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-12 03:31:38.764  2882  4626 W libc    : Access denied finding property "service.adb.tls.port"
+12-12 03:31:38.767  2930  3098 D EGL_emulation: app_time_stats: avg=190.92ms min=17.78ms max=595.65ms count=6
+12-12 03:31:38.823  2882  4626 W SystemServiceRegistry: No service published for: persistent_data_block
+12-12 03:31:38.865  1102  1102 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=224.0, y[0]=320.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=163500, downTime=163500, deviceId=-1, source=0x1002, displayId=0, eventId=-1051775934 }
+12-12 03:31:38.871  1102  1102 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=224.0, y[0]=320.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=163500, downTime=163500, deviceId=-1, source=0x1002, displayId=0, eventId=-789109223 }
+12-12 03:31:38.926   518   826 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10192; state: DISABLED
+12-12 03:31:38.926   518   826 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10192; state: DISABLED
+12-12 03:31:38.926   518   826 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10192; state: DISABLED
+12-12 03:31:38.927   518   826 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10192; state: DISABLED
+12-12 03:31:38.927   518   826 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10192; state: DISABLED
+12-12 03:31:38.927   518   826 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10192; state: DISABLED
+12-12 03:31:38.927   518   826 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10192; state: DISABLED
+12-12 03:31:38.927   518   826 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10192; state: DISABLED
+12-12 03:31:38.927   518   826 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10192; state: DISABLED
+12-12 03:31:38.927   518   826 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10192; state: DISABLED
+12-12 03:31:38.927   518   826 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10192; state: DISABLED
+12-12 03:31:38.927   518   826 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10192; state: DISABLED
+12-12 03:31:38.927   518   826 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10192; state: DISABLED
+12-12 03:31:38.927   518   826 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10192; state: DISABLED
+12-12 03:31:38.928   518   826 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10192; state: DISABLED
+12-12 03:31:38.928   518   826 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10192; state: DISABLED
+12-12 03:31:38.931   518   826 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10192; state: ENABLED
+12-12 03:31:38.937  2882  2906 W SystemServiceRegistry: No service published for: persistent_data_block
+12-12 03:31:38.945   518   826 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10192; state: DISABLED
+12-12 03:31:38.945   518   826 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10192; state: DISABLED
+12-12 03:31:38.971   518   826 E Transition: Trying to add a ready-group twice: Display{#0 state=ON size=320x640 ROTATION_0}

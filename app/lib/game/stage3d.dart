@@ -177,8 +177,8 @@ class _Stage3dState extends State<Stage3d> {
 
   /// Boxers fight at glove range: each steps in from the base spacing, and a
   /// punch carries its owner forward so the glove lands on the other's face.
-  static const double _closeIn = 0.42;
-  static const double _lungeReach = 0.42;
+  static const double _closeIn = 0.36;
+  static const double _lungeReach = 0.24;
 
   /// 0 to 1: a punch thrown [since] ago, peaking at [peak] seconds.
   static double _bump(DateTime? since, double peak) {

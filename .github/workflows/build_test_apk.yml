@@ -36,7 +36,7 @@ jobs:
           set -e
           flutter pub get --enforce-lockfile
           flutter gen-l10n
-          flutter build apk --release --dart-define=PROTO_3D=true
+          flutter build apk --release --target-platform android-arm64 --dart-define=PROTO_3D=true
 
       - name: Keep the APK on this run page
         uses: actions/upload-artifact@v4

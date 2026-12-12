@@ -27,7 +27,7 @@ class PlayerState {
   /// Stamina cap for the whole bout.
   // Test builds only (dart-define PLAYER_RESOLVE): start with little Resolve so a knock-down is quick to reach.
   const PlayerState.boosted({int extraBreath = 0, int extraStamina = 0})
-      : resolve = int.fromEnvironment('PLAYER_RESOLVE', defaultValue: maxResolve),
+      : resolve = const int.fromEnvironment('PLAYER_RESOLVE', defaultValue: maxResolve),
         stamina = maxStamina + extraStamina,
         downs = 0,
         breathCharges = breathPerRound + extraBreath,

@@ -1,7 +1,6 @@
 3D assets (Creative Commons Attribution 4.0, http://creativecommons.org/licenses/by/4.0/)
 
-"Boxing Character - Handpainted" (https://skfb.ly/pKoJM) by Tishkok.
-  Modified: re-rigged by Mixamo; Mixamo boxing animations added; texture reduced; face texture retouched (teeth closed, brow softened); stance and guard reposed (knees straighter, fists at the chin, torso upright); skin lightened.
+"Y Bot" character and boxing animations: Adobe Mixamo (Y Bot modified: trunks, boxing gloves, face and hair added).
 "Professional Boxing Ring Arena" (https://skfb.ly/oMVZX) by Inditrion Dradnon.
   Modified: arena shell and near ropes removed, rescaled, re-centred.
 Animations: Adobe Mixamo.

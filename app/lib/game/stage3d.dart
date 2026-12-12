@@ -103,7 +103,6 @@ class _Stage3dState extends State<Stage3d> {
       _backdropModel = await loadScene('assets/3d/backdrop.glb');
       _scene.environmentIntensity = 1.6;
       _scene.exposure = 1.15;
-      _paintOriginal(p);
       _tint(f, _spec.body, _spec.accent, _spec.belly);
       _scene
         ..add(p)
@@ -126,44 +125,34 @@ class _Stage3dState extends State<Stage3d> {
 
   static vm.Vector4 _v4(Color c) => vm.Vector4(_lin(c.r), _lin(c.g), _lin(c.b), 1);
 
-  /// The player keeps the model's own hand-painted colours: every part uses
-  /// the original texture (the fourth part already does), untinted.
-  static void _paintOriginal(Node root) {
-    for (final Node n in root.meshNodes) {
-      final Mesh? mesh = n.mesh;
-      if (mesh == null || mesh.primitives.length < 4) {
-        continue;
-      }
-      final Material original = mesh.primitives[3].material;
-      if (original is! PhysicallyBasedMaterial) {
-        continue;
-      }
-      for (int i = 0; i < 3; i++) {
-        mesh.primitives[i].material = PhysicallyBasedMaterial(baseColorTexture: original.baseColorTexture)
-          ..metallicFactor = 0.02
-          ..roughnessFactor = 0.8;
-      }
-    }
-  }
-
-  /// The boxer's mesh has four parts, in this order: skin, trunks, gloves and
-  /// details (hair, eyes, boots) which keep their painted colours. The first
-  /// three share a neutral grey texture that is tinted here.
+  /// The model's skin, trunks and gloves are plain colours (no texture); a
+  /// foe gets its own colours by matching each part's base colour.
   static void _tint(Node root, Color skin, Color trunks, Color gloves) {
-    final List<Color> colours = <Color>[skin, trunks, gloves];
+    final List<(vm.Vector4, Color)> map = <(vm.Vector4, Color)>[
+      (vm.Vector4(0xb8 / 255, 0x76 / 255, 0x4a / 255, 1), skin),
+      (vm.Vector4(0xe0 / 255, 0xb0 / 255, 0x20 / 255, 1), trunks),
+      (vm.Vector4(0xc0 / 255, 0x18 / 255, 0x18 / 255, 1), gloves),
+    ];
     for (final Node n in root.meshNodes) {
       final Mesh? mesh = n.mesh;
       if (mesh == null) {
         continue;
       }
-      for (int i = 0; i < mesh.primitives.length && i < colours.length; i++) {
-        final Material m = mesh.primitives[i].material;
-        if (m is PhysicallyBasedMaterial) {
-          // A fresh material per boxer, so tinting one never recolours the other.
-          mesh.primitives[i].material = PhysicallyBasedMaterial(baseColorTexture: m.baseColorTexture)
-            ..baseColorFactor = _v4(colours[i])
-            ..metallicFactor = 0.02
-            ..roughnessFactor = 0.8;
+      for (final MeshPrimitive prim in mesh.primitives) {
+        final Material m = prim.material;
+        if (m is! PhysicallyBasedMaterial) {
+          continue;
+        }
+        for (final (vm.Vector4 key, Color colour) in map) {
+          final vm.Vector4 d = m.baseColorFactor - key;
+          if (d.x.abs() + d.y.abs() + d.z.abs() < 0.03) {
+            // A fresh material per boxer, so tinting one never recolours the other.
+            prim.material = PhysicallyBasedMaterial()
+              ..baseColorFactor = _v4(colour)
+              ..metallicFactor = 0.02
+              ..roughnessFactor = 0.7;
+            break;
+          }
         }
       }
     }
@@ -179,8 +168,8 @@ class _Stage3dState extends State<Stage3d> {
 
   /// Seconds into each Mixamo clip at which the glove is fully out (measured
   /// from the hand's reach), and how long before that a punch starts playing.
-  static const double _crossPeak = 0.93;
-  static const double _hookPeak = 1.17;
+  static const double _crossPeak = 0.51;
+  static const double _hookPeak = 1.13;
   static const double _punchLead = 0.20;
   static const double _punchSpeed = 1.8;
   final Node _ringRoot = Node();
@@ -254,7 +243,7 @@ class _Stage3dState extends State<Stage3d> {
     if (widget.game.fightWorld.victory) {
       if (pa.current != 'cheer') {
         pa.current = 'cheer';
-        pa.play('uppercut_jab', from: 1.0);
+        pa.play('uppercut_jab', from: 0.3);
         pa.current = 'cheer';
       }
     } else if (pa.count != fighter.showCount) {

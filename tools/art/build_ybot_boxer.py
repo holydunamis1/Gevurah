@@ -1,6 +1,6 @@
 """Turn Mixamo's Y Bot into a boxer: trunks and skin colours by body region, boxing gloves on the hands.
 Blender (bpy). Usage: python3 build_ybot_boxer.py Y_Bot.fbx out.glb [trunks_hex] [glove_hex] [skin_hex]"""
-import bpy, sys, math, mathutils
+import bpy, sys, math, mathutils, os
 src, dst = sys.argv[-5], sys.argv[-4]
 def rgb(h):
     h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (1,)
@@ -10,6 +10,14 @@ bpy.ops.import_scene.fbx(filepath=src)
 arm = [o for o in bpy.data.objects if o.type == 'ARMATURE'][0]
 body = bpy.data.objects['Alpha_Surface']
 joints = bpy.data.objects['Alpha_Joints']
+# Lighter mesh for phones: the fighter is small on screen.
+RATIO = float(os.environ.get('DECIMATE', '0.2'))
+for ob in (body, joints):
+    bpy.context.view_layer.objects.active = ob
+    md = ob.modifiers.new('Decim', 'DECIMATE'); md.ratio = RATIO
+    bpy.ops.object.modifier_move_to_index(modifier='Decim', index=0)
+    bpy.ops.object.modifier_apply(modifier='Decim')
+    print('TRIS', ob.name, len(ob.data.polygons))
 def mat(name, col, rough=0.55):
     m = bpy.data.materials.new(name); m.use_nodes = True
     b = m.node_tree.nodes['Principled BSDF']
@@ -60,7 +68,7 @@ hx0, hx1 = min(v.x for v in hv), max(v.x for v in hv); hy0 = min(v.y for v in hv
 hz0, hz1 = min(v.z for v in hv), max(v.z for v in hv); hh = hz1 - hz0; cx = (hx0 + hx1) / 2; cy = (hy0 + hy1) / 2
 print('HEAD', hx0, hx1, hy0, hy1, hz0, hz1)
 def part(name, kind, loc, sc, m, rot=(0, 0, 0)):
-    if kind == 'sphere': bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=10, location=loc, radius=1)
+    if kind == 'sphere': bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, location=loc, radius=1)
     else: bpy.ops.mesh.primitive_cube_add(location=loc, size=1)
     o = bpy.context.active_object; o.name = name; o.scale = sc; o.rotation_euler = rot
     bpy.ops.object.transform_apply(scale=True, rotation=True)

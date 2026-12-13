@@ -148,7 +148,9 @@ class FightProvider extends ValueNotifier<FightView?> {
     // The boxer's level counts everywhere except the Daily Bout and Training.
     final bool levelCounts = requested.mode != FightMode.daily && requested.mode != FightMode.training;
     final FightConfig config = levelCounts && requested.level == 1 ? requested.copyWith(level: ProfileRules.levelFor(progress.progress.xp)) : requested;
-    final StruggleDef? def = StruggleCatalog.byId(config.struggleId);
+    // Test builds only (dart-define FIGHT_STRUGGLE): fight this opponent whatever was picked.
+    const String forced = String.fromEnvironment('FIGHT_STRUGGLE');
+    final StruggleDef? def = StruggleCatalog.byId(forced.isEmpty ? config.struggleId : forced);
     if (def == null) {
       value = null;
       return false;

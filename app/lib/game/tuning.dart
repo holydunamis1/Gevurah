@@ -106,8 +106,8 @@ abstract final class GameTuning {
   static const double riseLieMs = 1700;
 
   /// How long the player is seen falling before the count panel opens.
-  static const int downViewMs = 1500;
-  static const double riseMs = 500;
+  static const int downViewMs = 1300;
+  static const double riseMs = 900;
 
   /// With Reduce Motion, effects become a flash of this length with no movement.
   static const double reducedFlashMs = 200;

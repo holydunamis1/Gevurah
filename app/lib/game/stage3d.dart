@@ -34,6 +34,10 @@ class Stage3d extends StatefulWidget {
   State<Stage3d> createState() => _Stage3dState();
 }
 
+/// In the 'dying' clip he is standing until about 1.2 s and flat on the floor from 2.8 s.
+const double _fallFrom = 1.2;
+const double _floorAt = 2.8;
+
 class _Actor {
   _Actor(this.node);
 
@@ -66,8 +70,9 @@ class _Actor {
   /// Plays [name] backwards from its last frame so that it takes [seconds]
   /// (the fall run in reverse is the get-up).
   void playReversed(String name, double seconds) {
-    final double end = node.findAnimationByName(name)!.endTime;
-    play(name, speed: -end / seconds, from: end);
+    // The fall is on the floor from [_floorAt]; the get-up runs back to [_fallFrom].
+    final double end = math.min(_floorAt, node.findAnimationByName(name)!.endTime);
+    play(name, speed: -(end - _fallFrom) / seconds, from: end);
   }
 
   void scrub(String name, double time) {
@@ -174,6 +179,7 @@ class _Stage3dState extends State<Stage3d> {
   static const double _hookPeak = 1.13;
   static const double _punchLead = 0.20;
   static const double _punchSpeed = 1.8;
+
 
   /// Boxers fight at glove range: each steps in from the base spacing, and a
   /// punch carries its owner forward so the glove lands on the other's face.
@@ -296,7 +302,7 @@ class _Stage3dState extends State<Stage3d> {
         case FighterPose.hit:
           pa.play('face_hit', speed: 1.5);
         case FighterPose.down:
-          pa.play('dying', speed: 1.6);
+          pa.play('dying', speed: 1.6, from: _fallFrom);
       }
     }
     pa.node.localTransform = vm.Matrix4.identity()
@@ -322,7 +328,7 @@ class _Stage3dState extends State<Stage3d> {
         case ShadowState.flinch:
           fa.play('face_hit', speed: 1.4);
         case ShadowState.down:
-          fa.play('dying', speed: 1.6);
+          fa.play('dying', speed: 1.6, from: _fallFrom);
         case ShadowState.dissolve:
           break;
         case ShadowState.rise:

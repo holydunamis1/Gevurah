@@ -152,6 +152,19 @@ class AdService implements AdsPort {
   bool _initialized = false;
   bool _interstitialReady = false;
   bool _rewardedReady = false;
+  DateTime? _interstitialLoadedAt;
+  DateTime? _rewardedLoadedAt;
+  int _interstitialFails = 0;
+  int _rewardedFails = 0;
+
+  /// The ad SDK drops a loaded ad after an hour; an older one is not offered.
+  static const Duration adLife = Duration(minutes: 50);
+
+  /// A failed load is tried again after 20 s, then 60 s, then 3 min, then it
+  /// waits for the next natural request.
+  static const List<Duration> retryAfter = <Duration>[Duration(seconds: 20), Duration(seconds: 60), Duration(minutes: 3)];
+
+  bool _fresh(DateTime? at) => at != null && clock.now().difference(at) < adLife;
 
   @override
   Future<void> initialize() async {
@@ -169,10 +182,10 @@ class AdService implements AdsPort {
   bool get _interstitialAllowed => canRequestAds() && !adsRemoved();
 
   @override
-  bool get interstitialReady => _interstitialReady;
+  bool get interstitialReady => _interstitialReady && _fresh(_interstitialLoadedAt);
 
   @override
-  bool get rewardedReady => _rewardedReady;
+  bool get rewardedReady => _rewardedReady && _fresh(_rewardedLoadedAt);
 
   @override
   Future<void> loadInterstitial() async {
@@ -185,6 +198,12 @@ class AdService implements AdsPort {
     }
     try {
       _interstitialReady = await driver.loadInterstitial(unitIds.interstitial);
+      if (_interstitialReady) {
+        _interstitialLoadedAt = clock.now();
+        _interstitialFails = 0;
+      } else {
+        _retry(_interstitialFails++, loadInterstitial);
+      }
     } on Object catch (e) {
       _interstitialReady = false;
       log?.log(LogLevel.warning, 'Interstitial failed to load', error: e);
@@ -193,7 +212,7 @@ class AdService implements AdsPort {
 
   @override
   Future<bool> showInterstitial() async {
-    if (!_interstitialReady || !_interstitialAllowed) {
+    if (!interstitialReady || !_interstitialAllowed) {
       return false;
     }
     final DateTime now = clock.now();
@@ -226,15 +245,34 @@ class AdService implements AdsPort {
     }
     try {
       _rewardedReady = await driver.loadRewarded(unitIds.rewarded);
+      if (_rewardedReady) {
+        _rewardedLoadedAt = clock.now();
+        _rewardedFails = 0;
+      } else {
+        _retry(_rewardedFails++, loadRewarded);
+      }
     } on Object catch (e) {
       _rewardedReady = false;
       log?.log(LogLevel.warning, 'Rewarded ad failed to load', error: e);
     }
   }
 
+  void _retry(int failed, Future<void> Function() load) {
+    if (failed >= retryAfter.length) {
+      return;
+    }
+    unawaited(Future<void>.delayed(retryAfter[failed], () async {
+      try {
+        await load();
+      } on Object {
+        // No ad is not an error.
+      }
+    }));
+  }
+
   @override
   Future<bool> showRewarded() async {
-    if (!_rewardedReady || !canRequestAds()) {
+    if (!rewardedReady || !canRequestAds()) {
       return false;
     }
     _rewardedReady = false;

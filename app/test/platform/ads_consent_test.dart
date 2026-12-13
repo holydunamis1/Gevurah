@@ -206,6 +206,17 @@ void main() {
       expect(s.rewardedReady, false);
     });
 
+    test('a loaded ad older than the SDK allows is not offered', () async {
+      final AdService s = make();
+      await s.loadRewarded();
+      await s.loadInterstitial();
+      expect(s.rewardedReady, true);
+      clock.current = clock.current.add(const Duration(minutes: 51));
+      expect(s.rewardedReady, false);
+      expect(s.interstitialReady, false);
+      expect(await s.showRewarded(), false);
+    });
+
     test('the SDK starts once, after consent', () async {
       final AdService s = make();
       await s.loadInterstitial();

@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../providers/app_providers.dart';
 import '../../providers/app_scope.dart';
 import '../../providers/rewards_provider.dart';
 import '../../theme/app_theme.dart';
@@ -34,6 +37,29 @@ class _RewardOfferState extends State<RewardOffer> {
   bool _working = false;
   RewardResult? _last;
   bool _earned = false;
+  Timer? _wait;
+
+  @override
+  void initState() {
+    super.initState();
+    // While no ad is loaded the row says so, and flips to ready by itself.
+    _wait = Timer.periodic(const Duration(seconds: 1), (Timer _) {
+      if (!mounted) {
+        return;
+      }
+      final AppProviders app = AppScope.of(context);
+      if (!app.rewards.offered && app.ads.rewardedAllowed) {
+        app.ads.preloadRewarded();
+        setState(() {});
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _wait?.cancel();
+    super.dispose();
+  }
 
   Future<void> _tap() async {
     if (_working) {
@@ -73,8 +99,15 @@ class _RewardOfferState extends State<RewardOffer> {
         child: Text(widget.doneLabel!, style: theme.text.callout),
       );
     }
-    if (!widget.enabled || (!rewards.offered && _last == null && !_working)) {
+    if (!widget.enabled) {
       return const SizedBox.shrink();
+    }
+    if (!rewards.offered && _last == null && !_working) {
+      // Ads off or no consent: nothing to show. Otherwise the ad is on its way.
+      if (!AppScope.of(context).ads.rewardedAllowed) {
+        return const SizedBox.shrink();
+      }
+      return AppRow(label: widget.label, leadingIcon: widget.icon, value: l.boostsWaiting, showChevron: false);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -141,14 +141,21 @@ class _OpponentCardScreenState extends State<OpponentCardScreen> {
               // A boost banked here is ready to use on the ring screen. Not in Daily (the same
               // bout for everyone) and not before the player's first bout.
               if (mode != FightMode.daily && app.progress.value.progress.bouts.isNotEmpty)
-                RewardOffer(
-                  label: l.fightSecondWind,
-                  icon: AppIcons.guard,
-                  run: app.rewards.watch,
-                  onEarned: () => unawaited(app.progress.addBoost('wind')),
-                  doneLabel: l.boostsEarned,
-                  enabled: app.progress.value.progress.boostCount('wind') < ProfileRules.boostCap,
-                ),
+                for (final (String, String, IconData) b in <(String, String, IconData)>[
+                  ('wind', l.fightSecondWind, AppIcons.guard),
+                  ('glove', l.fightGloveTrial, AppIcons.fight),
+                  ('star', l.fightStarChance, AppIcons.star),
+                  ('head', l.fightHeadStart, AppIcons.endurance),
+                ])
+                  RewardOffer(
+                    key: ValueKey<String>('offer-${b.$1}'),
+                    label: b.$2,
+                    icon: b.$3,
+                    run: app.rewards.watch,
+                    onEarned: () => unawaited(app.progress.addBoost(b.$1)),
+                    doneLabel: l.boostsEarned,
+                    enabled: app.progress.value.progress.boostCount(b.$1) < ProfileRules.boostCap,
+                  ),
                   ],
                 ),
               ),

@@ -140,7 +140,7 @@ class AdService implements AdsPort {
   final LogPort? log;
   final Duration gap;
 
-  /// Kept for callers that still pass it; interstitials now start from the first bout.
+  /// The very first session shows no interstitial (rewarded ads, the player's choice, stay available).
   final bool firstSession;
 
   /// Called with the time each interstitial is shown, so the caller can keep it
@@ -179,7 +179,7 @@ class AdService implements AdsPort {
     }
   }
 
-  bool get _interstitialAllowed => canRequestAds() && !adsRemoved();
+  bool get _interstitialAllowed => canRequestAds() && !adsRemoved() && !firstSession;
 
   @override
   bool get interstitialReady => _interstitialReady && _fresh(_interstitialLoadedAt);

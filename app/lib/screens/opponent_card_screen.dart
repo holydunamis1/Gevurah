@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../core/catalog/card_catalog.dart';
 import '../core/catalog/struggle_catalog.dart';
+import '../core/logic/profile_rules.dart';
 import '../core/logic/progression_rules.dart';
 import '../core/models/daily_challenge.dart';
 import '../core/models/fight_config.dart';
@@ -21,6 +24,7 @@ import '../widgets/primary_button.dart';
 import '../widgets/screen_frame.dart';
 import '../widgets/section_header.dart';
 import 'parts/app_ad_slot.dart';
+import 'parts/reward_offer.dart';
 import 'parts/verse_block.dart';
 
 /// Who the player is about to face: its name, its tell, a verse, and the
@@ -55,6 +59,26 @@ class OpponentCardScreen extends StatefulWidget {
 }
 
 class _OpponentCardScreenState extends State<OpponentCardScreen> {
+  Timer? _adTick;
+
+  @override
+  void initState() {
+    super.initState();
+    // Keep a rewarded ad loading so the boost offer is there when the player looks.
+    _adTick = Timer.periodic(const Duration(seconds: 1), (Timer _) {
+      if (mounted) {
+        AppScope.of(context).ads.preloadRewarded();
+        setState(() {});
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _adTick?.cancel();
+    super.dispose();
+  }
+
   String get struggleId => widget.struggleId;
   FightMode get mode => widget.mode;
 
@@ -114,6 +138,17 @@ class _OpponentCardScreenState extends State<OpponentCardScreen> {
               for (final String id in loadout.cardIds) _cardRow(l, id),
               AppRow(label: l.opponentStance(l.stanceName(loadout.stance)), leadingIcon: AppIcons.guard, showChevron: false),
               AppRow(label: l.opponentChange, onPressed: widget.onChangeCards),
+              // A boost banked here is ready to use on the ring screen. Not in Daily (the same
+              // bout for everyone) and not before the player's first bout.
+              if (mode != FightMode.daily && app.progress.value.progress.bouts.isNotEmpty)
+                RewardOffer(
+                  label: l.fightSecondWind,
+                  icon: AppIcons.guard,
+                  run: app.rewards.watch,
+                  onEarned: () => unawaited(app.progress.addBoost('wind')),
+                  doneLabel: l.boostsEarned,
+                  enabled: app.progress.value.progress.boostCount('wind') < ProfileRules.boostCap,
+                ),
                   ],
                 ),
               ),

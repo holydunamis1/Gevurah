@@ -308,11 +308,10 @@ class _FightScreenState extends State<FightScreen> {
     final FightView? first = app.fight.value;
     // Before the bell the player can opt into rewarded boosts at their own pace:
     // the bell waits for the Fight button. Never on the very first bout (play
-    // first), a retry, a lesson, or the modes where boosts do not apply.
+    // first), a lesson, or Daily (the same seeded bout for everyone).
     final bool offerWind = widget.lesson == null &&
         first != null &&
-        !first.config.isRetry &&
-        (first.config.mode == FightMode.journey || first.config.mode == FightMode.trials || first.config.mode == FightMode.sparring || first.config.mode == FightMode.endurance) &&
+        first.config.mode != FightMode.daily &&
         (app.ads.rewardedAllowed || app.progress.value.progress.boosts.isNotEmpty) &&
         app.progress.value.progress.bouts.isNotEmpty;
     _preBell = offerWind;

@@ -1,0 +1,48 @@
+wait 16
+probe
+burst 22
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+wait 8
+shot r00
+tapf 0.5 0.88
+wait 3
+shot r01
+tapf 0.5 0.88
+wait 3
+shot r02
+tapf 0.5 0.88
+wait 3
+shot r03
+tapf 0.5 0.88
+wait 3
+shot r04
+tapf 0.5 0.88
+wait 3
+shot r05
+tapf 0.5 0.88
+wait 3
+shot r06
+tapf 0.5 0.88
+wait 3
+shot r07
+tapf 0.5 0.88
+wait 3
+shot r08

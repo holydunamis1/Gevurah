@@ -29,6 +29,7 @@ import '../screens/journey_map_screen.dart';
 import '../screens/licenses_screen.dart';
 import '../screens/mode_intro_screen.dart';
 import '../screens/modes_screen.dart';
+import '../screens/opponent_card_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/result_screen.dart';
 import '../screens/settings_screen.dart';
@@ -96,8 +97,8 @@ class _GevurahAppState extends State<GevurahApp> {
   StreamSubscription<void>? _taps;
   String? _syncedLanguage;
 
-  /// What the app shows underneath every menu route: the fight (the app opens
-  /// into one), the result of a bout, or the menu.
+  /// What the app shows underneath every menu route: the menu (the app opens on it), the fight, or
+  /// the result of a bout.
   final ValueNotifier<_Stage> _stage = ValueNotifier<_Stage>(_Stage.menu);
   int _boutId = 0;
 
@@ -109,7 +110,6 @@ class _GevurahAppState extends State<GevurahApp> {
     unawaited(widget.setOrientations(FightScreen.menuOrientations));
     _stage.addListener(_music);
     app.settings.addListener(_music);
-    _playNext();
     _taps = widget.dailyTaps?.listen((_) => _openDaily());
     unawaited(_openDailyIfColdStart());
     app.locale.addListener(_syncReminder);
@@ -256,9 +256,27 @@ class _GevurahAppState extends State<GevurahApp> {
 
   // ---- Flow ---------------------------------------------------------------
 
+  /// Opens the opponent card for [struggleId]: who the player faces, the equipped cards and the
+  /// boosts. Its Start button begins the bout.
+  void _play(String struggleId, FightMode mode, {DailyChallenge? daily, Difficulty difficulty = Difficulty.standard, bool boss = false}) {
+    _push(
+      'opponent',
+      (BuildContext _) => OpponentCardScreen(
+        struggleId: struggleId,
+        mode: mode,
+        daily: daily,
+        difficulty: difficulty,
+        onStart: () => _begin(struggleId, mode, daily: daily, difficulty: difficulty, boss: boss),
+        onChangeCards: _openCards,
+        onHowToPlay: _openHowToPlay,
+        onBack: _pop,
+      ),
+    );
+  }
+
   /// Starts a bout against [struggleId] with the equipped cards and stance and
   /// shows the fight at once. Menu routes above are closed.
-  void _play(String struggleId, FightMode mode, {DailyChallenge? daily, Difficulty difficulty = Difficulty.standard, bool boss = false}) {
+  void _begin(String struggleId, FightMode mode, {DailyChallenge? daily, Difficulty difficulty = Difficulty.standard, bool boss = false}) {
     final Loadout loadout = app.loadout.value.loadout;
     final int seed = daily?.seed ?? app.fight.clock.now().millisecondsSinceEpoch & 0x7fffffff;
     final bool started = app.fight.start(

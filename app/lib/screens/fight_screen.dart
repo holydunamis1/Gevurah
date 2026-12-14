@@ -94,6 +94,7 @@ class _FightScreenState extends State<FightScreen> {
 
   /// Before the bell: the "Second wind" chip is offered for a few seconds.
   bool _preBell = false;
+  List<_Option> _offered = <_Option>[];
   final Map<_Option, _Chip> _chips = <_Option, _Chip>{for (final _Option o in _Option.values) o: _Chip.idle};
   Timer? _bellTimer;
   Timer? _prepTimer;
@@ -306,26 +307,13 @@ class _FightScreenState extends State<FightScreen> {
       app.fight.addListener(_checkLesson);
     }
     final FightView? first = app.fight.value;
-    // Before the bell the player can opt into rewarded boosts at their own pace:
-    // the bell waits for the Fight button. Never on the very first bout (play
-    // first), a lesson, or Daily (the same seeded bout for everyone).
-    final bool offerWind = widget.lesson == null &&
-        first != null &&
-        first.config.mode != FightMode.daily &&
-        (app.ads.rewardedAllowed || app.progress.value.progress.boosts.isNotEmpty) &&
-        app.progress.value.progress.bouts.isNotEmpty;
+    // Boosts the player already holds can be switched on before the bell; the bell waits for the
+    // Start button. Ads are offered on the opponent card, not here. Never in a lesson or in Daily
+    // (the same seeded bout for everyone).
+    final bool offerStored = widget.lesson == null && first != null && first.config.mode != FightMode.daily;
+    _offered = offerStored ? _options.where((_Option o) => _stored(o) > 0).toList() : <_Option>[];
+    final bool offerWind = _offered.isNotEmpty;
     _preBell = offerWind;
-    if (offerWind) {
-      app.ads.preloadRewarded();
-      _prepTimer = Timer.periodic(const Duration(seconds: 1), (Timer t) {
-        if (!mounted || !_preBell) {
-          t.cancel();
-          return;
-        }
-        app.ads.preloadRewarded();
-        setState(() {});
-      });
-    }
     WidgetsBinding.instance.addPostFrameCallback((_) => app.immersive.value = true);
     _hintsOn = widget.lesson == null && (first?.config.easy ?? false) && app.progress.value.progress.bouts.isEmpty;
     if (_hintsOn) {
@@ -551,9 +539,9 @@ class _FightScreenState extends State<FightScreen> {
                         runSpacing: Sp.sm,
                         alignment: WrapAlignment.center,
                         children: <Widget>[
-                          for (final _Option o in _options)
+                          for (final _Option o in _offered)
                             Builder(builder: (BuildContext context) {
-                              final bool usable = _chips[o] == _Chip.idle && (_stored(o) > 0 || app.rewards.available);
+                              final bool usable = _chips[o] == _Chip.idle && _stored(o) > 0;
                               return Semantics(
                                 button: true,
                                 enabled: usable,

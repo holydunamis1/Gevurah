@@ -10,6 +10,7 @@ import 'package:gevurah/screens/daily_bout_screen.dart';
 import 'package:gevurah/screens/error_screen.dart';
 import 'package:gevurah/screens/fight_screen.dart';
 import 'package:gevurah/screens/home_screen.dart';
+import 'package:gevurah/screens/opponent_card_screen.dart';
 import 'package:gevurah/core/models/fight_config.dart';
 import 'package:gevurah/screens/settings_screen.dart';
 
@@ -43,41 +44,68 @@ Future<void> go(WidgetTester t) async {
   await t.pump(const Duration(milliseconds: 500));
 }
 
-/// The app opens into a fight; this leaves it through the pause sheet and
-/// shows the menu.
-Future<void> openMenu(WidgetTester t, AppLocalizations l) async {
-  final SemanticsHandle h = t.ensureSemantics();
-  await t.tap(find.bySemanticsLabel(l.hudPause));
-  await t.pump();
-  await t.pump(const Duration(milliseconds: 600));
-  await t.tap(find.text(l.fightLeave));
-  await t.pump();
-  await t.pump(const Duration(milliseconds: 600));
-  await t.tap(find.text(l.fightLeave));
-  await t.pump();
-  await t.pump(const Duration(milliseconds: 600));
-  h.dispose();
+/// The app opens on Home, so there is nothing to leave; kept so the tests read the same.
+Future<void> openMenu(WidgetTester t, AppLocalizations l) async {}
+
+/// From Home, Continue opens the opponent card and Start bout begins the fight.
+Future<void> startBout(WidgetTester t, AppLocalizations l) async {
+  await t.tap(find.text(l.homeContinue).first);
+  await go(t);
+  expect(find.byType(OpponentCardScreen), findsOneWidget);
+  await t.tap(find.text(l.opponentStart));
+  await go(t);
 }
 
 void main() {
   final AppLocalizations l = lookupAppLocalizations(const Locale('en'));
 
-  testWidgets('the app opens straight into a fight, with no onboarding, and a one-line cue', (WidgetTester t) async {
+  testWidgets('the app opens on Home; Continue shows the opponent card and Start bout begins the fight', (WidgetTester t) async {
     final Rigging r = await makeApp();
     await pumpApp(t, r);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byType(FightScreen), findsNothing);
+    expect(r.app.fight.value, isNull);
+    await t.tap(find.text(l.homeContinue).first);
+    await go(t);
+    expect(find.byType(OpponentCardScreen), findsOneWidget);
+    expect(r.app.fight.value, isNull);
+    await t.tap(find.text(l.opponentStart));
+    await go(t);
     expect(find.byType(FightScreen), findsOneWidget);
-    expect(find.byType(HomeScreen), findsNothing);
-    expect(r.app.fight.value, isNotNull);
     expect(r.app.fight.value!.config.mode, FightMode.journey);
     expect(find.text(l.fightCue), findsOneWidget);
   });
 
-  testWidgets('Leave from the pause sheet shows the menu', (WidgetTester t) async {
+  testWidgets('Back on the opponent card returns to Home', (WidgetTester t) async {
+    final SemanticsHandle h = t.ensureSemantics();
     final Rigging r = await makeApp();
     await pumpApp(t, r);
-    await openMenu(t, l);
+    await t.tap(find.text(l.homeContinue).first);
+    await go(t);
+    await t.tap(find.bySemanticsLabel(l.commonBack));
+    await go(t);
+    expect(find.byType(OpponentCardScreen), findsNothing);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    h.dispose();
+  });
+
+  testWidgets('Leave from the pause sheet shows the menu', (WidgetTester t) async {
+    final SemanticsHandle h = t.ensureSemantics();
+    final Rigging r = await makeApp();
+    await pumpApp(t, r);
+    await startBout(t, l);
+    await t.tap(find.bySemanticsLabel(l.hudPause));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
+    await t.tap(find.text(l.fightLeave));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
+    await t.tap(find.text(l.fightLeave));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.byType(FightScreen), findsNothing);
+    h.dispose();
   });
 
   testWidgets('Settings opens from Home and Back returns', (WidgetTester t) async {
@@ -111,7 +139,7 @@ void main() {
     }
   });
 
-  testWidgets('the fight holds landscape and Continue on the menu starts the next fight', (WidgetTester t) async {
+  testWidgets('the menu holds portrait and the fight holds landscape', (WidgetTester t) async {
     final List<List<DeviceOrientation>> asked = <List<DeviceOrientation>>[];
     final Rigging r = await makeApp();
     await t.pumpWidget(
@@ -123,11 +151,9 @@ void main() {
     );
     await go(t);
     expect(asked.first, <DeviceOrientation>[DeviceOrientation.portraitUp]);
-    expect(asked.last, FightScreen.fightOrientations);
-    await openMenu(t, l);
     expect(asked.last, FightScreen.menuOrientations);
-    await t.tap(find.text(l.homeContinue).first);
-    await go(t);
+    await startBout(t, l);
+    expect(asked.last, FightScreen.fightOrientations);
     expect(find.byType(FightScreen), findsOneWidget);
     expect(r.app.fight.value, isNotNull);
   });
@@ -164,7 +190,7 @@ void main() {
     final Rigging r = await makeApp();
     await pumpApp(t, r, launched: () async => false);
     expect(find.byType(DailyBoutScreen), findsNothing);
-    expect(find.byType(FightScreen), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 
   testWidgets('an uncaught error shows the fallback; Retry returns to the game', (WidgetTester t) async {
@@ -178,7 +204,7 @@ void main() {
     await t.tap(find.text(l.errorRetry));
     await go(t);
     expect(find.byType(ErrorScreen), findsNothing);
-    expect(find.byType(FightScreen), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget);
   });
 
   testWidgets('Report opens an email with the log attached', (WidgetTester t) async {
@@ -220,9 +246,10 @@ void main() {
     h.dispose();
   });
 
-  testWidgets('the bout the app opens with plays to its end', (WidgetTester t) async {
+  testWidgets('a bout started from the card plays to its end', (WidgetTester t) async {
     final Rigging r = await makeApp();
     await pumpApp(t, r);
+    await startBout(t, l);
     expect(find.byType(FightScreen), findsOneWidget);
     playOut(r.app);
     expect(r.app.fight.value!.finished, isTrue);

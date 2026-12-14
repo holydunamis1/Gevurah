@@ -82,26 +82,6 @@ class _OpponentCardScreenState extends State<OpponentCardScreen> {
   String get struggleId => widget.struggleId;
   FightMode get mode => widget.mode;
 
-  void _start(AppProviders app) {
-    final Loadout loadout = app.loadout.value.loadout;
-    final int seed = widget.daily?.seed ?? app.fight.clock.now().millisecondsSinceEpoch & 0x7fffffff;
-    final bool started = app.fight.start(
-      FightConfig(
-        mode: mode,
-        struggleId: struggleId,
-        cardIds: loadout.cardIds,
-        stance: loadout.stance,
-        seed: seed,
-        difficulty: widget.difficulty,
-        timingAssist: app.settings.settings.timingAssist,
-      ),
-      daily: widget.daily,
-    );
-    if (started) {
-      widget.onStart();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l = AppLocalizations.of(context);
@@ -138,9 +118,9 @@ class _OpponentCardScreenState extends State<OpponentCardScreen> {
               for (final String id in loadout.cardIds) _cardRow(l, id),
               AppRow(label: l.opponentStance(l.stanceName(loadout.stance)), leadingIcon: AppIcons.guard, showChevron: false),
               AppRow(label: l.opponentChange, onPressed: widget.onChangeCards),
-              // A boost banked here is ready to use on the ring screen. Not in Daily (the same
-              // bout for everyone) and not before the player's first bout.
-              if (mode != FightMode.daily && app.progress.value.progress.bouts.isNotEmpty)
+              // A boost banked here is ready to switch on before the bell. Not in Daily (the same
+              // bout for everyone).
+              if (mode != FightMode.daily)
                 for (final (String, String, IconData) b in <(String, String, IconData)>[
                   ('wind', l.fightSecondWind, AppIcons.guard),
                   ('glove', l.fightGloveTrial, AppIcons.fight),
@@ -161,7 +141,7 @@ class _OpponentCardScreenState extends State<OpponentCardScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(Sp.lg, Sp.sm, Sp.lg, Sp.lg),
-                child: PrimaryButton(label: l.opponentStart, icon: AppIcons.fight, onPressed: canFight ? () => _start(app) : null),
+                child: PrimaryButton(label: l.opponentStart, icon: AppIcons.fight, onPressed: canFight ? widget.onStart : null),
               ),
             ],
           );

@@ -234,9 +234,6 @@ void main() {
       expect(find.text('Tier 1'), findsOneWidget);
       await t.tap(find.text('Start bout'));
       expect(log, <String>['start']);
-      expect(r.app.fight.value, isNotNull);
-      expect(r.app.fight.value!.struggle.id, first);
-      expect(r.app.fight.value!.config.mode, FightMode.journey);
       await t.scrollUntilVisible(find.text('Change cards'), 200, scrollable: find.byType(Scrollable).first);
       await t.tap(find.text('Change cards'));
       await t.tap(find.bySemanticsLabel('Back'));
@@ -249,7 +246,22 @@ void main() {
       await t.pumpWidget(opponent(r.app, second, log));
       await t.tap(find.text('Start bout'));
       expect(log, <String>['start']);
-      expect(r.app.fight.value!.struggle.id, second);
+    });
+
+    testWidgets('the four boost rows are there for a Journey bout, including the very first, but not in Daily', (WidgetTester t) async {
+      final Rigging r = await makeApp();
+      await t.pumpWidget(opponent(r.app, first, <String>[]));
+      await t.pump();
+      await t.scrollUntilVisible(find.byKey(const ValueKey<String>('offer-head')), 200, scrollable: find.byType(Scrollable).first);
+      for (final String id in <String>['wind', 'glove', 'star', 'head']) {
+        expect(find.byKey(ValueKey<String>('offer-$id')), findsOneWidget, reason: id);
+      }
+      await t.pumpWidget(host(
+        r.app,
+        OpponentCardScreen(struggleId: first, mode: FightMode.daily, onStart: () {}, onChangeCards: () {}, onBack: () {}),
+      ));
+      await t.pump();
+      expect(find.byKey(const ValueKey<String>('offer-wind')), findsNothing);
     });
 
     testWidgets('equipped cards are listed and large text and right-to-left render', (WidgetTester t) async {
@@ -525,16 +537,18 @@ void main() {
 
     final Progress fought = Progress.initial(starterCardIds: const <String>[]).copyWith(bouts: <String, BoutRecord>{'other': const BoutRecord(stars: 1, wins: 1)});
 
-    testWidgets('before the bell Second wind is offered; the ad arms it, and the bell waits for the Fight button', (WidgetTester t) async {
-      final Rigging r = await makeApp(progress: fought);
+    testWidgets('a boost the player holds is offered before the bell; using it arms it, and the bell waits for Start bout', (WidgetTester t) async {
+      final Rigging r = await makeApp(progress: fought.copyWith(boosts: <String, int>{'wind': 1}));
       r.app.fight.start(journeyConfig(first).copyWith(easy: true));
       await t.pumpWidget(host(r.app, FightScreen(onFinished: () {}, onLeave: () {}, setOrientations: (List<DeviceOrientation> o) async {}), size: const Size(740, 360)));
       await t.pump(const Duration(milliseconds: 100));
-      expect(find.text('Second wind · Ad'), findsOneWidget);
-      await t.tap(find.text('Second wind · Ad'));
+      expect(find.text('Second wind · ×1'), findsOneWidget);
+      expect(find.text('Glove trial · Ad'), findsNothing, reason: 'ads are offered on the opponent card, not here');
+      await t.tap(find.text('Second wind · ×1'));
       await t.pump();
       await t.pump();
       expect(find.text('Second wind ready'), findsOneWidget);
+      expect(r.app.progress.value.progress.boostCount('wind'), 0);
       await t.pump(const Duration(seconds: 10));
       expect(find.text('Second wind ready'), findsOneWidget, reason: 'no timer: the bell has not rung');
       await t.tap(find.text('Start bout'));
@@ -543,12 +557,13 @@ void main() {
       expect(t.takeException(), isNull);
     });
 
-    testWidgets('the first bout ever skips the boost panel and starts at once', (WidgetTester t) async {
-      final Rigging r = await makeApp();
+    testWidgets('with no boost held there is no panel and the bell rings at once', (WidgetTester t) async {
+      final Rigging r = await makeApp(progress: fought);
       r.app.fight.start(journeyConfig(first).copyWith(easy: true));
       await t.pumpWidget(host(r.app, FightScreen(onFinished: () {}, onLeave: () {}, setOrientations: (List<DeviceOrientation> o) async {}), size: const Size(740, 360)));
       await t.pump(const Duration(milliseconds: 100));
-      expect(find.text('Second wind · Ad'), findsNothing);
+      expect(find.text('Start bout'), findsNothing);
+      expect(find.textContaining('Second wind'), findsNothing);
       expect(t.takeException(), isNull);
     });
 

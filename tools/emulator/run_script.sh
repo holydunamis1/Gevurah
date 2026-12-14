@@ -23,6 +23,21 @@ while read -r cmd a b c d <&3; do
     tapf) read -r x y < <(frac "$a" "$b"); adb shell input tap "$x" "$y" < /dev/null ;;
     burst) for i in $(seq 1 "$a"); do if [ $((i % 2)) = 0 ]; then fx=0.3; else fx=0.7; fi; read -r x y < <(frac $fx 0.5); adb shell input tap "$x" "$y" < /dev/null; done ;;
     hold) read -r x y < <(frac "$a" "$b"); adb shell input swipe "$x" "$y" "$x" "$y" "$c" < /dev/null ;;
+    taptext) for i in $(seq 1 30); do adb shell uiautomator dump /sdcard/ui.xml < /dev/null >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; if python3 - "$a $b" <<'PY'
+import re,sys
+w=sys.argv[1].strip().lower()
+x=open('/tmp/ui.xml',encoding='utf8').read()
+for m in re.finditer(r'<node[^>]*>',x):
+    n=m.group(0)
+    t=(re.search(r' text="([^"]*)"',n) or [0,''])[1]+' '+(re.search(r'content-desc="([^"]*)"',n) or [0,''])[1]
+    if w in t.lower():
+        b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n)
+        if b:
+            a=list(map(int,b.groups()))
+            open('/tmp/tap.txt','w').write('%d %d'%((a[0]+a[2])//2,(a[1]+a[3])//2)); sys.exit(0)
+sys.exit(1)
+PY
+then read -r x y < /tmp/tap.txt; adb shell input tap "$x" "$y" < /dev/null; echo "taptext $a $b -> $x $y" >> /tmp/shots/start_time.txt; break; fi; sleep 1; done ;;
     probe) probe ;;
     swipef) read -r x1 y1 < <(frac "$a" "$b"); read -r x2 y2 < <(frac "$c" "$d"); adb shell input swipe "$x1" "$y1" "$x2" "$y2" 300 < /dev/null ;;
     swipe) adb shell input swipe "$a" "$b" "$c" "$d" 200 < /dev/null ;;

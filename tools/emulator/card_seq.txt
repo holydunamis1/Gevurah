@@ -29,9 +29,8 @@ burst 2
 shot p19
 burst 2
 wait 4
-wait 5
-shot r00
-tapf 0.5 0.78
+wait 3
+taptext Next fight
 wait 1
 shot c00
 wait 1

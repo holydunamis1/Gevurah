@@ -256,6 +256,7 @@ void main() {
       for (final String id in <String>['wind', 'glove', 'star', 'head']) {
         expect(find.byKey(ValueKey<String>('offer-$id')), findsOneWidget, reason: id);
       }
+      await t.pumpWidget(const SizedBox());
       await t.pumpWidget(host(
         r.app,
         OpponentCardScreen(struggleId: first, mode: FightMode.daily, onStart: () {}, onChangeCards: () {}, onBack: () {}),

@@ -1,26 +1,34 @@
 wait 16
 probe
+shot p00
 burst 22
+shot p01
 burst 2
 burst 2
 burst 2
+shot p04
 burst 2
 burst 2
 burst 2
+shot p07
 burst 2
 burst 2
 burst 2
+shot p10
 burst 2
 burst 2
 burst 2
+shot p13
 burst 2
 burst 2
 burst 2
+shot p16
 burst 2
 burst 2
 burst 2
+shot p19
 burst 2
-wait 8
+wait 4
 shot r00
 tapf 0.5 0.88
 wait 3

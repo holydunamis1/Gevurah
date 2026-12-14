@@ -217,6 +217,21 @@ void main() {
       expect(await s.showRewarded(), false);
     });
 
+    test('a failed load is not tried again until its wait is over, and never two at once', () async {
+      driver.loadOk = false;
+      final AdService s = make();
+      await s.loadRewarded();
+      await s.loadRewarded();
+      await s.loadRewarded();
+      expect(driver.loaded, hasLength(1), reason: 'a screen asking every second must not hammer the SDK');
+      clock.current = clock.current.add(const Duration(seconds: 21));
+      await s.loadRewarded();
+      expect(driver.loaded, hasLength(2));
+      clock.current = clock.current.add(const Duration(seconds: 30));
+      await s.loadRewarded();
+      expect(driver.loaded, hasLength(2), reason: 'the second failure waits a minute');
+    });
+
     test('the SDK starts once, after consent', () async {
       final AdService s = make();
       await s.loadInterstitial();

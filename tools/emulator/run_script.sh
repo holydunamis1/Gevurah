@@ -43,6 +43,7 @@ then read -r x y < /tmp/tap.txt; adb shell input tap "$x" "$y" < /dev/null; echo
     swipe) adb shell input swipe "$a" "$b" "$c" "$d" 200 < /dev/null ;;
     back) adb shell input keyevent 4 < /dev/null ;;
     swipeup) read -r x y < <(frac 0.5 0.7); read -r x2 y2 < <(frac 0.5 0.25); adb shell input swipe "$x" "$y" "$x2" "$y2" 300 < /dev/null ;;
+    dump) adb shell "kill -3 \$(pidof $PKG)" < /dev/null ;;
     wait) sleep "$a" ;;
     shot) adb exec-out screencap -p < /dev/null > "/tmp/shots/$a.png" ;;
     rotate) if [ "$a" = land ]; then adb shell settings put system user_rotation 1 < /dev/null; else adb shell settings put system user_rotation 0 < /dev/null; fi ;;
@@ -52,3 +53,6 @@ done 3< "$SCRIPT"
 adb shell pidof $PKG || echo "NOT RUNNING" | tee -a /tmp/shots/start_time.txt
 adb logcat -d | grep -E -i 'zdmgold|Fatal signal|SIGSEGV|SIGABRT|am_crash|am_proc_died|am_anr|DEBUG  ' | cut -c1-260 | head -80 > /tmp/shots/native_lines.txt || true
 adb logcat -d | grep -E -A30 "FATAL EXCEPTION|E/flutter|GevurahAudio|GevurahResult" | head -120 > /tmp/shots/crash_lines.txt || true
+adb logcat -d | grep -E -i 'ANR in|am_anr|unresponsive|Input dispatching|Davey|Skipped [0-9]+ frames|Long monitor|ART.*Thread suspend|SIGQUIT' | cut -c1-300 | head -120 > /tmp/shots/anr_lines.txt || true
+adb root >/dev/null 2>&1 || true; sleep 3
+adb shell 'ls -la /data/anr 2>&1; for f in /data/anr/*; do echo "== $f"; grep -A25 "^\"main\"" "$f" 2>/dev/null | head -60; done' > /tmp/shots/anr_traces.txt 2>&1 || true

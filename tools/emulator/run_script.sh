@@ -42,7 +42,7 @@ then read -r x y < /tmp/tap.txt; adb shell input tap "$x" "$y" < /dev/null; echo
     swipef) read -r x1 y1 < <(frac "$a" "$b"); read -r x2 y2 < <(frac "$c" "$d"); adb shell input swipe "$x1" "$y1" "$x2" "$y2" 300 < /dev/null ;;
     swipe) adb shell input swipe "$a" "$b" "$c" "$d" 200 < /dev/null ;;
     back) adb shell input keyevent 4 < /dev/null ;;
-    swipeup) read -r x y < <(frac 0.5 0.8); read -r x2 y2 < <(frac 0.5 0.25); adb shell input swipe "$x" "$y" "$x2" "$y2" 300 < /dev/null ;;
+    swipeup) read -r x y < <(frac 0.5 0.7); read -r x2 y2 < <(frac 0.5 0.25); adb shell input swipe "$x" "$y" "$x2" "$y2" 300 < /dev/null ;;
     wait) sleep "$a" ;;
     shot) adb exec-out screencap -p < /dev/null > "/tmp/shots/$a.png" ;;
     rotate) if [ "$a" = land ]; then adb shell settings put system user_rotation 1 < /dev/null; else adb shell settings put system user_rotation 0 < /dev/null; fi ;;

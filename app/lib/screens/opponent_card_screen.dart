@@ -113,14 +113,10 @@ class _OpponentCardScreenState extends State<OpponentCardScreen> {
               const SizedBox(height: Sp.lg),
               SectionHeader(l.opponentVerse),
               VerseBlock(load: (verses) => verses.preBout(struggleId)),
-              SectionHeader(l.opponentCards),
-              if (loadout.cardIds.isEmpty) Text(l.opponentNoCards, style: theme.text.callout.copyWith(color: theme.palette.textSecondary)),
-              for (final String id in loadout.cardIds) _cardRow(l, id),
-              AppRow(label: l.opponentStance(l.stanceName(loadout.stance)), leadingIcon: AppIcons.guard, showChevron: false),
-              AppRow(label: l.opponentChange, onPressed: widget.onChangeCards),
               // A boost banked here is ready to switch on before the bell. Not in Daily (the same
               // bout for everyone).
-              if (mode != FightMode.daily)
+              if (mode != FightMode.daily) ...<Widget>[
+                SectionHeader(l.settingsBoosts),
                 for (final (String, String, IconData) b in <(String, String, IconData)>[
                   ('wind', l.fightSecondWind, AppIcons.guard),
                   ('glove', l.fightGloveTrial, AppIcons.fight),
@@ -136,6 +132,12 @@ class _OpponentCardScreenState extends State<OpponentCardScreen> {
                     doneLabel: l.boostsEarned,
                     enabled: app.progress.value.progress.boostCount(b.$1) < ProfileRules.boostCap,
                   ),
+              ],
+              SectionHeader(l.opponentCards),
+              if (loadout.cardIds.isEmpty) Text(l.opponentNoCards, style: theme.text.callout.copyWith(color: theme.palette.textSecondary)),
+              for (final String id in loadout.cardIds) _cardRow(l, id),
+              AppRow(label: l.opponentStance(l.stanceName(loadout.stance)), leadingIcon: AppIcons.guard, showChevron: false),
+              AppRow(label: l.opponentChange, onPressed: widget.onChangeCards),
                   ],
                 ),
               ),

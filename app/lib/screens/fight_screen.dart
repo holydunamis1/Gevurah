@@ -539,11 +539,10 @@ class _FightScreenState extends State<FightScreen> {
               ),
             FightHint(kind: (_preBell || _pause != _Pause.none) ? FightHintKind.none : _hint, tapLabel: l.fightHintTap, blockLabel: l.fightHintBlock),
             if (_preBell)
-              Positioned(
-                bottom: Sp.lg,
-                left: 0,
-                right: 0,
-                child: Center(
+              Positioned.fill(
+                // Above the ring, so the offers never cover the two fighters.
+                child: Align(
+                  alignment: const Alignment(0, -0.12),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[

@@ -34,4 +34,5 @@ while read -r cmd a b c d <&3; do
   esac
 done 3< "$SCRIPT"
 adb shell pidof $PKG || echo "NOT RUNNING" | tee -a /tmp/shots/start_time.txt
+adb logcat -d | grep -E -i 'Fatal signal|SIGSEGV|SIGABRT|has died|am_crash|am_proc_died|am_anr|lowmemorykiller|killing|gevurah.*(exit|died)|vulkan|impeller|Scene' | cut -c1-240 | head -60 > /tmp/shots/native_lines.txt || true
 adb logcat -d | grep -E -A30 "FATAL EXCEPTION|E/flutter|GevurahAudio|GevurahResult" | head -120 > /tmp/shots/crash_lines.txt || true

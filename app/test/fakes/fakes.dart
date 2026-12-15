@@ -159,6 +159,7 @@ class FakeAds implements AdsPort {
   bool _interstitial = false;
   bool _rewarded = false;
   bool rewardEarned = true;
+  bool loadsRewarded = true;
   int interstitialsShown = 0;
 
   @override
@@ -181,7 +182,7 @@ class FakeAds implements AdsPort {
   }
 
   @override
-  Future<void> loadRewarded() async => _rewarded = true;
+  Future<void> loadRewarded() async => _rewarded = loadsRewarded;
 
   @override
   bool get rewardedReady => _rewarded;

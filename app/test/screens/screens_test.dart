@@ -248,6 +248,21 @@ void main() {
       expect(log, <String>['start']);
     });
 
+    testWidgets('while no ad is ready each boost row says it is loading, then offers the ad once it is', (WidgetTester t) async {
+      final AppLocalizations l = await AppLocalizations.delegate.load(const Locale('en'));
+      final Rigging r = await makeApp();
+      r.ads.loadsRewarded = false;
+      await t.pumpWidget(opponent(r.app, first, <String>[]));
+      await t.pump();
+      await t.scrollUntilVisible(find.byKey(const ValueKey<String>('offer-head')), 200, scrollable: find.byType(Scrollable).first);
+      expect(find.text(l.boostsWaiting), findsNWidgets(4));
+      r.ads.loadsRewarded = true;
+      await t.pump(const Duration(seconds: 2));
+      await t.pump();
+      expect(find.text(l.boostsWaiting), findsNothing);
+      expect(find.text(l.rewardAdTag), findsNWidgets(4));
+    });
+
     testWidgets('the four boost rows are there for a Journey bout, including the very first, but not in Daily', (WidgetTester t) async {
       final Rigging r = await makeApp();
       await t.pumpWidget(opponent(r.app, first, <String>[]));

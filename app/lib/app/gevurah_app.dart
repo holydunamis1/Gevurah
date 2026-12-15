@@ -359,7 +359,7 @@ class _GevurahAppState extends State<GevurahApp> {
   void _pushDaily() => _push(
         'daily',
         (BuildContext _) => DailyBoutScreen(
-          onStart: (DailyChallenge c) => _play(c.struggleId, FightMode.daily, daily: c),
+          onStart: (DailyChallenge c) => _begin(c.struggleId, FightMode.daily, daily: c),
           onBack: _pop,
         ),
       );

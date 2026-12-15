@@ -252,6 +252,7 @@ void main() {
       final AppLocalizations l = await AppLocalizations.delegate.load(const Locale('en'));
       final Rigging r = await makeApp();
       r.ads.loadsRewarded = false;
+      await r.app.ads.start();
       await t.pumpWidget(opponent(r.app, first, <String>[]));
       await t.pump();
       await t.scrollUntilVisible(find.byKey(const ValueKey<String>('offer-head')), 200, scrollable: find.byType(Scrollable).first);

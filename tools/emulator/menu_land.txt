@@ -1,0 +1,67 @@
+rotate land
+wait 14
+probe
+shot h00
+taptext Continue
+wait 3
+shot o00
+swipeup
+wait 1
+shot o01
+swipeup
+wait 1
+shot o02
+taptext Start bout
+wait 4
+shot f00
+burst 22
+dump
+burst 10
+dump
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+burst 2
+shot f01
+wait 5
+shot r00
+taptext Next fight
+wait 3
+shot o10
+swipeup
+wait 1
+shot o11
+swipeup
+wait 1
+shot o12
+taptext Start bout
+wait 4
+shot f10

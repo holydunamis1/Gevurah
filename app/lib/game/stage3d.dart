@@ -110,7 +110,9 @@ class _Stage3dState extends State<Stage3d> {
       _backdropModel = await loadScene('assets/3d/backdrop.glb');
       _scene.environmentIntensity = 1.6;
       _scene.exposure = 1.15;
-      _tint(f, _spec.body, _spec.accent, _spec.belly);
+      _tint(f, _spec.body, _spec.belly, _spec.accent);
+      _dress(f, _spec);
+      _dressPlayer(p);
       _scene
         ..add(p)
         ..add(f);
@@ -133,7 +135,9 @@ class _Stage3dState extends State<Stage3d> {
   static vm.Vector4 _v4(Color c) => vm.Vector4(_lin(c.r), _lin(c.g), _lin(c.b), 1);
 
   /// The model's skin, trunks and gloves are plain colours (no texture); a
-  /// foe gets its own colours by matching each part's base colour.
+  /// foe gets its own colours by matching each part's base colour: body colour
+  /// for the skin, belly colour for the trunks, accent colour for the gloves and
+  /// everything that is the accent (hair, spikes, plates).
   static void _tint(Node root, Color skin, Color trunks, Color gloves) {
     final List<(vm.Vector4, Color)> map = <(vm.Vector4, Color)>[
       (vm.Vector4(0xb8 / 255, 0x76 / 255, 0x4a / 255, 1), skin),
@@ -163,6 +167,31 @@ class _Stage3dState extends State<Stage3d> {
         }
       }
     }
+  }
+
+  /// The model carries every face, hair style, body part and extra as separate parts named
+  /// `v_<kind>_<name>`; a boxer keeps only the parts that its design entry asks for.
+  static void _keepOnly(Node root, Set<String> keep) {
+    for (final Node n in root.meshNodes) {
+      if (n.name.startsWith('v_') && !keep.contains(n.name)) {
+        n.mesh = null;
+      }
+    }
+  }
+
+  static void _dress(Node root, CharacterSpec s) {
+    _keepOnly(root, <String>{
+      'v_eyes_${s.eyes.name}',
+      'v_mouth_${s.mouth.name}',
+      'v_hair_${s.kind.name}',
+      'v_body_${s.kind.name}',
+      'v_belly',
+      for (final Extra e in s.extras) 'v_extra_${e.name}',
+    });
+  }
+
+  static void _dressPlayer(Node root) {
+    _keepOnly(root, const <String>{'v_eyes_player', 'v_mouth_smirk', 'v_hair_player'});
   }
 
   static const double _modelHeight = 2.2;

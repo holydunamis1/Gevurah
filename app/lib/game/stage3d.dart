@@ -473,9 +473,18 @@ class _FaceGalleryState extends State<_FaceGallery> {
         final double f = d.localPosition.dy / MediaQuery.sizeOf(context).height;
         if (f < 0.5) {
           unawaited(_next());
-        } else if (f < 0.75) {
-          debugPrint('STAGE3D gallery fall');
+        } else if (f < 0.6) {
+          debugPrint('STAGE3D gallery dying from 0');
+          _actor?.play('dying');
+        } else if (f < 0.7) {
+          debugPrint('STAGE3D gallery dying from 1.2 x1.6');
           _actor?.play('dying', speed: 1.6, from: _fallFrom);
+        } else if (f < 0.8) {
+          debugPrint('STAGE3D gallery stunned');
+          _actor?.play('stunned', speed: 1.3);
+        } else if (f < 0.9) {
+          debugPrint('STAGE3D gallery hit');
+          _actor?.play('hit');
         } else {
           debugPrint('STAGE3D gallery rise');
           _actor?.playReversed('dying', 0.9);

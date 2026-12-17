@@ -443,8 +443,9 @@ class _FaceGalleryState extends State<_FaceGallery> {
       }
       final Scene scene = Scene();
       n.localTransform = vm.Matrix4.identity()
-        ..rotateY(math.pi - 0.45)
+        ..rotateY(-0.45)
         ..scaleByVector3(vm.Vector3(sx * k, sy * k, sx * k));
+      scene.add(_Stage3dState._box(const Color(0xFF2A3350), 40, 40, 0.1, 0, 0, 8));
       scene.add(n);
       final _Actor a = _Actor(n)..play('idle', loop: true);
       setState(() {

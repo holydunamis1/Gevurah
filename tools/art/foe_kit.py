@@ -169,10 +169,10 @@ class Kit:
         self.join(parts, 'v_eyes_' + name)
 
     def white(self, sx, rx=.105, rz=.075, dx=.235, dz=0.0, y=-.005):
-        return self.sphere(self.P(sx * dx, y, dz), (self.w * rx * 1.25, self.w * .05, self.hh * rz * 1.2), self.m['white'])
+        return self.sphere(self.P(sx * dx, y, dz), (self.w * rx * 1.7, self.w * .05, self.hh * rz * 1.6), self.m['white'])
 
     def pupil(self, sx, r=.052, dx=.235, ox=0.0, oz=0.0, y=-.035):
-        R = self.w * r * 1.35
+        R = self.w * r * 1.8
         o = self.sphere(self.P(sx * dx + ox, y - .012, oz), (R, self.w * .02, R), self.m['dark'])
         h = self.sphere(self.P(sx * dx + ox + .02, y - .03, oz + .035), (R * .34, self.w * .012, R * .34), self.m['white'])
         return [o, h]
@@ -185,7 +185,7 @@ class Kit:
         inner = self.P(sx * (dx - h * math.cos(a)), -.04, dz + .03 - h * math.sin(a))
         outer = self.P(sx * (dx + h * math.cos(a)), -.04, dz + .03 + h * math.sin(a))
         mid = self.P(sx * dx, -.04, dz + .035)
-        return self.line([inner, mid, outer], self.w * (.024 + th * .25), mat or self.m['dark'])
+        return self.line([inner, mid, outer], self.w * (.032 + th * .3), mat or self.m['dark'])
 
     def eyes(self):
         m = self.m
@@ -281,7 +281,7 @@ class Kit:
         T = self.torso_pt
         tr, gl, sk = m['gloves'], m['trunks'], m['skin']
         # always-on belly patch (belly colour)
-        self.join([self.sphere(T(0, -.75, .45), (tw * .62, td * .5, (self.tz1 - self.tz0) * .42), gl)], 'v_belly', 'Spine1')
+        self.join([self.sphere(T(0, -.75, .45), (tw * .5, td * .5, (self.tz1 - self.tz0) * .33), gl)], 'v_belly', 'Spine1')
         sh = lambda sx: T(sx * 1.05, 0, .9)
         self.join([self.sphere(T(0, -.7, .38), (tw * .85, td * .75, (self.tz1 - self.tz0) * .5), gl)], 'v_body_round', 'Spine1')
         self.join([self.cube(T(0, -.95, .5), (tw * .12, td * .1, (self.tz1 - self.tz0) * .7), tr)], 'v_body_tall', 'Spine2')

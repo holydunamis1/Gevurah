@@ -12,16 +12,17 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 TPL = (Path(__file__).parent / "glove.svg.tpl").read_text()
-NAVY = "#14213D"
+NAVY = "#0B1B45"
+BURST = '<rect width="1024" height="1024" rx="@RX@" fill="url(#bg)"/><path d="M512 520 L1412 520 L1398 678Z" fill="#FFD36B" opacity="0.16"/><path d="M512 520 L1343 864 L1270 1005Z" fill="#FFD36B" opacity="0.16"/><path d="M512 520 L1148 1156 L1027 1258Z" fill="#FFD36B" opacity="0.16"/><path d="M512 520 L856 1351 L705 1399Z" fill="#FFD36B" opacity="0.16"/><path d="M512 520 L512 1420 L354 1406Z" fill="#FFD36B" opacity="0.16"/><path d="M512 520 L168 1351 L27 1278Z" fill="#FFD36B" opacity="0.16"/><path d="M512 520 L-124 1156 L-226 1035Z" fill="#FFD36B" opacity="0.16"/><path d="M512 520 L-319 864 L-367 713Z" fill="#FFD36B" opacity="0.16"/><path d="M512 520 L-388 520 L-374 362Z" fill="#FFD36B" opacity="0.16"/><path d="M512 520 L-319 176 L-246 35Z" fill="#FFD36B" opacity="0.16"/><path d="M512 520 L-124 -116 L-3 -218Z" fill="#FFD36B" opacity="0.16"/><path d="M512 520 L168 -311 L319 -359Z" fill="#FFD36B" opacity="0.16"/><path d="M512 520 L512 -380 L670 -366Z" fill="#FFD36B" opacity="0.16"/><path d="M512 520 L856 -311 L997 -238Z" fill="#FFD36B" opacity="0.16"/><path d="M512 520 L1148 -116 L1250 5Z" fill="#FFD36B" opacity="0.16"/><path d="M512 520 L1343 176 L1391 327Z" fill="#FFD36B" opacity="0.16"/>'
 RES = ROOT / "app/android/app/src/main/res"
 IOS = ROOT / "app/ios/Runner/Assets.xcassets"
 
 
-def svg(scale: float, background: bool, rounded: int = 0) -> str:
+def svg(scale: float, background: bool, rounded: int = 0, only_background: bool = False) -> str:
     body = TPL.replace("@SCALE@", str(scale))
-    if background:
-        rect = f'<rect width="1024" height="1024" rx="{rounded}" fill="{NAVY}"/>'
-        body = body.replace("</defs>", "</defs>" + rect, 1)
+    body = body.replace("@BACKGROUND@", BURST.replace("@RX@", str(rounded)) if background or only_background else "")
+    if only_background:
+        body = body.split("<g transform")[0] + "</svg>"
     return body
 
 
@@ -45,18 +46,20 @@ def android() -> None:
     # adaptive icon: the glove stays inside the 66% safe zone
     fg = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}
     for d, px in fg.items():
-        render(svg(0.62, False), px, RES / f"mipmap-{d}/ic_launcher_foreground.png")
+        render(svg(0.8, False), px, RES / f"mipmap-{d}/ic_launcher_foreground.png")
+    for d, px in fg.items():
+        render(svg(1.0, False, 0, True), px, RES / f"mipmap-{d}/ic_launcher_background.png")
     (RES / "mipmap-anydpi-v26").mkdir(parents=True, exist_ok=True)
     (RES / "mipmap-anydpi-v26/ic_launcher.xml").write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n'
         '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
-        '    <background android:drawable="@color/ic_launcher_background"/>\n'
+        '    <background android:drawable="@mipmap/ic_launcher_background"/>\n'
         '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n'
         '    <monochrome android:drawable="@mipmap/ic_launcher_foreground"/>\n'
         '</adaptive-icon>\n')
     (RES / "values/ic_launcher_background.xml").write_text(
         f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">{NAVY}</color>\n</resources>\n')
-    render(svg(0.8, False), 288, RES / "drawable-nodpi/splash_logo.png")
+    render(svg(1.05, False), 288, RES / "drawable-nodpi/splash_logo.png")
     for name in ("drawable", "drawable-v21"):
         (RES / name / "launch_background.xml").write_text(
             '<?xml version="1.0" encoding="utf-8"?>\n'

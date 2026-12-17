@@ -1,0 +1,6 @@
+wait 16
+probe
+shot b00
+wait 4
+burst 4
+shot b01

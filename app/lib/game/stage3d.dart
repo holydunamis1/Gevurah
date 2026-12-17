@@ -299,6 +299,9 @@ class _Stage3dState extends State<Stage3d> {
       _playerSettleAt = null;
       pa.play('idle', loop: true);
     }
+    if (widget.game.fightWorld.victory && pa.current != 'cheer') {
+      debugPrint('STAGE3D victory foe=${shadow.state.name} foeclip=${fa.current}');
+    }
     if (widget.game.fightWorld.victory) {
       if (pa.current != 'cheer') {
         pa.current = 'cheer';
@@ -347,6 +350,7 @@ class _Stage3dState extends State<Stage3d> {
       fa.count = shadow.enterCount;
     } else if (fa.count != shadow.enterCount) {
       fa.count = shadow.enterCount;
+      debugPrint('STAGE3D foe ${shadow.state.name} count ${shadow.enterCount}');
       switch (shadow.state) {
         case ShadowState.idle:
           fa.play(shadow.isGuarding ? 'block' : 'idle', loop: true);

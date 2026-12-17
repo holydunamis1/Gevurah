@@ -115,14 +115,16 @@ class _Stage3dState extends State<Stage3d> {
       _scene.environmentIntensity = 1.6;
       _scene.exposure = 1.15;
       _tint(f, _spec.body, _spec.belly, _spec.accent);
-      _dress(f, _spec);
-      _dressPlayer(p);
+      if (const bool.fromEnvironment('DRESS', defaultValue: true)) {
+        _dress(f, _spec);
+        _dressPlayer(p);
+      }
       _scene
         ..add(p)
         ..add(f);
       final _Actor pa = _Actor(p)..play('idle', loop: true);
       final _Actor fa = _Actor(f)..play('idle', loop: true);
-      debugPrint('STAGE3D ready ${sw.elapsedMilliseconds} ms');
+      debugPrint('STAGE3D ready ${sw.elapsedMilliseconds} ms player nodes ${p.meshNodes.length} visible ${p.meshNodes.where((Node n) => n.mesh != null).length}');
       setState(() {
         _player = pa;
         _foe = fa;

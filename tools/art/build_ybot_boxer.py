@@ -94,4 +94,12 @@ if adir:
 if os.environ.get('PREVIEW_OUT'):
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'preview_foes.py')).read())
 bpy.ops.export_scene.gltf(filepath=dst, export_format='GLB', export_animations=True, export_animation_mode='NLA_TRACKS', export_yup=True)
+# The exporter takes the armature object's transform from an evaluated frame, which the kit's parts disturb: put back the import's own (Mixamo: 0.01 scale, upright).
+import json, struct
+g = open(dst, 'rb').read(); jl = struct.unpack('<I', g[12:16])[0]; js = json.loads(g[20:20 + jl])
+rt = js['nodes'][js['scenes'][0]['nodes'][0]]
+rt['scale'] = [0.01, 0.01, 0.01]; rt['rotation'] = [0.7071068286895752, 0, 0, 0.7071068286895752]; rt.pop('translation', None)
+nj = json.dumps(js, separators=(',', ':')).encode(); nj += b' ' * (-len(nj) % 4)
+rest = g[20 + jl:]
+open(dst, 'wb').write(g[:8] + struct.pack('<I', 12 + 8 + len(nj) + len(rest)) + struct.pack('<I', len(nj)) + g[16:20] + nj + rest)
 print('DONE')

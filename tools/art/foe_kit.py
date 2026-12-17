@@ -49,12 +49,13 @@ class Kit:
             o.data.materials.append(mat)
         for p in o.data.polygons:
             p.use_smooth = True
-        vg = o.vertex_groups.new(name='mixamorig:' + group)
-        vg.add(range(len(o.data.vertices)), 1.0, 'REPLACE')
+        # rigid child of the bone (no skin): far cheaper to load than another skinned mesh
+        bn = 'mixamorig:' + group
         o.parent = self.arm
-        o.matrix_parent_inverse = self.arm.matrix_world.inverted()
-        mod = o.modifiers.new('Armature', 'ARMATURE')
-        mod.object = self.arm
+        o.parent_type = 'BONE'
+        o.parent_bone = bn
+        bone = self.arm.data.bones[bn]
+        o.matrix_parent_inverse = (self.arm.matrix_world @ bone.matrix_local @ mathutils.Matrix.Translation((0, bone.length, 0))).inverted()
         return o
 
     def sphere(self, loc, sc, mat, rot=(0, 0, 0), seg=14, ring=9):
@@ -253,9 +254,8 @@ class Kit:
             base = [self.sphere(V((cx, cy + w * .07, hz - hh * .4)), (w * .58, (self.hy1 - self.hy0) * .55, hh * .4), mat)]
             self.join(base + list(pts_extra), name)
         # the player: short dark hair with a fringe and sideburns
-        fr = self.sphere(V((cx, self.fy + w * .14, hz - hh * .12)), (w * .5, w * .2, hh * .12), m['hairp'])
-        sb = [self.sphere(V((cx + sx * w * .47, self.cy + w * .0, self.ez + hh * .1)), (w * .06, w * .11, hh * .16), m['hairp']) for sx in (-1, 1)]
-        cap('v_hair_player', m['hairp'], [fr] + sb)
+        sb = [self.sphere(V((cx + sx * w * .46, self.cy + w * .02, self.ez + hh * .12)), (w * .05, w * .1, hh * .14), m['hairp']) for sx in (-1, 1)]
+        self.join([self.sphere(V((cx, cy + w * .04, hz - hh * .12)), (w * .56, (self.hy1 - self.hy0) * .55, hh * .24), m['hairp'])] + sb, 'v_hair_player')
         tr = m['gloves']
         # per body kind
         self.join([self.sphere(V((cx, cy, hz + hh * .05)), (w * .08, w * .08, hh * .12), tr), self.torus(V((cx, cy, hz + hh * .13)), w * .07, w * .018, tr, rot=(math.pi / 2, 0, 0))], 'v_hair_round')

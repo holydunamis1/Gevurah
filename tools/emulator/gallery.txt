@@ -2,81 +2,81 @@ wait 14
 probe
 wait 6
 shot g00
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g01
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g02
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g03
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g04
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g05
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g06
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g07
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g08
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g09
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g10
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g11
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g12
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g13
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g14
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g15
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g16
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g17
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g18
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g19
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g20
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g21
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g22
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g23
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g24
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g25
-tapf 160 300
+tapf 0.5 0.5
 wait 5
 shot g26

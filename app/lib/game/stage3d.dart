@@ -262,7 +262,7 @@ class _Stage3dState extends State<Stage3d> {
     }
   }
 
-  (double, double) _kindScale(BodyKind k) => switch (k) {
+  static (double, double) _kindScale(BodyKind k) => switch (k) {
         BodyKind.round => (1.2, 0.9),
         BodyKind.tall => (0.9, 1.15),
         BodyKind.wide => (1.35, 1.0),

@@ -80,7 +80,7 @@ adir = os.environ.get('ANIM_DIR', '')
 if adir:
     arm.animation_data_create()
     for clip, fn in CLIPS.items():
-        # Several files can share a clip name (and not all of them animate this skeleton): take the longest one.
+        # Several files can share a clip name (and not all of them animate this skeleton): take the one that really moves (some copies are a frozen pose).
         best = None
         for f in sorted(glob.glob(adir + '/*' + fn + '.fbx')):
             before = set(bpy.data.objects)
@@ -88,7 +88,15 @@ if adir:
             new = set(bpy.data.objects) - before
             arms = [o for o in new if o.type == 'ARMATURE']
             act = arms[0].animation_data.action if arms and arms[0].animation_data else None
-            keys = round(act.frame_range[1] - act.frame_range[0]) if act else 0
+            keys = 0
+            if act:
+                for lay in act.layers:
+                    for stp in lay.strips:
+                        for cb in stp.channelbags:
+                            for fc in cb.fcurves:
+                                vals = [k.co[1] for k in fc.keyframe_points]
+                                if vals and max(vals) - min(vals) > 1e-4:
+                                    keys += 1
             print('CLIPFILE', clip, os.path.basename(f), keys)
             if act and (best is None or keys > best[0]):
                 if best is not None:
@@ -103,18 +111,19 @@ if adir:
                 bpy.data.actions.remove(x)
         tr = arm.animation_data.nla_tracks.new(); tr.name = clip
         st = tr.strips.new(clip, 1, act); st.name = clip
+        print('SLOT', clip, arm.name, [x.identifier for x in act.slots], getattr(st, 'action_slot', None))
+        if len(act.slots):
+            st.action_slot = act.slots[0]
     arm.animation_data.action = None
 if os.environ.get('PREVIEW_OUT'):
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'preview_foes.py')).read())
 # NLA export drops some clips here (the fall came out empty); exporting the named actions directly keeps them all.
 if adir:
-    for t in list(arm.animation_data.nla_tracks):
-        arm.animation_data.nla_tracks.remove(t)
     for x in list(bpy.data.actions):
         if x.name not in CLIPS:
             x.use_fake_user = False
             bpy.data.actions.remove(x)
-bpy.ops.export_scene.gltf(filepath=dst, export_format='GLB', export_animations=True, export_animation_mode='ACTIONS', export_yup=True)
+bpy.ops.export_scene.gltf(filepath=dst, export_format='GLB', export_animations=True, export_animation_mode='NLA_TRACKS', export_yup=True)
 # The exporter takes the armature object's transform from an evaluated frame, which the kit's parts disturb: put back the import's own (Mixamo: 0.01 scale, upright).
 import json, struct
 g = open(dst, 'rb').read(); jl = struct.unpack('<I', g[12:16])[0]; js = json.loads(g[20:20 + jl])

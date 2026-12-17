@@ -56,3 +56,4 @@ adb logcat -d | grep -E -A30 "FATAL EXCEPTION|E/flutter|GevurahAudio|GevurahResu
 adb logcat -d | grep -E -i 'ANR in|am_anr|unresponsive|Input dispatching|Davey|Skipped [0-9]+ frames|Long monitor|ART.*Thread suspend|SIGQUIT' | cut -c1-300 | head -120 > /tmp/shots/anr_lines.txt || true
 adb root >/dev/null 2>&1 || true; sleep 3
 adb shell 'ls -la /data/anr 2>&1; for f in /data/anr/*; do echo "== $f"; grep -A25 "^\"main\"" "$f" 2>/dev/null | head -60; done' > /tmp/shots/anr_traces.txt 2>&1 || true
+adb logcat -d | grep -E -i 'flutter|dart|scene|gpu|impeller|vulkan' | grep -v -i 'Long monitor' | cut -c1-400 | tail -60 > /tmp/shots/flutter_lines.txt || true

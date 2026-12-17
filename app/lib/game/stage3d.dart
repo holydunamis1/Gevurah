@@ -452,8 +452,6 @@ class _FaceGalleryState extends State<_FaceGallery> {
       scene.add(_Stage3dState._box(const Color(0xFF2A3350), 40, 40, 0.1, 0, 0, 8));
       scene.add(n);
       final _Actor a = _Actor(n)..play('idle', loop: true);
-      Timer(const Duration(seconds: 30), () => a.play('dying', speed: 1.6, from: _fallFrom));
-      Timer(const Duration(seconds: 36), () => a.playReversed('dying', 0.9));
       setState(() {
         _i = i;
         _scene = scene;
@@ -471,7 +469,18 @@ class _FaceGalleryState extends State<_FaceGallery> {
     final Scene? scene = _scene;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => unawaited(_next()),
+      onTapUp: (TapUpDetails d) {
+        final double f = d.localPosition.dy / MediaQuery.sizeOf(context).height;
+        if (f < 0.5) {
+          unawaited(_next());
+        } else if (f < 0.75) {
+          debugPrint('STAGE3D gallery fall');
+          _actor?.play('dying', speed: 1.6, from: _fallFrom);
+        } else {
+          debugPrint('STAGE3D gallery rise');
+          _actor?.playReversed('dying', 0.9);
+        }
+      },
       child: Stack(
         children: <Widget>[
           const Positioned.fill(child: ColoredBox(color: Color(0xFF2A3350))),

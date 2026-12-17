@@ -1,7 +1,8 @@
 wait 14
 probe
-wait 14
+wait 12
 shot f00
+tapf 0.5 0.6
 shot f01
 shot f02
 shot f03
@@ -10,7 +11,7 @@ shot f05
 shot f06
 shot f07
 shot f08
-shot f09
+tapf 0.5 0.85
 shot f10
 shot f11
 shot f12
@@ -18,6 +19,3 @@ shot f13
 shot f14
 shot f15
 shot f16
-shot f17
-shot f18
-shot f19

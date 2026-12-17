@@ -123,6 +123,7 @@ class _Stage3dState extends State<Stage3d> {
         _foe = fa;
       });
     } catch (e, st) {
+      debugPrint('STAGE3D_ERROR $e\n$st');
       setState(() => _error = '$e\n$st');
     }
   }

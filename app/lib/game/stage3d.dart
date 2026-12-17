@@ -392,3 +392,93 @@ class _Stage3dState extends State<Stage3d> {
     );
   }
 }
+
+/// Test screen for the emulator (--dart-define=FACE_GALLERY=true): one boxer big in frame, the player
+/// first and then every opponent; a tap shows the next. Lets a screenshot judge faces, hair, bodies and extras.
+class FaceGalleryApp extends StatelessWidget {
+  const FaceGalleryApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Directionality(textDirection: TextDirection.ltr, child: _FaceGallery());
+}
+
+class _FaceGallery extends StatefulWidget {
+  const _FaceGallery();
+
+  @override
+  State<_FaceGallery> createState() => _FaceGalleryState();
+}
+
+class _FaceGalleryState extends State<_FaceGallery> {
+  final List<String> _ids = <String>['player', ...CharacterSpec.ids];
+  int _i = -1;
+  Scene? _scene;
+  _Actor? _actor;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_next());
+  }
+
+  Future<void> _next() async {
+    if (_busy) {
+      return;
+    }
+    _busy = true;
+    try {
+      final int i = (_i + 1) % _ids.length;
+      final Node n = await loadScene('assets/3d/boxer.glb');
+      double sx = 1, sy = 1, k = 1;
+      if (_ids[i] == 'player') {
+        _Stage3dState._dressPlayer(n);
+      } else {
+        final CharacterSpec s = CharacterSpec.forId(_ids[i]);
+        _Stage3dState._tint(n, s.body, s.belly, s.accent);
+        _Stage3dState._dress(n, s);
+        (sx, sy) = _Stage3dState._kindScale(s.kind);
+        k = s.size;
+      }
+      final Scene scene = Scene();
+      n.localTransform = vm.Matrix4.identity()
+        ..rotateY(math.pi - 0.45)
+        ..scaleByVector3(vm.Vector3(sx * k, sy * k, sx * k));
+      scene.add(n);
+      final _Actor a = _Actor(n)..play('idle', loop: true);
+      setState(() {
+        _i = i;
+        _scene = scene;
+        _actor = a;
+      });
+    } catch (e, st) {
+      setState(() => _error = '$e\n$st');
+    } finally {
+      _busy = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Scene? scene = _scene;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => unawaited(_next()),
+      child: Stack(
+        children: <Widget>[
+          const Positioned.fill(child: ColoredBox(color: Color(0xFF2A3350))),
+          if (scene != null && _actor != null)
+            Positioned.fill(
+              child: SceneView(scene, onTick: (Duration e, double dt) {}, camera: PerspectiveCamera(fovRadiansY: 20 * math.pi / 180, position: vm.Vector3(0, 1.4, -4.6), target: vm.Vector3(0, 1.25, 0))),
+            ),
+          Positioned(
+            left: 12,
+            bottom: 24,
+            child: Text(_error ?? (_i < 0 ? 'loading' : '${_i + 1}/${_ids.length}  ${_ids[_i]}'), style: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 22, decoration: TextDecoration.none)),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -452,8 +452,8 @@ class _FaceGalleryState extends State<_FaceGallery> {
       scene.add(_Stage3dState._box(const Color(0xFF2A3350), 40, 40, 0.1, 0, 0, 8));
       scene.add(n);
       final _Actor a = _Actor(n)..play('idle', loop: true);
-      Timer(const Duration(seconds: 4), () => a.play('dying', speed: 1.6, from: _fallFrom));
-      Timer(const Duration(seconds: 8), () => a.playReversed('dying', 0.9));
+      Timer(const Duration(seconds: 30), () => a.play('dying', speed: 1.6, from: _fallFrom));
+      Timer(const Duration(seconds: 36), () => a.playReversed('dying', 0.9));
       setState(() {
         _i = i;
         _scene = scene;

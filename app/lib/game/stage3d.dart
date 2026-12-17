@@ -103,11 +103,15 @@ class _Stage3dState extends State<Stage3d> {
 
   Future<void> _load() async {
     try {
+      final Stopwatch sw = Stopwatch()..start();
       final Node p = await loadScene('assets/3d/boxer.glb');
+      debugPrint('STAGE3D player loaded ${sw.elapsedMilliseconds} ms');
       final Node f = await loadScene('assets/3d/boxer.glb');
+      debugPrint('STAGE3D foe loaded ${sw.elapsedMilliseconds} ms');
       final Node ring = await loadScene('assets/3d/ring.glb');
       _ringModel = ring;
       _backdropModel = await loadScene('assets/3d/backdrop.glb');
+      debugPrint('STAGE3D ring and backdrop loaded ${sw.elapsedMilliseconds} ms');
       _scene.environmentIntensity = 1.6;
       _scene.exposure = 1.15;
       _tint(f, _spec.body, _spec.belly, _spec.accent);
@@ -118,6 +122,7 @@ class _Stage3dState extends State<Stage3d> {
         ..add(f);
       final _Actor pa = _Actor(p)..play('idle', loop: true);
       final _Actor fa = _Actor(f)..play('idle', loop: true);
+      debugPrint('STAGE3D ready ${sw.elapsedMilliseconds} ms');
       setState(() {
         _player = pa;
         _foe = fa;

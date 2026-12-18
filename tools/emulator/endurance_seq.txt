@@ -1,19 +1,18 @@
 wait 14
 probe
 shot e00
-tapf 0.5 0.34
+taptext Head start
 wait 2
 shot e01
-tapf 0.5 0.575
-wait 30
+taptext Start bout
+wait 25
 shot e02
-wait 30
+wait 20
 shot e03
-wait 30
+taptext Revive
+wait 4
 shot e04
-wait 30
+wait 20
 shot e05
-wait 30
+wait 25
 shot e06
-wait 30
-shot e07

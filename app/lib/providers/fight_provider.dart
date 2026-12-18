@@ -180,11 +180,16 @@ class FightProvider extends ValueNotifier<FightView?> {
             ? config.extraStamina.clamp(0, FightTuning.rewardStamina)
             : 0;
     final bool tapPace = config.easy && config.mode != FightMode.endurance;
-    final FightState state = FightState.initial(
+    final FightState initial = FightState.initial(
       weight,
       player: PlayerState.boosted(extraBreath: breath, extraStamina: stamina),
       exchangesPerRound: tapPace ? FightTuning.tapExchanges(def.tier) : FightState.defaultExchangesPerRound,
     );
+    // Test builds only (dart-define ENDURANCE_TEST): start Endurance on a sliver of Resolve so
+    // the run ends within a few exchanges and the Revive offer can be checked.
+    final FightState state = const bool.fromEnvironment('ENDURANCE_TEST') && config.mode == FightMode.endurance
+        ? initial.copyWith(player: initial.player.copyWith(resolve: 1))
+        : initial;
     value = FightView(config: config, struggle: def, state: state, history: const <ExchangeRecord>[], move: _pick(def, const <ExchangeRecord>[], config));
     return true;
   }

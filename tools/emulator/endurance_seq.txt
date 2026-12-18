@@ -1,13 +1,19 @@
 wait 14
 probe
 shot e00
-wait 20
+tapf 0.5 0.34
+wait 2
 shot e01
-wait 25
+tapf 0.5 0.575
+wait 30
 shot e02
-wait 25
+wait 30
 shot e03
-wait 25
+wait 30
 shot e04
-wait 25
+wait 30
 shot e05
+wait 30
+shot e06
+wait 30
+shot e07

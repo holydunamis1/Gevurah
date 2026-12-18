@@ -143,6 +143,8 @@ class FightProvider extends ValueNotifier<FightView?> {
     );
   }
 
+  int _forcedIndex = 0;
+
   /// Begins a bout. Returns false if the struggle is unknown.
   bool start(FightConfig requested, {DailyChallenge? daily}) {
     // The boxer's level counts everywhere except the Daily Bout and Training.
@@ -150,7 +152,10 @@ class FightProvider extends ValueNotifier<FightView?> {
     final FightConfig config = levelCounts && requested.level == 1 ? requested.copyWith(level: ProfileRules.levelFor(progress.progress.xp)) : requested;
     // Test builds only (dart-define FIGHT_STRUGGLE): fight this opponent whatever was picked.
     const String forced = String.fromEnvironment('FIGHT_STRUGGLE');
-    final StruggleDef? def = StruggleCatalog.byId(forced.isEmpty ? config.struggleId : forced);
+    // A comma list steps through the opponents, one per bout (emulator sweeps).
+    final List<String> forcedList = forced.split(',').where((String x) => x.isNotEmpty).toList();
+    final String pick = forcedList.isEmpty ? config.struggleId : forcedList[_forcedIndex++ % forcedList.length];
+    final StruggleDef? def = StruggleCatalog.byId(pick);
     if (def == null) {
       value = null;
       return false;

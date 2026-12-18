@@ -281,7 +281,7 @@ class Kit:
         T = self.torso_pt
         tr, gl, sk = m['gloves'], m['trunks'], m['skin']
         # always-on belly patch (belly colour)
-        self.join([self.sphere(T(0, -.75, .45), (tw * .5, td * .5, (self.tz1 - self.tz0) * .33), gl)], 'v_belly', 'Spine1')
+        # (belly patch removed: it read as a pale blob)          self.join([self.sphere(T(0, -.75, .45), (tw * .5, td * .5, (self.tz1 - self.tz0) * .33), gl)], 'v_belly', 'Spine1')
         sh = lambda sx: T(sx * 1.05, 0, .9)
         self.join([self.sphere(T(0, -.7, .38), (tw * .85, td * .75, (self.tz1 - self.tz0) * .5), gl)], 'v_body_round', 'Spine1')
         self.join([self.cube(T(0, -.95, .5), (tw * .12, td * .1, (self.tz1 - self.tz0) * .7), tr)], 'v_body_tall', 'Spine2')

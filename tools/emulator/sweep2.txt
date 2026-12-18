@@ -1,0 +1,145 @@
+wait 14
+probe
+taptext Continue
+wait 3
+taptext Start bout
+wait 24
+shot o13
+back
+wait 1
+taptext Main menu
+wait 1
+taptext Main menu
+wait 3
+taptext Continue
+wait 3
+taptext Start bout
+wait 24
+shot o14
+back
+wait 1
+taptext Main menu
+wait 1
+taptext Main menu
+wait 3
+taptext Continue
+wait 3
+taptext Start bout
+wait 24
+shot o15
+back
+wait 1
+taptext Main menu
+wait 1
+taptext Main menu
+wait 3
+taptext Continue
+wait 3
+taptext Start bout
+wait 24
+shot o16
+back
+wait 1
+taptext Main menu
+wait 1
+taptext Main menu
+wait 3
+taptext Continue
+wait 3
+taptext Start bout
+wait 24
+shot o17
+back
+wait 1
+taptext Main menu
+wait 1
+taptext Main menu
+wait 3
+taptext Continue
+wait 3
+taptext Start bout
+wait 24
+shot o18
+back
+wait 1
+taptext Main menu
+wait 1
+taptext Main menu
+wait 3
+taptext Continue
+wait 3
+taptext Start bout
+wait 24
+shot o19
+back
+wait 1
+taptext Main menu
+wait 1
+taptext Main menu
+wait 3
+taptext Continue
+wait 3
+taptext Start bout
+wait 24
+shot o20
+back
+wait 1
+taptext Main menu
+wait 1
+taptext Main menu
+wait 3
+taptext Continue
+wait 3
+taptext Start bout
+wait 24
+shot o21
+back
+wait 1
+taptext Main menu
+wait 1
+taptext Main menu
+wait 3
+taptext Continue
+wait 3
+taptext Start bout
+wait 24
+shot o22
+back
+wait 1
+taptext Main menu
+wait 1
+taptext Main menu
+wait 3
+taptext Continue
+wait 3
+taptext Start bout
+wait 24
+shot o23
+back
+wait 1
+taptext Main menu
+wait 1
+taptext Main menu
+wait 3
+taptext Continue
+wait 3
+taptext Start bout
+wait 24
+shot o24
+back
+wait 1
+taptext Main menu
+wait 1
+taptext Main menu
+wait 3
+taptext Continue
+wait 3
+taptext Start bout
+wait 24
+shot o25
+back
+wait 1
+taptext Main menu
+wait 1
+taptext Main menu
+wait 3

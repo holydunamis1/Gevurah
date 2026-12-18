@@ -53,7 +53,7 @@ void main() {
     ));
     await t.pump();
     await t.pump();
-    expect(find.text('Guard'), findsWidgets);
+    expect(find.textContaining('Tap as the ring closes'), findsOneWidget);
     expect(find.text('Free boosts'), findsNothing);
     await t.tap(find.text('Start bout'));
     expect(log, <String>['start']);

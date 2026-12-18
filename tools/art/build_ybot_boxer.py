@@ -28,6 +28,24 @@ m_skin, m_tr, m_gl, m_joint = mat('skin', SK), mat('trunks', TR), mat('gloves', 
 body.data.materials.clear(); joints.data.materials.clear()
 body.data.materials.append(m_skin); body.data.materials.append(m_tr)
 joints.data.materials.append(m_joint)
+# head: a larger, rounder skull with a narrower jaw so faces read at fight distance (the kit measures the head after this)
+_mw = body.matrix_world; _inv = _mw.inverted()
+_hw = {}
+for v in body.data.vertices:
+    w = sum(g.weight for g in v.groups if body.vertex_groups[g.group].name.endswith('Head'))
+    if w > 0:
+        _hw[v.index] = min(1.0, w)
+_hv = [_mw @ body.data.vertices[i].co for i, w in _hw.items() if w > .5]
+_z0, _z1 = min(v.z for v in _hv), max(v.z for v in _hv)
+_piv = mathutils.Vector(((min(v.x for v in _hv) + max(v.x for v in _hv)) / 2, (min(v.y for v in _hv) + max(v.y for v in _hv)) / 2, _z0 + (_z1 - _z0) * .12)); _hh = _z1 - _z0; _eyez = _z1 - _hh * .46
+HS = (float(os.environ.get('HEAD_X', '1.3')), float(os.environ.get('HEAD_Y', '1.22')), float(os.environ.get('HEAD_Z', '1.22')))
+for i, w in _hw.items():
+    v = body.data.vertices[i]; p = _mw @ v.co; r = p - _piv
+    t = max(0.0, min(1.0, (_eyez - p.z) / (_hh * .5))); t = t * t * (3 - 2 * t)
+    jaw = 1 - float(os.environ.get('JAW', '0.16')) * t
+    q = _piv + mathutils.Vector((r.x * HS[0] * jaw, r.y * HS[1] * jaw, r.z * HS[2]))
+    v.co = _inv @ (p + (q - p) * w)
+body.data.update()
 # trunks: faces whose strongest weight is the hips or the upper thigh above the knee line
 names = {i: g.name for i, g in enumerate(body.vertex_groups)}
 def top(v):
@@ -37,6 +55,11 @@ hipz = None
 for b in arm.pose.bones:
     if b.name == 'mixamorig:LeftUpLeg': hipz = (arm.matrix_world @ b.head).z; kneez = (arm.matrix_world @ b.tail).z
 cut = hipz - (hipz - kneez) * 0.55
+import bmesh
+_mw = body.matrix_world
+_bm = bmesh.new(); _bm.from_mesh(body.data)
+bmesh.ops.bisect_plane(_bm, geom=list(_bm.verts) + list(_bm.edges) + list(_bm.faces), plane_co=_mw.inverted() @ mathutils.Vector((0, 0, cut)), plane_no=(_mw.to_3x3().transposed() @ mathutils.Vector((0, 0, 1))).normalized())
+_bm.to_mesh(body.data); _bm.free(); body.data.update()
 for p in body.data.polygons:
     vs = [body.data.vertices[i] for i in p.vertices]
     n = [top(v) for v in vs]

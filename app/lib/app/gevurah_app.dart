@@ -117,6 +117,17 @@ class _GevurahAppState extends State<GevurahApp> {
     // The fight sounds load in the background once the first screen is up, so
     // the first bout starts with every sound ready.
     WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(app.audio?.preload(GameTuning.allSounds) ?? Future<void>.value()));
+    // Test builds only (dart-define ENDURANCE_TEST): hold a Head start and a Revive boost and go
+    // straight into Endurance, so both can be checked on an emulator without ads or unlocks.
+    if (const bool.fromEnvironment('ENDURANCE_TEST')) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await app.progress.addBoost('head');
+        await app.progress.addBoost('revive');
+        if (mounted) {
+          _begin(enduranceStruggleId, FightMode.endurance);
+        }
+      });
+    }
   }
 
   @override
@@ -397,7 +408,7 @@ class _GevurahAppState extends State<GevurahApp> {
   void _openTraining() => _push(
         'training',
         (BuildContext _) => TrainingScreen(
-          onLesson: _startLesson,
+          onLesson: _openLessonCard,
           onPractice: _openPractice,
           onHowToPlay: _openHowToPlay,
           onBack: _pop,
@@ -412,6 +423,23 @@ class _GevurahAppState extends State<GevurahApp> {
           onBack: _pop,
         ),
       );
+
+  /// Shows the opponent card for [lesson] (opponent, verse, goal); Start closes it and begins the
+  /// lesson. Repeat and Next lesson skip it and start directly.
+  void _openLessonCard(TrainingLesson lesson) {
+    _push(
+      'opponent',
+      (BuildContext _) => OpponentCardScreen(
+        struggleId: lesson.struggleId,
+        mode: FightMode.training,
+        lesson: lesson,
+        difficulty: Difficulty.gentle,
+        onStart: () => _leaveThenStart(lesson),
+        onChangeCards: _openCards,
+        onBack: _pop,
+      ),
+    );
+  }
 
   /// Starts a lesson's fixed bout and opens the fight with its goal strip.
   void _startLesson(TrainingLesson lesson) {

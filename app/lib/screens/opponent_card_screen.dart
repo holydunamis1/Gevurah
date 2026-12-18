@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../core/catalog/card_catalog.dart';
 import '../core/catalog/struggle_catalog.dart';
+import '../core/catalog/training_lessons.dart';
 import '../core/logic/profile_rules.dart';
 import '../core/logic/progression_rules.dart';
 import '../core/models/daily_challenge.dart';
@@ -40,12 +41,17 @@ class OpponentCardScreen extends StatefulWidget {
     required this.onBack,
     this.onHowToPlay,
     this.daily,
+    this.lesson,
     this.difficulty = Difficulty.standard,
   });
 
   final String struggleId;
   final FightMode mode;
   final DailyChallenge? daily;
+
+  /// Set when the card opens a Training lesson: the lesson's goal is shown and the boosts and
+  /// cards are left out, because a lesson is the same fixed bout for everyone.
+  final TrainingLesson? lesson;
   final Difficulty difficulty;
   final VoidCallback onStart;
   final VoidCallback onChangeCards;
@@ -110,12 +116,17 @@ class _OpponentCardScreenState extends State<OpponentCardScreen> {
                 const SizedBox(height: Sp.sm),
                 Text(l.struggleTell(struggleId), style: theme.text.body),
               ],
+              if (widget.lesson != null) ...<Widget>[
+                const SizedBox(height: Sp.md),
+                SectionHeader(l.lessonTitle(widget.lesson!.id)),
+                Text(l.lessonGoal(widget.lesson!), style: theme.text.body),
+              ],
               const SizedBox(height: Sp.lg),
               SectionHeader(l.opponentVerse),
               VerseBlock(load: (verses) => verses.preBout(struggleId)),
               // A boost banked here is ready to switch on before the bell. Not in Daily (the same
               // bout for everyone).
-              if (mode != FightMode.daily) ...<Widget>[
+              if (mode != FightMode.daily && widget.lesson == null) ...<Widget>[
                 SectionHeader(l.settingsBoosts),
                 for (final (String, String, IconData) b in <(String, String, IconData)>[
                   ('wind', l.fightSecondWind, AppIcons.guard),
@@ -133,11 +144,13 @@ class _OpponentCardScreenState extends State<OpponentCardScreen> {
                     enabled: app.progress.value.progress.boostCount(b.$1) < ProfileRules.boostCap,
                   ),
               ],
-              SectionHeader(l.opponentCards),
-              if (loadout.cardIds.isEmpty) Text(l.opponentNoCards, style: theme.text.callout.copyWith(color: theme.palette.textSecondary)),
-              for (final String id in loadout.cardIds) _cardRow(l, id),
-              AppRow(label: l.opponentStance(l.stanceName(loadout.stance)), leadingIcon: AppIcons.guard, showChevron: false),
-              AppRow(label: l.opponentChange, onPressed: widget.onChangeCards),
+              if (widget.lesson == null) ...<Widget>[
+                SectionHeader(l.opponentCards),
+                if (loadout.cardIds.isEmpty) Text(l.opponentNoCards, style: theme.text.callout.copyWith(color: theme.palette.textSecondary)),
+                for (final String id in loadout.cardIds) _cardRow(l, id),
+                AppRow(label: l.opponentStance(l.stanceName(loadout.stance)), leadingIcon: AppIcons.guard, showChevron: false),
+                AppRow(label: l.opponentChange, onPressed: widget.onChangeCards),
+              ],
                   ],
                 ),
               ),

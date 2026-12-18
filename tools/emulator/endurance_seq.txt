@@ -1,0 +1,13 @@
+wait 14
+probe
+shot e00
+wait 20
+shot e01
+wait 25
+shot e02
+wait 25
+shot e03
+wait 25
+shot e04
+wait 25
+shot e05

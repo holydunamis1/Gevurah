@@ -6,6 +6,7 @@ import 'package:gevurah/core/models/beat_offset.dart';
 import 'package:gevurah/core/models/exchange_record.dart';
 import 'package:gevurah/core/models/fight_config.dart';
 import 'package:gevurah/core/models/fight_state.dart';
+import 'package:gevurah/core/models/player_state.dart';
 import 'package:gevurah/core/models/progress.dart';
 import 'package:gevurah/core/models/stance.dart';
 import 'package:gevurah/core/storage/progress_store.dart';
@@ -121,5 +122,34 @@ void main() {
     final Map<String, Object?> old = Map<String, Object?>.of(p.toJson())..remove('enduranceBest');
     expect(Progress.fromJson(old).enduranceBest, 0);
     expect(p == p.copyWith(enduranceBest: 38), isFalse);
+  });
+
+  test('Head start adds two Breath charges, and not after the run has ended', () {
+    final FightProvider f = make(FightMode.endurance);
+    final int before = f.value!.state.player.breathCharges;
+    f.headStart();
+    expect(f.value!.state.player.breathCharges, before + 2);
+    loseRun(f);
+    final int after = f.value!.state.player.breathCharges;
+    f.headStart();
+    expect(f.value!.state.player.breathCharges, after);
+  });
+
+  test('Revive continues a lost Endurance run once with half Resolve and one down counted', () {
+    final FightProvider f = make(FightMode.endurance);
+    loseRun(f);
+    expect(f.value!.state.end, FightEnd.playerDown);
+    expect(f.revive(), isTrue);
+    final FightState s = f.value!.state;
+    expect(f.value!.finished, isFalse);
+    expect(s.player.downs, 1);
+    expect(s.player.resolve, PlayerState.maxResolve ~/ 2);
+  });
+
+  test('Revive does nothing outside Endurance or before a down', () {
+    expect(make(FightMode.endurance).revive(), isFalse);
+    final FightProvider j = make(FightMode.journey);
+    loseRun(j);
+    expect(j.revive(), isFalse);
   });
 }

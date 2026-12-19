@@ -1,0 +1,8 @@
+wait 10
+probe
+taptext Continue
+wait 4
+shot b00
+swipeup
+wait 1
+shot b01

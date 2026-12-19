@@ -48,9 +48,7 @@ class FlutterTtsDriver implements SpeechDriver {
 /// missing, a platform error) is swallowed and logged: commentary is an extra, and
 /// the fight must never wait on it or break because of it.
 class SpeechService implements SpeechPort {
-  SpeechService({required SpeechDriver driver, LogPort? log})
-      : _driver = driver,
-        _log = log;
+  SpeechService({required this._driver, this._log});
 
   final SpeechDriver _driver;
   final LogPort? _log;

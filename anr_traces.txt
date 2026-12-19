@@ -1,0 +1,4 @@
+total 16
+drwxrwxr-x  2 system system 4096 2026-12-19 12:48 .
+drwxrwx--x 50 system system 4096 2026-12-19 12:48 ..
+== /data/anr/*

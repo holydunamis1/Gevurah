@@ -1,0 +1,80 @@
+12-19 12:48:41.204   519  2117 I ActivityManager: Force stopping com.zdmgold.gevurah appid=10192 user=0: from pid 2714
+12-19 12:48:41.421   829   876 V WindowManagerShell: Transition requested: android.os.BinderProxy@14a204 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.zdmgold
+12-19 12:48:41.461   519  2117 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.zdmgold.gevurah/.MainActivity} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-19 12:48:41.561   519  2119 D CoreBackPreview: Window{e96246e u0 Splash Screen com.zdmgold.gevurah}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c24b864, mPriority=0, mIsAnimationCallback=false}
+12-19 12:48:41.577   519   549 I ActivityManager: Start proc 2808:com.zdmgold.gevurah/u0a192 for next-top-activity {com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity}
+12-19 12:48:41.641  2808  2808 I zdmgold.gevurah: Using CollectorTypeCC GC.
+12-19 12:48:41.641  2808  2808 W zdmgold.gevurah: Unexpected CPU variant for x86: x86_64.
+12-19 12:48:41.641  2808  2808 W zdmgold.gevurah: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-19 12:48:41.655   519   538 V WindowManager: Sent Transition #6 createdAt=12-19 12:48:41.382 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.zdmg
+12-19 12:48:41.655   519   538 V WindowManager:     info={id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{e0d46e2 Task{b40be72 #8 type=standard I=com.zdmgold.gevurah/.MainActivity}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xf0c38c4 sb=Rect(0, 
+12-19 12:48:41.677  2808  2808 E zdmgold.gevurah: Not starting debugger since process cannot load the jdwp agent.
+12-19 12:48:42.000  2808  2808 D nativeloader: Configuring clns-6 for other apk /data/app/~~6LeqS3olzFtPl4I_MY7gfg==/com.zdmgold.gevurah-XB4wTGC6rcP8vOMDe-3NoQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~6LeqS3olzFtPl4I_MY7gfg=
+12-19 12:48:42.105  2808  2808 V GraphicsEnvironment: ANGLE GameManagerService for com.zdmgold.gevurah: false
+12-19 12:48:42.105  2808  2808 V GraphicsEnvironment: com.zdmgold.gevurah is not listed in per-application setting
+12-19 12:48:42.333   519   798 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.zdmgold.gevurah, mAppProcessToken='null'}
+12-19 12:48:42.456  2808  2808 W zdmgold.gevurah: type=1400 audit(0.0:15): avc:  denied  { read } for  name="max_map_count" dev="proc" ino=53155 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:proc_max_map_count:s0 tclass=file permissive=
+12-19 12:48:42.975   834   834 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.zdmgold.gevurah, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-19 12:48:43.123   519  1834 D CoreBackPreview: Window{e1328ad u0 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e5dc065, mPriority=0, mIsAnima
+12-19 12:48:43.263  2808  2808 D nativeloader: Configuring clns-7 for other apk . target_sdk_version=36, uses_libraries=, library_path=/data/app/~~6LeqS3olzFtPl4I_MY7gfg==/com.zdmgold.gevurah-XB4wTGC6rcP8vOMDe-3NoQ==/lib/x86_64:/data/app/~~6LeqS3olzFtPl4I_MY7g
+12-19 12:48:43.465   519  1608 D CoreBackPreview: Window{e1328ad u0 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity}: Setting back callback null
+12-19 12:48:43.500   519  2123 W InputManager-JNI: Input channel object 'e1328ad com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity (client)' was disposed without first being removed with the input manager!
+12-19 12:48:43.881   519  1834 D CoreBackPreview: Window{f3fb237 u0 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@aff450d, mPriority=0, mIsAnima
+12-19 12:48:44.655   519  2116 I WindowManager: finishDrawing of relaunch: Window{f3fb237 u0 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity} 2397ms
+12-19 12:48:44.664   519   538 I ActivityTaskManager: Displayed com.zdmgold.gevurah/.MainActivity for user 0: +3s284ms
+12-19 12:48:44.664   519   538 I ActivityTaskManager: Fully drawn com.zdmgold.gevurah/.MainActivity: +3s284ms
+12-19 12:48:44.772   519  2120 D CoreBackPreview: Window{e96246e u0 Splash Screen com.zdmgold.gevurah EXITING}: Setting back callback null
+12-19 12:48:44.773   519  1072 W InputManager-JNI: Input channel object 'e96246e Splash Screen com.zdmgold.gevurah (client)' was disposed without first being removed with the input manager!
+12-19 12:48:45.065   519   532 I ImeTracker: com.zdmgold.gevurah:1c53fd49: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-19 12:48:45.065   519   532 I ImeTracker: com.zdmgold.gevurah:1c53fd49: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-19 12:48:45.078   519  1072 E JobScheduler.JobStatus: App com.zdmgold.gevurah became active but still in NEVER bucket
+12-19 12:48:45.115  1536  1536 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 init
+12-19 12:48:45.321  2808  3178 W zdmgold.gevurah: Entry not found
+12-19 12:48:45.331  1036  1036 D CarrierSvcBindHelper: onHandleForceStop: [com.zdmgold.gevurah]
+12-19 12:48:45.334  1036  1036 D CarrierSvcBindHelper: onPackageAdded: com.zdmgold.gevurah
+12-19 12:48:45.469  2808  3295 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.zdmgold.gevurah/app_webview/variations_seed_new"
+12-19 12:48:45.469  2808  3295 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.zdmgold.gevurah/app_webview/variations_seed"
+12-19 12:48:45.578  1036  1270 D ImsResolver: maybeAddedImsService, packageName: com.zdmgold.gevurah
+12-19 12:48:46.352   519   549 I ActivityManager: Start proc 3365:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.zdmgold.gevurah/org.chromium.content.app.SandboxedProcessService0:0}
+12-19 12:48:47.057  1036  1036 D CarrierSvcBindHelper: onPackageModified: com.zdmgold.gevurah
+12-19 12:48:47.071  1036  1270 D ImsResolver: maybeAddedImsService, packageName: com.zdmgold.gevurah
+12-19 12:48:48.331   519   532 D ConnectivityService: requestNetwork for uid/pid:10192/2808 activeRequest: null callbackRequest: 87 [NetworkRequest [ REQUEST id=88, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 
+12-19 12:48:48.333   519   753 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=88, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: Null] ]
+12-19 12:48:48.334   519   753 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=88, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: Null]
+12-19 12:48:48.334   519   753 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=88, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: Null] ]
+12-19 12:48:48.334   519   753 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=88, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: N
+12-19 12:48:48.783  2808  3553 D ProfileInstaller: Installing profile for com.zdmgold.gevurah
+12-19 12:48:48.789   519  2117 D ConnectivityService: requestNetwork for uid/pid:10192/2808 activeRequest: null callbackRequest: 92 [NetworkRequest [ REQUEST id=93, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 
+12-19 12:48:48.808   519   753 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=93, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: Null] ]
+12-19 12:48:48.808   519   753 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=93, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: Null]
+12-19 12:48:48.808   519   753 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=93, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: Null] ]
+12-19 12:48:48.808   519   753 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=93, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: N
+12-19 12:48:49.935  2808  3639 W ziparchive: Unable to open '/data/user/0/com.zdmgold.gevurah/cache/1782164920746.dm': No such file or directory
+12-19 12:48:49.936  2808  3639 D jj1     : File /data/user/0/com.zdmgold.gevurah/cache/1782164920746.dex not found. No need for deletion
+12-19 12:48:50.077   519   946 D ConnectivityService: requestNetwork for uid/pid:10192/2808 activeRequest: null callbackRequest: 97 [NetworkRequest [ REQUEST id=98, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 
+12-19 12:48:50.088   519   753 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=98, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: Null] ]
+12-19 12:48:50.090   519   753 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=98, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: Null]
+12-19 12:48:50.090   519   753 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=98, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: Null] ]
+12-19 12:48:50.090   519   753 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=98, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: N
+12-19 12:48:50.104   519   946 D ConnectivityService: requestNetwork for uid/pid:10192/2808 activeRequest: null callbackRequest: 99 [NetworkRequest [ REQUEST id=100, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192
+12-19 12:48:50.124   519   753 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=100, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: Null] ]
+12-19 12:48:50.129   519   753 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=100, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: Null
+12-19 12:48:50.132   519   753 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=100, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: Null] 
+12-19 12:48:50.137   519   753 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=100, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: 
+12-19 12:48:50.720  2808  3817 W GooglePlayServicesUtil: Google Play services out of date for com.zdmgold.gevurah.  Requires 254730000 but found 231818047
+12-19 12:48:51.493  2808  3893 W GooglePlayServicesUtil: Google Play services out of date for com.zdmgold.gevurah.  Requires 254730000 but found 231818047
+12-19 12:48:51.505  1619  1619 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.zdmgold.gevurah], userId:[0], reason:[package is added.].
+12-19 12:48:52.583  2808  2823 W zdmgold.gevurah: Suspending all threads took: 12.692ms
+12-19 12:48:52.584  2808  2823 I zdmgold.gevurah: Background young concurrent copying GC freed 69436(2303KB) AllocSpace objects, 4(1072KB) LOS objects, 6% free, 10MB/11MB, paused 3.039ms,12.819ms total 118.709ms
+12-19 12:48:53.881  1036  1036 D CarrierSvcBindHelper: onPackageModified: com.zdmgold.gevurah
+12-19 12:48:54.233  1036  1270 D ImsResolver: maybeAddedImsService, packageName: com.zdmgold.gevurah
+12-19 12:48:56.904  2808  3393 D zdmgold.gevurah: PlayerBase::PlayerBase()
+12-19 12:48:58.984  1450  3954 I BlockstoreStorage: Clearing Blockstore Data for package com.zdmgold.gevurah [CONTEXT service_id=258 ]
+12-19 12:48:59.258  1619  1619 I AiAiEcho: AppFetcherImpl onPackageChanged com.zdmgold.gevurah.
+12-19 12:48:59.258  1619  2916 I AiAiEcho: AppIndexer Package:[com.zdmgold.gevurah] UserProfile:[0] Enabled:[true].
+12-19 12:48:59.259  1619  2916 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.zdmgold.gevurah], userId:[0], reason:[package is updated.].
+12-19 12:49:00.924  2808  4495 W GooglePlayServicesUtil: Google Play services out of date for com.zdmgold.gevurah.  Requires 254730000 but found 231818047
+12-19 12:49:01.522  1619  1619 I AiAiEcho: AppFetcherImpl onPackageChanged com.zdmgold.gevurah.
+12-19 12:49:01.523  1619  3913 I AiAiEcho: AppIndexer Package:[com.zdmgold.gevurah] UserProfile:[0] Enabled:[true].
+12-19 12:49:01.523  1619  3913 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.zdmgold.gevurah], userId:[0], reason:[package is updated.].
+12-19 12:49:01.701  2808  2823 I zdmgold.gevurah: Background young concurrent copying GC freed 201164(8734KB) AllocSpace objects, 67(9720KB) LOS objects, 50% free, 15MB/31MB, paused 6.366ms,37us total 148.111ms

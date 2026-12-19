@@ -148,6 +148,12 @@ class SettingsScreen extends StatelessWidget {
                 value: s.hapticsOn,
                 onChanged: (bool v) => unawaited(app.settings.update((SettingsModel m) => m.copyWith(hapticsOn: v))),
               ),
+              ToggleRow(
+                label: l.settingsCommentary,
+                icon: AppIcons.sound,
+                value: s.commentaryOn,
+                onChanged: (bool v) => unawaited(app.settings.update((SettingsModel m) => m.copyWith(commentaryOn: v))),
+              ),
               SectionHeader(l.settingsReminder),
               const ReminderControls(),
               AppRow(label: l.settingsBoosts, leadingIcon: AppIcons.star, onPressed: onBoosts),

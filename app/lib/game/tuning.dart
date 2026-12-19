@@ -7,6 +7,15 @@ import '../core/models/move_def.dart';
 abstract final class GameTuning {
   // Controller timing, in milliseconds.
 
+  /// How long after a tap the player's glove actually lands (the punch clip runs from
+  /// 0.20 s before its impact frame at 1.8x speed), so the punch sound plays with the
+  /// impact and not with the tap. The 2D lunge lands later, so it has its own value.
+  static const double punchImpactMs = bool.fromEnvironment('PROTO_3D') ? 110 : 140;
+
+  /// How long after a hit is resolved the opponent's glove lands in view (half the
+  /// lunge in 3D, most of it in 2D), so a hit taken sounds when it is seen.
+  static const double foeImpactMs = bool.fromEnvironment('PROTO_3D') ? 90 : 145;
+
   /// How long the response stays open after the beat.
   static const double responseCloseMs = 400;
 

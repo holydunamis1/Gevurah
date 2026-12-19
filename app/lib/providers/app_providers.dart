@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../core/ports/audio_port.dart';
+import '../core/ports/speech_port.dart';
 import '../core/ports/clock_port.dart';
 import '../core/ports/haptics_port.dart';
 import '../core/ports/notification_port.dart';
@@ -53,6 +54,7 @@ class AppProviders {
     required this.engagement,
     this.haptics,
     this.audio,
+    this.speech,
     this.bannerBuilder,
   });
 
@@ -68,6 +70,7 @@ class AppProviders {
     List<String> deviceLanguages = const <String>[],
     HapticsPort? haptics,
     AudioPort? audio,
+    SpeechPort? speech,
     WidgetBuilder? bannerBuilder,
     ReviewPort? review,
     SharePort? share,
@@ -103,6 +106,7 @@ class AppProviders {
       engagement: EngagementProvider(settings: settings, clock: clock, review: review, share: share, installedAt: installedAt, firstSession: firstSession, android: android),
       haptics: haptics,
       audio: audio,
+      speech: speech,
       bannerBuilder: bannerBuilder,
     );
   }
@@ -127,6 +131,7 @@ class AppProviders {
   /// Device feedback for the fight; null when the platform has none.
   final HapticsPort? haptics;
   final AudioPort? audio;
+  final SpeechPort? speech;
 
   /// Builds the platform banner ad, or null when no banner exists.
   final WidgetBuilder? bannerBuilder;

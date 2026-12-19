@@ -1944,5 +1944,105 @@
   "boostDescRevive": "Carry on once after a knockdown in Endurance.",
   "@boostDescRevive": {
     "description": "One-line description of Revive"
+  },
+  "commentaryRoundStart0": "And we're underway!",
+  "@commentaryRoundStart0": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryRoundStart1": "Here we go!",
+  "@commentaryRoundStart1": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryWindUp0": "Heavy swing coming!",
+  "@commentaryWindUp0": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryWindUp1": "Watch for this one!",
+  "@commentaryWindUp1": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryPerfectBlock0": "What a block!",
+  "@commentaryPerfectBlock0": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryPerfectBlock1": "Perfect timing!",
+  "@commentaryPerfectBlock1": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryCombo0": "What a combination!",
+  "@commentaryCombo0": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryCombo1": "Clean shots landing!",
+  "@commentaryCombo1": {
+    "description": "Spoken commentary line"
+  },
+  "commentarySuperPunch0": "Super punch!",
+  "@commentarySuperPunch0": {
+    "description": "Spoken commentary line"
+  },
+  "commentarySuperPunch1": "That one shook the ring!",
+  "@commentarySuperPunch1": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryHurt0": "Stay on your feet!",
+  "@commentaryHurt0": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryHurt1": "Keep your guard up!",
+  "@commentaryHurt1": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryFoeDown0": "That's a knockdown!",
+  "@commentaryFoeDown0": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryFoeDown1": "It's down!",
+  "@commentaryFoeDown1": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryPlayerDown0": "You're down. Get up!",
+  "@commentaryPlayerDown0": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryPlayerDown1": "Rise, keep going!",
+  "@commentaryPlayerDown1": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryGetUp0": "Back on your feet!",
+  "@commentaryGetUp0": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryGetUp1": "And you're up again!",
+  "@commentaryGetUp1": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryRoundEnd0": "That's the bell. Catch your breath.",
+  "@commentaryRoundEnd0": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryRoundEnd1": "End of the round.",
+  "@commentaryRoundEnd1": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryWin0": "That's the bout. Well fought!",
+  "@commentaryWin0": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryWin1": "Victory is yours!",
+  "@commentaryWin1": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryLoss0": "Not the end. Get back up.",
+  "@commentaryLoss0": {
+    "description": "Spoken commentary line"
+  },
+  "commentaryLoss1": "Shake it off. Try again.",
+  "@commentaryLoss1": {
+    "description": "Spoken commentary line"
+  },
+  "settingsCommentary": "Spoken commentary",
+  "@settingsCommentary": {
+    "description": "Settings switch for spoken commentary during bouts"
   }
 }

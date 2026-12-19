@@ -4,13 +4,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../core/catalog/training_lessons.dart';
+import '../core/commentary/commentary.dart';
 import '../core/input/one_tap_strategy.dart';
 import '../core/input/tap_swipe_strategy.dart';
 import '../core/logic/profile_rules.dart';
 import '../core/models/fight_config.dart';
+import '../core/models/exchange_outcome.dart';
+import '../core/models/exchange_record.dart';
 import '../core/models/fight_state.dart';
+import '../core/models/move_def.dart';
 import '../core/models/player_state.dart';
 import '../core/models/settings_model.dart';
+import '../core/ports/speech_port.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_helpers.dart';
 import '../game/look_mapper.dart';
@@ -32,6 +37,7 @@ import '../widgets/app_dialog.dart';
 import '../widgets/app_row.dart';
 import '../widgets/bottom_sheet.dart';
 import 'corner_screen.dart';
+import 'parts/commentary_lines.dart';
 import 'parts/fight_hints.dart';
 import 'parts/lesson_parts.dart';
 import 'parts/reward_offer.dart';
@@ -104,6 +110,36 @@ class _FightScreenState extends State<FightScreen> {
   FightHintKind _hint = FightHintKind.none;
   bool _hintsOn = false;
   bool _blockLearned = false;
+  final CommentaryEngine _commentary = CommentaryEngine();
+  final Stopwatch _clock = Stopwatch()..start();
+  final ValueNotifier<String?> _caption = ValueNotifier<String?>(null);
+  Timer? _captionTimer;
+
+  /// Calls a moment of the bout: a short caption, and spoken when the phone has a voice
+  /// for the app language. Quiet in lessons, with sound off, or with commentary off.
+  void _call(CommentaryMoment moment) {
+    final AppProviders? app = _app;
+    if (app == null || !mounted || widget.lesson != null) {
+      return;
+    }
+    final SettingsModel s = app.settings.settings;
+    if (!s.commentaryOn || !s.soundOn) {
+      return;
+    }
+    final CommentaryLine? line = _commentary.offer(moment, _clock.elapsedMilliseconds.toDouble());
+    if (line == null) {
+      return;
+    }
+    final String text = commentaryText(AppLocalizations.of(context), line);
+    _caption.value = text;
+    _captionTimer?.cancel();
+    _captionTimer = Timer(const Duration(milliseconds: 2600), () => _caption.value = null);
+    final SpeechPort? speech = app.speech;
+    if (speech != null) {
+      unawaited(speech.speak(text, speechTag(Localizations.localeOf(context))));
+    }
+  }
+
 
   /// The end of the fight: a banner, and over a knockout the referee's count.
   String? _endBanner;
@@ -182,6 +218,7 @@ class _FightScreenState extends State<FightScreen> {
       setState(() => _preBell = false);
     }
     _controller!.begin();
+    _call(CommentaryMoment.roundStart);
   }
 
   void _applyOption(_Option option) {
@@ -355,8 +392,10 @@ class _FightScreenState extends State<FightScreen> {
       case FightPaused(:final PauseReason reason):
         switch (reason) {
           case PauseReason.corner:
+            _call(CommentaryMoment.roundEnd);
             setState(() => _pause = _Pause.corner);
           case PauseReason.tenCount:
+            _call(CommentaryMoment.playerDown);
             // He falls in view first; the count panel opens once he is down.
             _downTimer?.cancel();
             _downTimer = Timer(const Duration(milliseconds: GameTuning.downViewMs), () {
@@ -365,6 +404,7 @@ class _FightScreenState extends State<FightScreen> {
               }
             });
           case PauseReason.finished:
+            _call((_app?.fight.value?.won ?? false) ? CommentaryMoment.foeDown : CommentaryMoment.loss);
             if (widget.lesson == null && _app != null && _canOfferRevive(_app!)) {
               setState(() => _reviveOffer = true);
             } else if (widget.lesson == null) {
@@ -380,29 +420,45 @@ class _FightScreenState extends State<FightScreen> {
             {}
         }
       case FightResumed():
+        if (_pause == _Pause.corner) {
+          _call(CommentaryMoment.roundStart);
+        }
         if (_pause != _Pause.none) {
           setState(() => _pause = _Pause.none);
         }
-      case TelegraphStarted():
+      case TelegraphStarted(:final MoveDef move):
+        if (move.kind == MoveKind.heavy) {
+          _call(CommentaryMoment.windUp);
+        }
         if (!_blockLearned) {
           _setHint(FightHintKind.block);
         }
-      case ResponseRegistered():
+      case ResponseRegistered(:final Quality quality):
+        if (quality == Quality.perfect) {
+          _call(CommentaryMoment.perfectBlock);
+        }
         _blockLearned = true;
         _setHint(FightHintKind.none);
       case PlayerPunched():
         if (_hint == FightHintKind.tap) {
           _setHint(FightHintKind.none);
         }
-      case ExchangeResolved():
+      case ExchangeResolved(:final ExchangeRecord record):
         if (_hint == FightHintKind.block) {
           _setHint(FightHintKind.none);
         }
-      case OpeningOpened():
+        if (record.counter == OpeningAction.combo && record.outcome.damageDealt > 0) {
+          _call(CommentaryMoment.combo);
+        } else if (record.outcome.damageTaken > 0 && (_app?.fight.value?.state.player.resolve ?? PlayerState.maxResolve) < PlayerState.maxResolve ~/ 3) {
+          _call(CommentaryMoment.hurt);
+        }
       case PowerPunched():
+        _call(CommentaryMoment.superPunch);
+      case SecondWindUsed():
+        _call(CommentaryMoment.getUp);
+      case OpeningOpened():
       case GuardRaised():
       case GuardDropped():
-      case SecondWindUsed():
         {}
     }
   }
@@ -573,6 +629,7 @@ class _FightScreenState extends State<FightScreen> {
                   ),
                 ),
               ),
+            Positioned.fill(child: CommentaryCaption(text: _caption)),
             if (_reviveOffer)
               Positioned.fill(
                 child: ColoredBox(
@@ -671,6 +728,9 @@ class _FightScreenState extends State<FightScreen> {
     _prepTimer?.cancel();
     _endTimer?.cancel();
     _downTimer?.cancel();
+    _captionTimer?.cancel();
+    _caption.dispose();
+    unawaited(_app?.speech?.stop() ?? Future<void>.value());
     final AppProviders? appRef = _app;
     if (appRef != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => appRef.immersive.value = false);

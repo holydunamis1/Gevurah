@@ -12,6 +12,7 @@ class SettingsModel {
     this.soundOn = true,
     this.musicOn = true,
     this.hapticsOn = true,
+    this.commentaryOn = true,
     this.remindersOn = false,
     this.reminderMinuteOfDay = defaultReminderMinute,
     this.onboardingDone = false,
@@ -34,6 +35,7 @@ class SettingsModel {
       soundOn: readBool(json, 'soundOn'),
       musicOn: readBool(json, 'musicOn'),
       hapticsOn: readBool(json, 'hapticsOn'),
+      commentaryOn: json.containsKey('commentaryOn') ? readBool(json, 'commentaryOn') : true,
       remindersOn: readBool(json, 'remindersOn'),
       reminderMinuteOfDay: minute,
       onboardingDone: json['onboardingDone'] == true,
@@ -58,6 +60,9 @@ class SettingsModel {
   final bool soundOn;
   final bool musicOn;
   final bool hapticsOn;
+
+  /// Spoken commentary during bouts (the phone's own voice, when it has one).
+  final bool commentaryOn;
 
   /// The opt-in Daily Bout reminder.
   final bool remindersOn;
@@ -88,6 +93,7 @@ class SettingsModel {
     bool? soundOn,
     bool? musicOn,
     bool? hapticsOn,
+    bool? commentaryOn,
     bool? remindersOn,
     int? reminderMinuteOfDay,
     bool? onboardingDone,
@@ -104,6 +110,7 @@ class SettingsModel {
       soundOn: soundOn ?? this.soundOn,
       musicOn: musicOn ?? this.musicOn,
       hapticsOn: hapticsOn ?? this.hapticsOn,
+      commentaryOn: commentaryOn ?? this.commentaryOn,
       remindersOn: remindersOn ?? this.remindersOn,
       reminderMinuteOfDay: reminderMinuteOfDay ?? this.reminderMinuteOfDay,
       onboardingDone: onboardingDone ?? this.onboardingDone,
@@ -122,6 +129,7 @@ class SettingsModel {
         'soundOn': soundOn,
         'musicOn': musicOn,
         'hapticsOn': hapticsOn,
+        'commentaryOn': commentaryOn,
         'remindersOn': remindersOn,
         'reminderMinuteOfDay': reminderMinuteOfDay,
         'onboardingDone': onboardingDone,
@@ -141,6 +149,7 @@ class SettingsModel {
       other.soundOn == soundOn &&
       other.musicOn == musicOn &&
       other.hapticsOn == hapticsOn &&
+      other.commentaryOn == commentaryOn &&
       other.remindersOn == remindersOn &&
       other.reminderMinuteOfDay == reminderMinuteOfDay &&
       other.onboardingDone == onboardingDone &&
@@ -158,6 +167,7 @@ class SettingsModel {
         soundOn,
         musicOn,
         hapticsOn,
+        commentaryOn,
         remindersOn,
         reminderMinuteOfDay,
         onboardingDone,

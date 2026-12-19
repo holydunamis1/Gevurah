@@ -217,6 +217,35 @@ class FightController {
     }
   }
 
+  final List<({double at, String id, double volume})> _pendingSounds = <({double at, String id, double volume})>[];
+
+  /// Plays [id] after [ms] of the controller's own clock (so tests that drive a fake
+  /// clock see it too), so an impact sound lands with the glove in view and not at the
+  /// instant the tap or the hit is decided.
+  void _soundAfter(String id, double ms, {double volume = 1.0}) {
+    if (audio == null) {
+      return;
+    }
+    _pendingSounds.add((at: nowMs() + ms, id: id, volume: volume));
+  }
+
+  void _playDueSounds() {
+    if (_pendingSounds.isEmpty) {
+      return;
+    }
+    final double now = nowMs();
+    final AudioPort? a = audio;
+    _pendingSounds.removeWhere((({double at, String id, double volume}) p) {
+      if (p.at > now) {
+        return false;
+      }
+      if (a != null) {
+        unawaited(a.play(p.id, volume: p.volume));
+      }
+      return true;
+    });
+  }
+
   /// Starts the bout's first exchange after a short lead. Call after `fight.start`.
   void begin() {
     final AudioPort? a = audio;
@@ -236,6 +265,7 @@ class FightController {
   /// Advances the phases by the clock. Safe to call every frame.
   void tick() {
     final double now = nowMs();
+    _playDueSounds();
     if (_guardUntil > 0 && now >= _guardUntil) {
       _guardUntil = 0;
       _emit(const GuardDropped());
@@ -347,7 +377,7 @@ class FightController {
       _lastTapSound = now;
       final AudioPort? a = audio;
       if (a != null) {
-        unawaited(a.play(guarded ? GameTuning.soundGuard : GameTuning.soundPunch, volume: guarded ? 0.45 : 0.7));
+        _soundAfter(guarded ? GameTuning.soundGuard : GameTuning.soundPunch, GameTuning.punchImpactMs, volume: guarded ? 0.45 : 0.7);
       }
     }
     _emit(PlayerPunched(left: left, blocked: guarded));
@@ -492,11 +522,11 @@ class FightController {
     }
     if (record.outcome.damageTaken > 0) {
       _haptic(HapticKind.hit);
-      _sound(GameTuning.soundHitTaken);
-      _sound(GameTuning.soundGrunt);
+      _soundAfter(GameTuning.soundHitTaken, GameTuning.foeImpactMs);
+      _soundAfter(GameTuning.soundGrunt, GameTuning.foeImpactMs);
     } else if (record.counter != OpeningAction.none && record.outcome.damageDealt > 0) {
       _haptic(HapticKind.hit);
-      _sound(record.counter == OpeningAction.combo ? GameTuning.soundPerfect : GameTuning.nextHitSound());
+      _soundAfter(record.counter == OpeningAction.combo ? GameTuning.soundPerfect : GameTuning.nextHitSound(), GameTuning.punchImpactMs);
     }
     _phase = ControllerPhase.resolving;
     _until = now + GameTuning.resolveShowMs;
@@ -636,6 +666,7 @@ class FightController {
   }
 
   Future<void> dispose() {
+    _pendingSounds.clear();
     phaseNotifier.dispose();
     progressNotifier.dispose();
     powerNotifier.dispose();

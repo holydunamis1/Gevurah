@@ -15,6 +15,7 @@ import '../l10n/app_localizations.dart';
 import '../platform/ad_service.dart';
 import '../platform/ad_unit_ids.dart';
 import '../platform/audio_service.dart';
+import '../platform/speech_service.dart';
 import '../platform/banner_ad_view.dart';
 import '../platform/billing_service.dart';
 import '../platform/consent_service.dart';
@@ -67,6 +68,7 @@ Future<AppRuntime> buildRuntime() async {
   final AdUnitIds ids = AdUnitIds.select(android: android, release: kReleaseMode, production: AdUnitIds.fromDefines());
   final HapticsService haptics = HapticsService();
   final AudioService audio = AudioService(log: log);
+  final SpeechService speech = SpeechService(driver: FlutterTtsDriver(), log: log);
   final ConsentService consent = ConsentService();
 
   // The first session after install gets no interstitial: the marker is
@@ -103,6 +105,7 @@ Future<AppRuntime> buildRuntime() async {
     deviceLanguages: WidgetsBinding.instance.platformDispatcher.locales.map((Locale l) => l.languageCode).toList(),
     haptics: haptics,
     audio: audio,
+    speech: speech,
     bannerBuilder: (BuildContext _) => BannerAdView(unitId: ids.banner),
     log: log,
     review: ReviewService(),
@@ -119,6 +122,7 @@ Future<AppRuntime> buildRuntime() async {
     final SettingsModel s = providers.settings.settings;
     haptics.enabled = s.hapticsOn;
     audio.setMuted(!s.soundOn);
+    speech.setEnabled(s.soundOn && s.commentaryOn);
   }
 
   providers.settings.addListener(applySettings);

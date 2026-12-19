@@ -262,7 +262,7 @@ void main() {
       await t.pump(const Duration(seconds: 2));
       await t.pump();
       expect(find.text(l.boostsWaiting), findsNothing);
-      expect(find.text(rewardPlayGlyph), findsNWidgets(4));
+      expect(find.text(rewardPlayGlyph, skipOffstage: false), findsNWidgets(4));
       expect(find.text(l.boostDescHead), findsOneWidget);
     });
 

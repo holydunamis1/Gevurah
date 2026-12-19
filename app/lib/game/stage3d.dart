@@ -299,9 +299,6 @@ class _Stage3dState extends State<Stage3d> {
       _playerSettleAt = null;
       pa.play('idle', loop: true);
     }
-    if (widget.game.fightWorld.victory && pa.current != 'cheer') {
-      debugPrint('STAGE3D victory foe=${shadow.state.name} foeclip=${fa.current}');
-    }
     if (widget.game.fightWorld.victory) {
       if (pa.current != 'cheer') {
         pa.current = 'cheer';
@@ -350,7 +347,6 @@ class _Stage3dState extends State<Stage3d> {
       fa.count = shadow.enterCount;
     } else if (fa.count != shadow.enterCount) {
       fa.count = shadow.enterCount;
-      debugPrint('STAGE3D foe ${shadow.state.name} count ${shadow.enterCount}');
       switch (shadow.state) {
         case ShadowState.idle:
           fa.play(shadow.isGuarding ? 'block' : 'idle', loop: true);
@@ -474,19 +470,14 @@ class _FaceGalleryState extends State<_FaceGallery> {
         if (f < 0.5) {
           unawaited(_next());
         } else if (f < 0.6) {
-          debugPrint('STAGE3D gallery dying from 0');
           _actor?.play('dying');
         } else if (f < 0.7) {
-          debugPrint('STAGE3D gallery dying from 1.2 x1.6');
           _actor?.play('dying', speed: 1.6, from: _fallFrom);
         } else if (f < 0.8) {
-          debugPrint('STAGE3D gallery stunned');
           _actor?.play('stunned', speed: 1.3);
         } else if (f < 0.9) {
-          debugPrint('STAGE3D gallery hit');
           _actor?.play('hit');
         } else {
-          debugPrint('STAGE3D gallery rise');
           _actor?.playReversed('dying', 0.9);
         }
       },

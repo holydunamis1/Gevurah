@@ -404,7 +404,12 @@ class _FightScreenState extends State<FightScreen> {
               }
             });
           case PauseReason.finished:
-            _call((_app?.fight.value?.won ?? false) ? CommentaryMoment.foeDown : CommentaryMoment.loss);
+            final FightEnd? end = _app?.fight.value?.state.end;
+            _call(
+              end == FightEnd.decisionWon
+                  ? CommentaryMoment.win
+                  : (end == FightEnd.struggleDefeated ? CommentaryMoment.foeDown : CommentaryMoment.loss),
+            );
             if (widget.lesson == null && _app != null && _canOfferRevive(_app!)) {
               setState(() => _reviveOffer = true);
             } else if (widget.lesson == null) {

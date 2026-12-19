@@ -57,3 +57,6 @@ adb logcat -d | grep -E -i 'ANR in|am_anr|unresponsive|Input dispatching|Davey|S
 adb root >/dev/null 2>&1 || true; sleep 3
 adb shell 'ls -la /data/anr 2>&1; for f in /data/anr/*; do echo "== $f"; grep -A25 "^\"main\"" "$f" 2>/dev/null | head -60; done' > /tmp/shots/anr_traces.txt 2>&1 || true
 adb logcat -d | grep -E -i 'flutter|dart|scene|gpu|impeller|vulkan' | grep -v -i 'Long monitor' | cut -c1-400 | tail -60 > /tmp/shots/flutter_lines.txt || true
+# Why the app left the screen: process-death reasons and lifecycle lines, uncapped by the 80-line limit above.
+adb shell dumpsys activity exit-info $PKG > /tmp/shots/exit_info.txt 2>&1 || true
+adb logcat -d | grep -E -i 'am_proc_died|am_kill|am_crash|am_finish_activity|am_destroy_activity|am_pause_activity|am_resume_activity|Process .*com.zdmgold.gevurah.*has died|Killing .*zdmgold|lowmemorykiller|lmkd|SystemNavigator|moveTaskToBack|onTrimMemory' | cut -c1-300 | head -150 > /tmp/shots/lifecycle_lines.txt || true

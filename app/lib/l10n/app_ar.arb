@@ -412,5 +412,12 @@
   "boostsFull": "ممتلئ",
   "homeBoostsReady": "تعزيزات جاهزة: {count}",
   "reviveTitle": "هل تواصل؟",
-  "reviveNo": "لا شكرًا"
+  "reviveNo": "لا شكرًا",
+  "boostsSectionTitle": "تعزيزات مجانية · شاهد فيديو قصيرًا لكل واحد",
+  "boostHeld": "لديك ×{count}",
+  "boostDescWind": "انهض مرة واحدة مجانًا إذا سقطت.",
+  "boostDescGlove": "قاتل في هذه النزالة بقفازات خاصة.",
+  "boostDescStar": "لن تكلّفك سقطة واحدة نجمة.",
+  "boostDescHead": "ابدأ جولة التحمل بنفسَين إضافيين.",
+  "boostDescRevive": "واصل مرة واحدة بعد السقوط في التحمل."
 }

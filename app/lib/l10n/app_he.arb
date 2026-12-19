@@ -412,5 +412,12 @@
   "boostsFull": "מלא",
   "homeBoostsReady": "בוסטים מוכנים: {count}",
   "reviveTitle": "להמשיך?",
-  "reviveNo": "לא, תודה"
+  "reviveNo": "לא, תודה",
+  "boostsSectionTitle": "בוסטים בחינם · צפו בסרטון קצר לכל אחד",
+  "boostHeld": "במלאי ×{count}",
+  "boostDescWind": "קומו פעם אחת בחינם אם הוכתם ארצה.",
+  "boostDescGlove": "הילחמו בקרב הזה בכפפות מיוחדות.",
+  "boostDescStar": "הפלה אחת לא תעלה לכם בכוכב.",
+  "boostDescHead": "התחילו ריצת סיבולת עם 2 נשימות נוספות.",
+  "boostDescRevive": "המשיכו פעם אחת אחרי הפלה בסיבולת."
 }

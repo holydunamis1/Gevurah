@@ -14,6 +14,7 @@ import '../widgets/app_row.dart';
 import '../widgets/nav_bar.dart';
 import '../widgets/screen_frame.dart';
 import 'parts/app_ad_slot.dart';
+import 'parts/reward_offer.dart';
 
 /// Every rewarded offer in one place (Settings > Free boosts). Each row shows
 /// whether an ad is ready; a watched boost is kept for the next bout, a chest
@@ -74,18 +75,24 @@ class _BoostsScreenState extends State<BoostsScreen> {
     setState(() => _working = false);
   }
 
-  Widget _row(AppLocalizations l, AppProviders app, {required String label, required IconData icon, required VoidCallback onEarned, Future<RewardResult> Function()? run, String? boost}) {
+  Widget _row(AppLocalizations l, AppProviders app, {required String label, required IconData icon, required VoidCallback onEarned, Future<RewardResult> Function()? run, String? boost, String? note}) {
     final bool ready = app.rewards.available;
     final int held = boost == null ? 0 : app.progress.progress.boostCount(boost);
     final bool full = boost != null && held >= ProfileRules.boostCap;
     final String count = boost == null ? '' : ' · $held/${ProfileRules.boostCap}';
-    final String value = full ? '${l.boostsFull}$count' : (ready ? '${l.rewardAdTag}$count' : '${l.boostsWaiting}$count');
-    return AppRow(
-      label: label,
-      leadingIcon: icon,
-      value: value,
-      showChevron: false,
-      onPressed: full || !ready || _working ? null : () => unawaited(_watch(app, onEarned, run)),
+    final String value = full ? '${l.boostsFull}$count' : (ready ? (held > 0 ? l.boostHeld(held) : rewardPlayGlyph) : '${l.boostsWaiting}$count');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        AppRow(
+          label: label,
+          leadingIcon: icon,
+          value: value,
+          showChevron: false,
+          onPressed: full || !ready || _working ? null : () => unawaited(_watch(app, onEarned, run)),
+        ),
+        if (note != null) BoostNote(note),
+      ],
     );
   }
 
@@ -105,11 +112,11 @@ class _BoostsScreenState extends State<BoostsScreen> {
         children: <Widget>[
           Text(l.boostsIntro, style: theme.text.callout.copyWith(color: theme.palette.textSecondary)),
           const SizedBox(height: Sp.lg),
-          _row(l, app, label: l.fightSecondWind, icon: AppIcons.guard, boost: 'wind', onEarned: () => unawaited(app.progress.addBoost('wind'))),
-          _row(l, app, label: l.fightGloveTrial, icon: AppIcons.fight, boost: 'glove', onEarned: () => unawaited(app.progress.addBoost('glove'))),
-          _row(l, app, label: l.fightStarChance, icon: AppIcons.star, boost: 'star', onEarned: () => unawaited(app.progress.addBoost('star'))),
-          _row(l, app, label: l.fightHeadStart, icon: AppIcons.endurance, boost: 'head', onEarned: () => unawaited(app.progress.addBoost('head'))),
-          _row(l, app, label: l.fightRevive, icon: AppIcons.retry, boost: 'revive', onEarned: () => unawaited(app.progress.addBoost('revive'))),
+          _row(l, app, label: l.fightSecondWind, icon: AppIcons.guard, boost: 'wind', note: l.boostDescWind, onEarned: () => unawaited(app.progress.addBoost('wind'))),
+          _row(l, app, label: l.fightGloveTrial, icon: AppIcons.fight, boost: 'glove', note: l.boostDescGlove, onEarned: () => unawaited(app.progress.addBoost('glove'))),
+          _row(l, app, label: l.fightStarChance, icon: AppIcons.star, boost: 'star', note: l.boostDescStar, onEarned: () => unawaited(app.progress.addBoost('star'))),
+          _row(l, app, label: l.fightHeadStart, icon: AppIcons.endurance, boost: 'head', note: l.boostDescHead, onEarned: () => unawaited(app.progress.addBoost('head'))),
+          _row(l, app, label: l.fightRevive, icon: AppIcons.retry, boost: 'revive', note: l.boostDescRevive, onEarned: () => unawaited(app.progress.addBoost('revive'))),
           if (chest) _row(l, app, label: l.rewardBonusChest, icon: AppIcons.star, onEarned: () => unawaited(app.progress.openBonusChest(now))),
           if (restore) _row(l, app, label: l.rewardRestore, icon: AppIcons.daily, onEarned: () {}, run: app.rewards.restoreDailyDay),
         ],

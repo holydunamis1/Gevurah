@@ -127,17 +127,19 @@ class _OpponentCardScreenState extends State<OpponentCardScreen> {
               // A boost banked here is ready to switch on before the bell. Not in Daily (the same
               // bout for everyone).
               if (mode != FightMode.daily && widget.lesson == null) ...<Widget>[
-                SectionHeader(l.settingsBoosts),
-                for (final (String, String, IconData) b in <(String, String, IconData)>[
-                  ('wind', l.fightSecondWind, AppIcons.guard),
-                  ('glove', l.fightGloveTrial, AppIcons.fight),
-                  ('star', l.fightStarChance, AppIcons.star),
-                  ('head', l.fightHeadStart, AppIcons.endurance),
+                SectionHeader(l.boostsSectionTitle),
+                for (final (String, String, IconData, String) b in <(String, String, IconData, String)>[
+                  ('wind', l.fightSecondWind, AppIcons.guard, l.boostDescWind),
+                  ('glove', l.fightGloveTrial, AppIcons.fight, l.boostDescGlove),
+                  ('star', l.fightStarChance, AppIcons.star, l.boostDescStar),
+                  ('head', l.fightHeadStart, AppIcons.endurance, l.boostDescHead),
                 ])
                   RewardOffer(
                     key: ValueKey<String>('offer-${b.$1}'),
                     label: b.$2,
                     icon: b.$3,
+                    description: b.$4,
+                    held: app.progress.progress.boostCount(b.$1),
                     run: app.rewards.watch,
                     onEarned: () => unawaited(app.progress.addBoost(b.$1)),
                     doneLabel: l.boostsEarned,

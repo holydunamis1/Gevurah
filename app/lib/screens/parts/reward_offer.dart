@@ -10,11 +10,30 @@ import '../../theme/app_theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/app_row.dart';
 
-/// One opt-in rewarded-ad offer: a row marked "Ad", hidden when no ad is ready
+/// One opt-in rewarded-ad offer: a row marked with a play symbol (or "Held ×n"), hidden when no ad is ready
 /// (or ads are off). Tapping runs [run]; [onEarned] fires only when the reward
 /// was earned. A closed or failed ad grants nothing and shows a short line.
+/// Marks a row whose tap plays a short video (no word, so it reads the same in every language).
+const String rewardPlayGlyph = '\u25B6\uFE0E';
+
+/// A one-line explanation under a boost row.
+class BoostNote extends StatelessWidget {
+  const BoostNote(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppTheme theme = AppTheme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Sp.md, 0, Sp.md, Sp.sm),
+      child: Text(text, style: theme.text.footnote.copyWith(color: theme.palette.textSecondary)),
+    );
+  }
+}
+
 class RewardOffer extends StatefulWidget {
-  const RewardOffer({super.key, required this.label, required this.icon, required this.run, this.onEarned, this.enabled = true, this.doneLabel});
+  const RewardOffer({super.key, required this.label, required this.icon, required this.run, this.onEarned, this.enabled = true, this.doneLabel, this.held = 0, this.description});
 
   final String label;
   final IconData icon;
@@ -28,6 +47,12 @@ class RewardOffer extends StatefulWidget {
 
   /// A line shown in place of the row once the reward was earned.
   final String? doneLabel;
+
+  /// How many of this boost the player already holds; shown as "Held ×n" in place of the play symbol.
+  final int held;
+
+  /// One line under the row saying what the reward does.
+  final String? description;
 
   @override
   State<RewardOffer> createState() => _RewardOfferState();
@@ -107,12 +132,19 @@ class _RewardOfferState extends State<RewardOffer> {
       if (!AppScope.of(context).ads.rewardedAllowed) {
         return const SizedBox.shrink();
       }
-      return AppRow(label: widget.label, leadingIcon: widget.icon, value: l.boostsWaiting, showChevron: false);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          AppRow(label: widget.label, leadingIcon: widget.icon, value: l.boostsWaiting, showChevron: false),
+          if (widget.description != null) BoostNote(widget.description!),
+        ],
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        AppRow(label: widget.label, leadingIcon: widget.icon, value: l.rewardAdTag, showChevron: false, onPressed: _working ? null : _tap),
+        AppRow(label: widget.label, leadingIcon: widget.icon, value: widget.held > 0 ? l.boostHeld(widget.held) : rewardPlayGlyph, showChevron: false, onPressed: _working ? null : _tap),
+        if (widget.description != null) BoostNote(widget.description!),
         if (_last != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(Sp.md, 0, Sp.md, Sp.sm),

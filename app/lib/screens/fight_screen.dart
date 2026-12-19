@@ -34,6 +34,7 @@ import '../widgets/bottom_sheet.dart';
 import 'corner_screen.dart';
 import 'parts/fight_hints.dart';
 import 'parts/lesson_parts.dart';
+import 'parts/reward_offer.dart';
 import 'parts/score_card.dart';
 import 'ten_count_screen.dart';
 
@@ -158,7 +159,7 @@ class _FightScreenState extends State<FightScreen> {
   String _chipLabel(AppLocalizations l, _Option o) {
     final bool ready = _chips[o] == _Chip.ready;
     final int n = _stored(o);
-    final String tail = n > 0 ? '×$n' : l.rewardAdTag;
+    final String tail = n > 0 ? '×$n' : rewardPlayGlyph;
     switch (o) {
       case _Option.wind:
         return ready ? l.fightSecondWindReady : '${l.fightSecondWind} · $tail';
@@ -242,7 +243,7 @@ class _FightScreenState extends State<FightScreen> {
 
   String _reviveLabel(AppLocalizations l, AppProviders app) {
     final int n = app.progress.progress.boostCount('revive');
-    final String tail = n > 0 ? '×$n' : l.rewardAdTag;
+    final String tail = n > 0 ? '×$n' : rewardPlayGlyph;
     return '${l.fightRevive} · $tail';
   }
 

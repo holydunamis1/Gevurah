@@ -412,5 +412,12 @@
   "boostsFull": "Cheio",
   "homeBoostsReady": "Bônus prontos: {count}",
   "reviveTitle": "Continuar?",
-  "reviveNo": "Não, obrigado"
+  "reviveNo": "Não, obrigado",
+  "boostsSectionTitle": "Bônus grátis · assista a um vídeo curto por cada um",
+  "boostHeld": "Tem ×{count}",
+  "boostDescWind": "Levante-se uma vez de graça se for derrubado.",
+  "boostDescGlove": "Lute este combate com luvas especiais.",
+  "boostDescStar": "Uma queda não custará uma estrela.",
+  "boostDescHead": "Comece uma corrida de Resistência com 2 Fôlegos extras.",
+  "boostDescRevive": "Continue uma vez após uma queda na Resistência."
 }

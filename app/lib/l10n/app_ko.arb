@@ -412,5 +412,12 @@
   "boostsFull": "가득 참",
   "homeBoostsReady": "사용 가능한 부스트: {count}",
   "reviveTitle": "계속할까요?",
-  "reviveNo": "괜찮아요"
+  "reviveNo": "괜찮아요",
+  "boostsSectionTitle": "무료 부스트 · 각각 짧은 영상 한 편 시청",
+  "boostHeld": "보유 ×{count}",
+  "boostDescWind": "다운되어도 한 번은 무료로 일어납니다.",
+  "boostDescGlove": "이 경기를 특별한 글러브로 치릅니다.",
+  "boostDescStar": "다운 한 번으로 별을 잃지 않습니다.",
+  "boostDescHead": "지구력 도전을 추가 호흡 2개로 시작합니다.",
+  "boostDescRevive": "지구력에서 다운된 뒤 한 번 계속할 수 있습니다."
 }

@@ -412,5 +412,12 @@
   "boostsFull": "満タン",
   "homeBoostsReady": "使えるブースト：{count}",
   "reviveTitle": "続けますか？",
-  "reviveNo": "いいえ"
+  "reviveNo": "いいえ",
+  "boostsSectionTitle": "無料ブースト · それぞれ短い動画を1本視聴",
+  "boostHeld": "所持 ×{count}",
+  "boostDescWind": "ダウンしても1回だけ無料で立ち上がれる。",
+  "boostDescGlove": "この試合を特別なグローブで戦う。",
+  "boostDescStar": "ダウンを1回しても星は減らない。",
+  "boostDescHead": "耐久ランを追加のブレス2つで始める。",
+  "boostDescRevive": "耐久でダウンしたあと、1回だけ続行できる。"
 }

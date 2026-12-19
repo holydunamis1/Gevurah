@@ -1911,5 +1911,38 @@
   "reviveNo": "No thanks",
   "@reviveNo": {
     "description": "Declines the revive"
+  },
+  "boostsSectionTitle": "Free boosts · watch a short video for each",
+  "@boostsSectionTitle": {
+    "description": "Heading of the boost rows on the opponent card"
+  },
+  "boostHeld": "Held ×{count}",
+  "@boostHeld": {
+    "description": "Count of a boost already held",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boostDescWind": "Get up once for free if you are knocked down.",
+  "@boostDescWind": {
+    "description": "One-line description of Second wind"
+  },
+  "boostDescGlove": "Fight this bout in special gloves.",
+  "@boostDescGlove": {
+    "description": "One-line description of Glove trial"
+  },
+  "boostDescStar": "One knockdown will not cost you a star.",
+  "@boostDescStar": {
+    "description": "One-line description of Extra star chance"
+  },
+  "boostDescHead": "Start an Endurance run with 2 extra Breaths.",
+  "@boostDescHead": {
+    "description": "One-line description of Head start"
+  },
+  "boostDescRevive": "Carry on once after a knockdown in Endurance.",
+  "@boostDescRevive": {
+    "description": "One-line description of Revive"
   }
 }

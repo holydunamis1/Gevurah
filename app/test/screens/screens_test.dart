@@ -22,6 +22,7 @@ import 'package:gevurah/providers/app_scope.dart';
 import 'package:gevurah/screens/card_picker_screen.dart';
 import 'package:gevurah/screens/corner_screen.dart';
 import 'package:gevurah/screens/fight_screen.dart';
+import 'package:gevurah/screens/parts/reward_offer.dart';
 import 'package:gevurah/screens/home_screen.dart';
 import 'package:gevurah/screens/opponent_card_screen.dart';
 import 'package:gevurah/screens/profile_screen.dart';
@@ -261,7 +262,8 @@ void main() {
       await t.pump(const Duration(seconds: 2));
       await t.pump();
       expect(find.text(l.boostsWaiting), findsNothing);
-      expect(find.text(l.rewardAdTag), findsNWidgets(4));
+      expect(find.text(rewardPlayGlyph), findsNWidgets(4));
+      expect(find.text(l.boostDescHead), findsOneWidget);
     });
 
     testWidgets('the four boost rows are there for a Journey bout, including the very first, but not in Daily', (WidgetTester t) async {

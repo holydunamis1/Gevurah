@@ -412,5 +412,12 @@
   "boostsFull": "Plein",
   "homeBoostsReady": "Bonus prêts : {count}",
   "reviveTitle": "Continuer ?",
-  "reviveNo": "Non merci"
+  "reviveNo": "Non merci",
+  "boostsSectionTitle": "Bonus gratuits · regardez une courte vidéo pour chacun",
+  "boostHeld": "En stock ×{count}",
+  "boostDescWind": "Relevez-vous une fois gratuitement si vous êtes mis K.-O.",
+  "boostDescGlove": "Combattez ce match avec des gants spéciaux.",
+  "boostDescStar": "Un knockdown ne vous coûtera pas une étoile.",
+  "boostDescHead": "Commencez une course d'Endurance avec 2 Souffles en plus.",
+  "boostDescRevive": "Continuez une fois après un K.-O. en Endurance."
 }

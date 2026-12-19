@@ -412,5 +412,12 @@
   "boostsFull": "Voll",
   "homeBoostsReady": "Boosts bereit: {count}",
   "reviveTitle": "Weitermachen?",
-  "reviveNo": "Nein danke"
+  "reviveNo": "Nein danke",
+  "boostsSectionTitle": "Gratis-Boosts · für jeden ein kurzes Video ansehen",
+  "boostHeld": "Vorhanden ×{count}",
+  "boostDescWind": "Steh einmal kostenlos wieder auf, wenn du zu Boden gehst.",
+  "boostDescGlove": "Kämpfe diesen Kampf mit Spezialhandschuhen.",
+  "boostDescStar": "Ein Niederschlag kostet dich keinen Stern.",
+  "boostDescHead": "Starte einen Ausdauer-Lauf mit 2 zusätzlichen Atemzügen.",
+  "boostDescRevive": "Mach nach einem Niederschlag im Ausdauer-Modus einmal weiter."
 }

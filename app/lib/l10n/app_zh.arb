@@ -412,5 +412,12 @@
   "boostsFull": "已满",
   "homeBoostsReady": "可用加成：{count}",
   "reviveTitle": "继续吗？",
-  "reviveNo": "不用了"
+  "reviveNo": "不用了",
+  "boostsSectionTitle": "免费加成 · 每项观看一段短视频",
+  "boostHeld": "持有 ×{count}",
+  "boostDescWind": "被击倒时可免费起身一次。",
+  "boostDescGlove": "用特殊拳套打这场比赛。",
+  "boostDescStar": "一次击倒不会让你失去一颗星。",
+  "boostDescHead": "以2次额外的呼吸开始耐力挑战。",
+  "boostDescRevive": "在耐力模式中被击倒后可继续一次。"
 }

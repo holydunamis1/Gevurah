@@ -412,5 +412,12 @@
   "boostsFull": "Lleno",
   "homeBoostsReady": "Mejoras listas: {count}",
   "reviveTitle": "¿Seguir?",
-  "reviveNo": "No, gracias"
+  "reviveNo": "No, gracias",
+  "boostsSectionTitle": "Mejoras gratis · mira un vídeo corto por cada una",
+  "boostHeld": "Tienes ×{count}",
+  "boostDescWind": "Levántate una vez gratis si te derriban.",
+  "boostDescGlove": "Pelea este combate con guantes especiales.",
+  "boostDescStar": "Un derribo no te costará una estrella.",
+  "boostDescHead": "Empieza una carrera de Resistencia con 2 Alientos extra.",
+  "boostDescRevive": "Sigue una vez tras un derribo en Resistencia."
 }

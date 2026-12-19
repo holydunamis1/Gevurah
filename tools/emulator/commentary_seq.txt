@@ -1,0 +1,22 @@
+wait 10
+probe
+taptext Continue
+wait 4
+taptext Start bout
+wait 3
+shot c00
+wait 1
+shot c01
+wait 1
+shot c02
+wait 1
+shot c03
+wait 20
+burst 12
+shot c04
+burst 12
+shot c05
+burst 12
+shot c06
+burst 12
+shot c07

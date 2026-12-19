@@ -68,7 +68,8 @@ Future<AppRuntime> buildRuntime() async {
   final AdUnitIds ids = AdUnitIds.select(android: android, release: kReleaseMode, production: AdUnitIds.fromDefines());
   final HapticsService haptics = HapticsService();
   final AudioService audio = AudioService(log: log);
-  final SpeechService speech = SpeechService(driver: FlutterTtsDriver(), log: log);
+  // Test builds only (dart-define NO_SPEECH): run without the text-to-speech engine.
+  final SpeechService? speech = const bool.fromEnvironment('NO_SPEECH') ? null : SpeechService(driver: FlutterTtsDriver(), log: log);
   final ConsentService consent = ConsentService();
 
   // The first session after install gets no interstitial: the marker is
@@ -122,7 +123,7 @@ Future<AppRuntime> buildRuntime() async {
     final SettingsModel s = providers.settings.settings;
     haptics.enabled = s.hapticsOn;
     audio.setMuted(!s.soundOn);
-    speech.setEnabled(s.soundOn && s.commentaryOn);
+    speech?.setEnabled(s.soundOn && s.commentaryOn);
   }
 
   providers.settings.addListener(applySettings);

@@ -1,0 +1,10 @@
+wait 10
+probe
+taptext Continue
+wait 3
+shot p00
+taptext Your boxer
+wait 4
+shot p01
+wait 2
+shot p02

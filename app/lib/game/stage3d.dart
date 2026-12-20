@@ -112,7 +112,7 @@ class _Stage3dState extends State<Stage3d> {
       _scene.exposure = 1.15;
       _tint(f, _spec.body, _spec.belly, _spec.accent);
       _dress(f, _spec);
-      _dressPlayer(p);
+      _dressPlayer(p, widget.game.look);
       _scene
         ..add(p)
         ..add(f);
@@ -139,11 +139,11 @@ class _Stage3dState extends State<Stage3d> {
   /// foe gets its own colours by matching each part's base colour: body colour
   /// for the skin, belly colour for the trunks, accent colour for the gloves and
   /// everything that is the accent (hair, spikes, plates).
-  static void _tint(Node root, Color skin, Color trunks, Color gloves) {
+  static void _tint(Node root, Color? skin, Color? trunks, Color? gloves) {
     final List<(vm.Vector4, Color)> map = <(vm.Vector4, Color)>[
-      (vm.Vector4(0xb8 / 255, 0x76 / 255, 0x4a / 255, 1), skin),
-      (vm.Vector4(0xe0 / 255, 0xb0 / 255, 0x20 / 255, 1), trunks),
-      (vm.Vector4(0xc0 / 255, 0x18 / 255, 0x18 / 255, 1), gloves),
+      if (skin != null) (vm.Vector4(0xb8 / 255, 0x76 / 255, 0x4a / 255, 1), skin),
+      if (trunks != null) (vm.Vector4(0xe0 / 255, 0xb0 / 255, 0x20 / 255, 1), trunks),
+      if (gloves != null) (vm.Vector4(0xc0 / 255, 0x18 / 255, 0x18 / 255, 1), gloves),
     ];
     for (final Node n in root.meshNodes) {
       final Mesh? mesh = n.mesh;
@@ -191,7 +191,10 @@ class _Stage3dState extends State<Stage3d> {
     });
   }
 
-  static void _dressPlayer(Node root) {
+  /// The player keeps his own skin; the gloves and trunks are the ones he wears.
+  /// (The model has no headband or emblem, so those two show only in 2D.)
+  static void _dressPlayer(Node root, BoxerLook look) {
+    _tint(root, null, look.trunks, look.glove);
     _keepOnly(root, const <String>{'v_eyes_player', 'v_mouth_smirk', 'v_hair_player'});
   }
 
@@ -433,7 +436,7 @@ class _FaceGalleryState extends State<_FaceGallery> {
       final Node n = await loadScene('assets/3d/boxer.glb');
       double sx = 1, sy = 1, k = 1;
       if (_ids[i] == 'player') {
-        _Stage3dState._dressPlayer(n);
+        _Stage3dState._dressPlayer(n, Fighter.standardLook);
       } else {
         final CharacterSpec s = CharacterSpec.forId(_ids[i]);
         _Stage3dState._tint(n, s.body, s.belly, s.accent);
@@ -495,6 +498,72 @@ class _FaceGalleryState extends State<_FaceGallery> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The boxer of the profile screen: the fight's own 3D model, standing in his
+/// guard, wearing the gloves and trunks he has chosen.
+class BoxerPreview3d extends StatefulWidget {
+  const BoxerPreview3d({super.key, required this.look, required this.background});
+
+  final BoxerLook look;
+  final Color background;
+
+  @override
+  State<BoxerPreview3d> createState() => _BoxerPreview3dState();
+}
+
+class _BoxerPreview3dState extends State<BoxerPreview3d> {
+  Scene? _scene;
+  _Actor? _actor;
+  int _token = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  @override
+  void didUpdateWidget(BoxerPreview3d old) {
+    super.didUpdateWidget(old);
+    if (old.look != widget.look || old.background != widget.background) {
+      unawaited(_load());
+    }
+  }
+
+  Future<void> _load() async {
+    final int token = ++_token;
+    try {
+      final Node n = await loadScene('assets/3d/boxer.glb');
+      _Stage3dState._dressPlayer(n, widget.look);
+      n.localTransform = vm.Matrix4.identity()..rotateY(-0.45);
+      final Scene scene = Scene()
+        ..add(_Stage3dState._box(widget.background, 40, 40, 0.1, 0, 0, 8))
+        ..add(n);
+      final _Actor actor = _Actor(n)..play('idle', loop: true);
+      if (mounted && token == _token) {
+        setState(() {
+          _scene = scene;
+          _actor = actor;
+        });
+      }
+    } catch (e, st) {
+      debugPrint('BoxerPreview3d $e\n$st');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Scene? scene = _scene;
+    if (scene == null || _actor == null) {
+      return ColoredBox(color: widget.background);
+    }
+    return SceneView(
+      scene,
+      onTick: (Duration e, double dt) {},
+      camera: PerspectiveCamera(fovRadiansY: 24 * math.pi / 180, position: vm.Vector3(0, 0.95, -4.6), target: vm.Vector3(0, 0.9, 0)),
     );
   }
 }

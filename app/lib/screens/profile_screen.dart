@@ -8,6 +8,7 @@ import '../core/models/progress.dart';
 import '../core/models/struggle_def.dart';
 import '../game/components/boxer_art.dart';
 import '../game/look_mapper.dart';
+import '../game/stage3d.dart' show BoxerPreview3d, kRender3d;
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_helpers.dart';
 import '../providers/app_providers.dart';
@@ -55,7 +56,9 @@ class ProfileScreen extends StatelessWidget {
             children: <Widget>[
               SizedBox(
                 height: 170,
-                child: CustomPaint(painter: _BoxerPreview(LookMapper.boxer(worn))),
+                child: kRender3d
+                    ? BoxerPreview3d(look: LookMapper.boxer(worn), background: theme.palette.bgPrimary)
+                    : CustomPaint(painter: _BoxerPreview(LookMapper.boxer(worn))),
               ),
               Text(l.profileLevel(level), style: theme.text.display, textAlign: TextAlign.center),
               const SizedBox(height: Sp.xs),

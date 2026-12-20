@@ -180,7 +180,7 @@ class FightHud extends StatelessWidget {
   }
 }
 
-/// The round clock for the one-tap game: 90 seconds a round, counted down by
+/// The round clock for the one-tap game: 60 seconds a round, counted down by
 /// how many of the round's exchanges are done.
 String _clock(FightView v) {
   final int done = v.history.where((r) => r.round == v.state.round).length;

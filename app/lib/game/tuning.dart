@@ -32,11 +32,11 @@ abstract final class GameTuning {
   static const double interExchangeMs = 250;
 
   /// A round of the tap game, as the clock shows it.
-  static const int roundSeconds = 90;
+  static const int roundSeconds = 60;
 
   /// The tap game: one attack cycle (tell, hit, rest) by tier 1 to 4, in
   /// milliseconds. A stronger opponent attacks more often. FightTuning's
-  /// tapExchangesPerRound is 90 seconds divided by these.
+  /// tapExchangesPerRound is 60 seconds divided by these.
   static const List<double> tapCycleMs = <double>[2000, 1700, 1450, 1200];
   static const double minRestMs = 150;
   static const double easyRestMs = 600;

@@ -8,9 +8,9 @@ abstract final class FightTuning {
   static const int exchangesPerRound = FightState.defaultExchangesPerRound;
 
   /// Exchanges in a round of the tap game, by tier (1 to 4): a stronger
-  /// opponent attacks more often, and the round still lasts about 90 seconds
+  /// opponent attacks more often, and the round still lasts about 60 seconds
   /// (see GameTuning.tapCycleMs).
-  static const List<int> tapExchangesPerRound = <int>[45, 53, 62, 75];
+  static const List<int> tapExchangesPerRound = <int>[30, 35, 41, 50];
 
   static int tapExchanges(int tier) => tapExchangesPerRound[(tier < 1 ? 1 : (tier > 4 ? 4 : tier)) - 1];
   static const int downsToEnd = 3;
@@ -20,14 +20,16 @@ abstract final class FightTuning {
   static const int rewardStamina = 20;
 
   /// The one-tap game's struggles have this many times their Weight, so a bout
-  /// lasts a minute or more rather than a few exchanges.
-  static const int easyWeightFactor = 60;
+  /// lasts a minute or more rather than a few exchanges. Scaled with the 60-second round
+  /// (it was 60 for 90-second rounds) so a knockout takes the same taps a second.
+  static const int easyWeightFactor = 40;
 
   /// The percent of a move's damage that reaches the player in the tap game,
   /// by tier 1 to 4: a stronger opponent hits harder (and attacks more often,
-  /// see tapExchangesPerRound). Replaces the per-struggle numbers, which were
+  /// see tapExchangesPerRound). Raised by half when rounds went from 90 to 60
+  /// seconds so the Resolve lost a second stays the same. Replaces the per-struggle numbers, which were
   /// tuned for a player timing every block by hand. Set by the balance test.
-  static const List<int> tapIncomingPercent = <int>[11, 14, 14, 12];
+  static const List<int> tapIncomingPercent = <int>[17, 21, 21, 18];
 
   static int tapIncoming(int tier) => tapIncomingPercent[(tier < 1 ? 1 : (tier > 4 ? 4 : tier)) - 1];
 

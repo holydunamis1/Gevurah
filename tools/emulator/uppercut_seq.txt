@@ -1,8 +1,8 @@
 wait 10
 probe
-taptext Continue
+tapf 0.5 0.1875
 wait 4
-taptext Start bout
+tapf 0.5 0.847
 wait 5
 burst 12
 burst 12

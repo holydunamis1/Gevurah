@@ -564,7 +564,7 @@ class _BoxerPreview3dState extends State<BoxerPreview3d> {
     return SceneView(
       scene,
       onTick: (Duration e, double dt) {},
-      camera: PerspectiveCamera(fovRadiansY: 24 * math.pi / 180, position: vm.Vector3(0, 0.95, -4.6), target: vm.Vector3(0, 0.9, 0)),
+      camera: PerspectiveCamera(fovRadiansY: 21 * math.pi / 180, position: vm.Vector3(0, 0.9, -4.6), target: vm.Vector3(0, 0.86, 0)),
     );
   }
 }

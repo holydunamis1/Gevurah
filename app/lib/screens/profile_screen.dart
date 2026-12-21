@@ -55,9 +55,12 @@ class ProfileScreen extends StatelessWidget {
             padding: const EdgeInsets.all(Sp.lg),
             children: <Widget>[
               SizedBox(
-                height: 170,
+                height: kRender3d ? 230 : 170,
                 child: kRender3d
-                    ? BoxerPreview3d(look: LookMapper.boxer(worn), background: theme.palette.bgPrimary)
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(Radii.card),
+                        child: BoxerPreview3d(look: LookMapper.boxer(worn), background: theme.palette.bgSecondary),
+                      )
                     : CustomPaint(painter: _BoxerPreview(LookMapper.boxer(worn))),
               ),
               Text(l.profileLevel(level), style: theme.text.display, textAlign: TextAlign.center),

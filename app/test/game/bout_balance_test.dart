@@ -25,7 +25,7 @@ class _Bot {
 }
 
 class _Result {
-  const _Result({required this.won, required this.seconds, required this.rounds, required this.exchanges, required this.resolve, required this.weightLeft});
+  const _Result({required this.won, required this.seconds, required this.rounds, required this.exchanges, required this.resolve, required this.weightLeft, required this.downs});
 
   final bool won;
   final double seconds;
@@ -33,6 +33,7 @@ class _Result {
   final int exchanges;
   final int resolve;
   final int weightLeft;
+  final int downs;
 }
 
 Future<_Result> _play(StruggleDef s, _Bot bot, {bool boss = false}) async {
@@ -107,6 +108,7 @@ Future<_Result> _play(StruggleDef s, _Bot bot, {bool boss = false}) async {
     exchanges: v.history.length,
     resolve: v.state.player.resolve,
     weightLeft: v.state.weight,
+    downs: v.state.player.downs,
   );
   await c.dispose();
   return out;
@@ -141,7 +143,7 @@ void main() {
         byBot[b.name] = await _play(s, b);
       }
       table.writeln('${s.id} t${s.tier}: '
-          '${byBot.entries.map((MapEntry<String, _Result> e) => '${e.key}=${e.value.won ? "W" : "L"}${e.value.seconds.round()}s/r${e.value.rounds}/res${e.value.resolve}/w${e.value.weightLeft}').join('  ')}');
+          '${byBot.entries.map((MapEntry<String, _Result> e) => '${e.key}=${e.value.won ? "W" : "L"}${e.value.seconds.round()}s/r${e.value.rounds}/res${e.value.resolve}/d${e.value.downs}/x${e.value.exchanges}/w${e.value.weightLeft}').join('  ')}');
       if (byBot['idle']!.won) {
         problems.add('${s.id}: doing nothing wins');
       }

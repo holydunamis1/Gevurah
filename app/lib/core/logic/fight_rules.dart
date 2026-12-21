@@ -28,7 +28,7 @@ abstract final class FightTuning {
   /// see tapExchangesPerRound). Raised by half when rounds went from 90 to 60
   /// seconds so the Resolve lost a second stays the same. Replaces the per-struggle numbers, which were
   /// tuned for a player timing every block by hand. Set by the balance test.
-  static const List<int> tapIncomingPercent = <int>[16, 20, 18, 15];
+  static const List<int> tapIncomingPercent = <int>[16, 20, 18, 13];
 
   static int tapIncoming(int tier) => tapIncomingPercent[(tier < 1 ? 1 : (tier > 4 ? 4 : tier)) - 1];
 

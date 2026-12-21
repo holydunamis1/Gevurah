@@ -444,5 +444,8 @@
   "commentaryWin1": "¡La victoria es tuya!",
   "commentaryLoss0": "No es el final. Levántate.",
   "commentaryLoss1": "Sacúdete y vuelve a intentarlo.",
-  "settingsCommentary": "Comentarios hablados"
+  "settingsCommentary": "Comentarios hablados",
+  "fightUppercut": "UPPERCUT",
+  "lessonUppercutTitle": "Uppercut",
+  "lessonUppercutGoal": "Toca para cargar poder. Cuando levante la guardia, desliza hacia arriba o pulsa UPPERCUT. Lanza {count} uppercuts."
 }

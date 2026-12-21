@@ -211,6 +211,7 @@ class _Stage3dState extends State<Stage3d> {
   /// from the hand's reach), and how long before that a punch starts playing.
   static const double _crossPeak = 0.51;
   static const double _hookPeak = 1.13;
+  static const double _uppercutPeak = 1.2;
   static const double _punchLead = 0.20;
   static const double _punchSpeed = 1.8;
 
@@ -331,6 +332,9 @@ class _Stage3dState extends State<Stage3d> {
         case FighterPose.combo:
           _playerPunchAt = DateTime.now();
           pa.play('hook', speed: _punchSpeed, from: _hookPeak - _punchLead);
+        case FighterPose.uppercut:
+          _playerPunchAt = DateTime.now();
+          pa.play('uppercut_jab', speed: _punchSpeed, from: _uppercutPeak - _punchLead);
         case FighterPose.stagger:
           pa.play('stunned', speed: 1.3);
         case FighterPose.hit:

@@ -444,5 +444,8 @@
   "commentaryWin1": "勝利です！",
   "commentaryLoss0": "終わりではありません。立ち上がりましょう。",
   "commentaryLoss1": "気を取り直して、もう一度。",
-  "settingsCommentary": "音声実況"
+  "settingsCommentary": "音声実況",
+  "fightUppercut": "アッパー",
+  "lessonUppercutTitle": "アッパー",
+  "lessonUppercutGoal": "タップしてパワーをためよう。相手がガードを上げたら、上にスワイプするか「アッパー」を押そう。アッパーを{count}回決めよう。"
 }

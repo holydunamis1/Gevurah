@@ -97,6 +97,9 @@ class _FightScreenState extends State<FightScreen> {
   StreamSubscription<FightEvent>? _sub;
   _Pause _pause = _Pause.none;
   bool _sheetOpen = false;
+
+  /// Uppercuts thrown in this bout (the uppercut lesson counts them).
+  int _uppercuts = 0;
   _LessonEnd _lessonEnd = _LessonEnd.none;
 
   /// Before the bell: the "Second wind" chip is offered for a few seconds.
@@ -376,7 +379,7 @@ class _FightScreenState extends State<FightScreen> {
       return;
     }
     final bool breathUsed = v.state.player.breathCharges < PlayerState.breathPerRound;
-    if (TrainingLessons.isMet(run.lesson, v.history, breathUsed: breathUsed)) {
+    if (TrainingLessons.isMet(run.lesson, v.history, breathUsed: breathUsed, uppercuts: _uppercuts)) {
       _controller?.pause();
       setState(() => _lessonEnd = _LessonEnd.met);
       final AppProviders app = _app!;
@@ -457,6 +460,9 @@ class _FightScreenState extends State<FightScreen> {
         } else if (record.outcome.damageTaken > 0 && (_app?.fight.value?.state.player.resolve ?? PlayerState.maxResolve) < PlayerState.maxResolve ~/ 3) {
           _call(CommentaryMoment.hurt);
         }
+      case PlayerUppercut():
+        setState(() => _uppercuts = _controller?.uppercutsThrown ?? _uppercuts + 1);
+        _checkLesson();
       case PowerPunched():
         _call(CommentaryMoment.superPunch);
       case SecondWindUsed():
@@ -538,6 +544,7 @@ class _FightScreenState extends State<FightScreen> {
       moveName: l.moveName,
       block: l.fightBlock,
       superPunch: l.fightSuper,
+      uppercut: l.fightUppercut,
       scoreYou: l.fightScoreYou,
       scoreFoe: l.fightScoreFoe,
     );
@@ -561,7 +568,7 @@ class _FightScreenState extends State<FightScreen> {
                 builder: (BuildContext context, Widget? _) {
                   final FightView now = app.fight.value ?? view;
                   final bool breathUsed = now.state.player.breathCharges < PlayerState.breathPerRound;
-                  return LessonCoach(lesson: widget.lesson!.lesson, done: TrainingLessons.progress(widget.lesson!.lesson, now.history, breathUsed: breathUsed));
+                  return LessonCoach(lesson: widget.lesson!.lesson, done: TrainingLessons.progress(widget.lesson!.lesson, now.history, breathUsed: breathUsed, uppercuts: _uppercuts));
                 },
               ),
             if (widget.lesson == null && app.progress.value.progress.bouts.isEmpty)

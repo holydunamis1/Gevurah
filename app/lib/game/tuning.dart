@@ -77,6 +77,16 @@ abstract final class GameTuning {
   static const double powerPerfectBlock = 6;
   static const int superPercent = 6;
 
+  /// The uppercut (swipe up, or its button): it costs [uppercutPowerCost] of the power meter,
+  /// does [uppercutTaps] taps' damage even through a raised guard, and the player cannot
+  /// punch for [uppercutRecoveryMs] after it. A swipe is at least [uppercutSwipePx] up,
+  /// mostly vertical, within [uppercutSwipeMs].
+  static const double uppercutPowerCost = 10;
+  static const int uppercutTaps = 4;
+  static const double uppercutRecoveryMs = 900;
+  static const double uppercutSwipePx = 60;
+  static const double uppercutSwipeMs = 250;
+
   /// A block held when the tell begins lands this long before the beat, as a
   /// good (never perfect) block.
   static const double heldBlockLeadMs = 100;

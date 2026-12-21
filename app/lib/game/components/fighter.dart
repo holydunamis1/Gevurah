@@ -7,7 +7,7 @@ import '../../theme/tokens.dart';
 import '../tuning.dart';
 import 'boxer_art.dart';
 
-enum FighterPose { idle, guard, slip, jab, combo, stagger, hit, down }
+enum FighterPose { idle, guard, slip, jab, combo, uppercut, stagger, hit, down }
 
 /// The player: a neutral silhouette made of a head, a body and two arms with
 /// gloves. Poses blend over [GameTuning.poseBlendMs]. Facing right; the scene
@@ -65,6 +65,7 @@ class Fighter extends PositionComponent {
     FighterPose.slip: <double>[-0.14, 0.14, 0.00, 0.06, 0.04],
     FighterPose.jab: <double>[0.10, 0.62, -0.02, 0.12, 0.04],
     FighterPose.combo: <double>[0.12, 0.64, -0.02, 0.50, 0.02],
+    FighterPose.uppercut: <double>[0.08, 0.30, -0.14, 0.14, 0.06],
     FighterPose.stagger: <double>[-0.12, -0.05, 0.16, -0.10, 0.20],
     FighterPose.hit: <double>[-0.20, 0.02, 0.16, -0.04, 0.18],
     FighterPose.down: <double>[-0.12, -0.05, 0.16, -0.10, 0.20],
@@ -87,6 +88,7 @@ class Fighter extends PositionComponent {
     FighterPose.slip: -0.05,
     FighterPose.jab: 0.30,
     FighterPose.combo: 0.34,
+    FighterPose.uppercut: 0.24,
     FighterPose.stagger: -0.10,
     FighterPose.hit: -0.14,
     FighterPose.down: -0.10,

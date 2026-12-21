@@ -30,6 +30,7 @@ class FightHudLabels {
     required this.moveName,
     this.block = 'BLOCK',
     this.superPunch = 'SUPER',
+    this.uppercut = 'UPPERCUT',
     this.scoreYou = 'You',
     this.scoreFoe = 'Foe',
   });
@@ -47,6 +48,7 @@ class FightHudLabels {
   /// The tap game's two buttons and the two sides of the live score.
   final String block;
   final String superPunch;
+  final String uppercut;
   final String scoreYou;
   final String scoreFoe;
 }
@@ -190,8 +192,9 @@ String _clock(FightView v) {
 }
 
 /// The tap game's controls: a BLOCK button held with one thumb at the bottom
-/// left, the power meter at the bottom middle, and a SUPER button at the bottom
-/// right that glows only when the meter is full. Taps anywhere else punch.
+/// left, the power meter at the bottom middle, and at the bottom right an UPPERCUT
+/// button (dim until the meter has enough power) with a SUPER button above it that
+/// glows only when the meter is full. Taps anywhere else punch; a swipe up is an uppercut.
 class _TapControls extends StatelessWidget {
   const _TapControls({required this.controller, required this.labels});
 
@@ -243,17 +246,32 @@ class _TapControls extends StatelessWidget {
           child: ValueListenableBuilder<double>(
             valueListenable: controller.powerNotifier,
             builder: (BuildContext context, double power, Widget? _) {
-              if (power < GameTuning.powerMax) {
-                return const SizedBox.shrink();
-              }
-              return Pressable(
-                semanticLabel: labels.superPunch,
-                onPressed: controller.superPunch,
-                minWidth: 112,
-                minHeight: 112,
-                child: _Pulse(
-                  child: _RoundButton(size: 104, color: const Color(0xFFFFC107), icon: AppIcons.tap, word: labels.superPunch, textColor: const Color(0xFF3E2723), style: theme.text.footnote),
-                ),
+              final bool ready = power >= GameTuning.uppercutPowerCost;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: <Widget>[
+                  if (power >= GameTuning.powerMax)
+                    Pressable(
+                      semanticLabel: labels.superPunch,
+                      onPressed: controller.superPunch,
+                      minWidth: 112,
+                      minHeight: 112,
+                      child: _Pulse(
+                        child: _RoundButton(size: 104, color: const Color(0xFFFFC107), icon: AppIcons.tap, word: labels.superPunch, textColor: const Color(0xFF3E2723), style: theme.text.footnote),
+                      ),
+                    ),
+                  Opacity(
+                    opacity: ready ? 1 : 0.4,
+                    child: Pressable(
+                      semanticLabel: labels.uppercut,
+                      onPressed: controller.uppercut,
+                      minWidth: 96,
+                      minHeight: 96,
+                      child: _RoundButton(size: 84, color: const Color(0xFFE53935), icon: AppIcons.uppercut, word: labels.uppercut, textColor: const Color(0xFFFFFFFF), style: theme.text.footnote),
+                    ),
+                  ),
+                ],
               );
             },
           ),

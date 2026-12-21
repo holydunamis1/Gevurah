@@ -198,6 +198,21 @@ class FightWorld extends PositionComponent {
         }
         _shakeMs = _shakeTotalMs * (blocked ? 0.1 : 0.25);
         _checkEnd();
+      case PlayerUppercut(:final bool throughGuard):
+        fighter.show(FighterPose.uppercut, holdMs: 460);
+        _stepIn = fighter.size.y * GameTuning.stepInShare * 1.3;
+        _pushBack = fighter.size.y * GameTuning.pushBackShare * 1.8;
+        _later(GameTuning.punchImpactMs, () {
+          shadow.flinch(heavy: 0.7);
+          _hitStop(80, zoom: 0.04);
+          _spawn(EffectKind.impact, _shadowCenter, palette.warning, radius: shadow.size.y * 0.35);
+          _spawn(EffectKind.sweat, _shadowCenter, const Color(0xFFFFFFFF), radius: shadow.size.y * 0.35);
+          if (throughGuard) {
+            _spawn(EffectKind.stars, _shadowCenter, palette.warning, radius: shadow.size.y * 0.3);
+          }
+        });
+        _shakeMs = _shakeTotalMs * 1.0;
+        _checkEnd();
       case PowerPunched():
         fighter.show(FighterPose.combo, holdMs: 520);
         _stepIn = fighter.size.y * GameTuning.stepInShare * 1.6;

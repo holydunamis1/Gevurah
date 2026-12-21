@@ -444,5 +444,8 @@
   "commentaryWin1": "النصر لك!",
   "commentaryLoss0": "ليست النهاية. انهض من جديد.",
   "commentaryLoss1": "انفض الأمر عنك. حاول مرة أخرى.",
-  "settingsCommentary": "تعليق صوتي"
+  "settingsCommentary": "تعليق صوتي",
+  "fightUppercut": "علوية",
+  "lessonUppercutTitle": "الضربة العلوية",
+  "lessonUppercutGoal": "اضغط لتملأ شريط القوة. عندما يرفع حراسته، اسحب للأعلى أو اضغط «علوية». نفّذ {count} ضربات علوية."
 }

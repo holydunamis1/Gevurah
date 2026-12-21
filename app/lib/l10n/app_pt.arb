@@ -444,5 +444,8 @@
   "commentaryWin1": "A vitória é sua!",
   "commentaryLoss0": "Não é o fim. Levante-se.",
   "commentaryLoss1": "Sacuda a poeira. Tente de novo.",
-  "settingsCommentary": "Comentário falado"
+  "settingsCommentary": "Comentário falado",
+  "fightUppercut": "UPPERCUT",
+  "lessonUppercutTitle": "Uppercut",
+  "lessonUppercutGoal": "Toque para ganhar força. Quando ele levantar a guarda, deslize para cima ou toque em UPPERCUT. Acerte {count} uppercuts."
 }

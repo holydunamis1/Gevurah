@@ -48,6 +48,7 @@ abstract final class AppIcons {
   static const IconData slip = LucideIcons400.wind;
   static const IconData strike = LucideIcons400.zap;
   static const IconData tap = LucideIcons400.pointer;
+  static const IconData uppercut = LucideIcons400.arrowUp;
   static const IconData breath = LucideIcons400.feather;
   static const IconData timing = LucideIcons400.timer;
   static const IconData target = LucideIcons400.target;

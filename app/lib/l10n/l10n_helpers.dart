@@ -137,6 +137,7 @@ extension AppStrings on AppLocalizations {
         'strike' => lessonStrikeTitle,
         'combo' => lessonComboTitle,
         'breath' => lessonBreathTitle,
+        'uppercut' => lessonUppercutTitle,
         _ => lessonFakeTitle,
       };
 
@@ -147,6 +148,7 @@ extension AppStrings on AppLocalizations {
         LessonGoal.combo => lessonComboGoal(lesson.target),
         LessonGoal.breath => lessonBreathGoal,
         LessonGoal.readFake => lessonFakeGoal(lesson.target),
+        LessonGoal.uppercut => lessonUppercutGoal(lesson.target),
       };
 
   String moveName(MoveKind kind) {

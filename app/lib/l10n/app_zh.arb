@@ -444,5 +444,8 @@
   "commentaryWin1": "胜利属于你！",
   "commentaryLoss0": "这不是结束。再站起来。",
   "commentaryLoss1": "抖擞精神，再试一次。",
-  "settingsCommentary": "语音解说"
+  "settingsCommentary": "语音解说",
+  "fightUppercut": "上勾拳",
+  "lessonUppercutTitle": "上勾拳",
+  "lessonUppercutGoal": "点按积蓄力量。对手举起防守时，向上滑动或按「上勾拳」。打出 {count} 次上勾拳。"
 }

@@ -81,6 +81,7 @@ class Rig {
         {}
       case PlayerPunched():
       case PowerPunched():
+      case PlayerUppercut():
       case GuardRaised():
       case GuardDropped():
       case SecondWindUsed():

@@ -71,6 +71,14 @@ class PowerPunched extends FightEvent {
   const PowerPunched();
 }
 
+/// The player threw the uppercut (swipe up or its button).
+class PlayerUppercut extends FightEvent {
+  const PlayerUppercut({required this.throughGuard});
+
+  /// The opponent had his guard up: the punch went through it.
+  final bool throughGuard;
+}
+
 /// An exchange was decided.
 class ExchangeResolved extends FightEvent {
   const ExchangeResolved(this.record);
@@ -134,6 +142,14 @@ class FightController {
 
   /// True while the opponent holds his guard up.
   bool get guardUp => _guardUntil > 0 && nowMs() < _guardUntil;
+
+  double _uppercutRecoverUntil = 0;
+
+  /// True while the player is recovering from an uppercut: taps do nothing.
+  bool get recovering => _uppercutRecoverUntil > 0 && nowMs() < _uppercutRecoverUntil;
+
+  /// How many uppercuts have been thrown in this bout.
+  int uppercutsThrown = 0;
 
   bool _answered = false;
   bool _blockHeld = false;
@@ -356,7 +372,7 @@ class FightController {
   /// on the left half and the right hand on the right half. Taps do nothing
   /// while BLOCK is held, as in a real guard.
   void tapPunch({required bool left}) {
-    if (!autoCounter || _blockHeld || _phase == ControllerPhase.idle || _phase == ControllerPhase.paused) {
+    if (!autoCounter || _blockHeld || recovering || _phase == ControllerPhase.idle || _phase == ControllerPhase.paused) {
       return;
     }
     final FightView? v = fight.value;
@@ -381,6 +397,30 @@ class FightController {
       }
     }
     _emit(PlayerPunched(left: left, blocked: guarded));
+    _afterPunch();
+  }
+
+  /// The uppercut: [GameTuning.uppercutTaps] taps' damage, through a raised guard, for
+  /// [GameTuning.uppercutPowerCost] of the power meter. Nothing happens (and no recovery
+  /// starts) without that much power, while blocking, or while still recovering.
+  void uppercut() {
+    if (!autoCounter || _blockHeld || recovering || powerNotifier.value < GameTuning.uppercutPowerCost || _phase == ControllerPhase.idle || _phase == ControllerPhase.paused) {
+      return;
+    }
+    final FightView? v = fight.value;
+    if (v == null || v.finished) {
+      return;
+    }
+    final int tier = v.struggle.tier.clamp(1, GameTuning.tapsToKo.length);
+    final bool guarded = guardUp;
+    final int tap = _atLeastOne((v.state.startingWeight / GameTuning.tapsToKo[tier - 1]).ceil());
+    powerNotifier.value = powerNotifier.value - GameTuning.uppercutPowerCost;
+    _uppercutRecoverUntil = nowMs() + GameTuning.uppercutRecoveryMs;
+    uppercutsThrown++;
+    fight.punch(tap * GameTuning.uppercutTaps);
+    _haptic(HapticKind.hit);
+    _soundAfter(GameTuning.soundHit, GameTuning.punchImpactMs, volume: 0.9);
+    _emit(PlayerUppercut(throughGuard: guarded));
     _afterPunch();
   }
 

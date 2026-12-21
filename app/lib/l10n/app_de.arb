@@ -444,5 +444,8 @@
   "commentaryWin1": "Der Sieg gehört dir!",
   "commentaryLoss0": "Nicht das Ende. Steh wieder auf.",
   "commentaryLoss1": "Schüttel es ab. Versuch es noch mal.",
-  "settingsCommentary": "Gesprochener Kommentar"
+  "settingsCommentary": "Gesprochener Kommentar",
+  "fightUppercut": "UPPERCUT",
+  "lessonUppercutTitle": "Uppercut",
+  "lessonUppercutGoal": "Tippe, um Kraft aufzubauen. Hebt er die Deckung, wische nach oben oder drücke UPPERCUT. Schlage {count} Uppercuts."
 }

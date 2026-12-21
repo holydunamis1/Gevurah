@@ -5,7 +5,7 @@ import '../models/move_def.dart';
 import '../models/stance.dart';
 
 /// What a lesson asks the player to do.
-enum LessonGoal { guard, slip, strike, combo, breath, readFake }
+enum LessonGoal { guard, slip, strike, combo, breath, readFake, uppercut }
 
 /// One guided Training lesson: a fixed, seeded mini-bout against a gentle
 /// struggle with one goal. Lessons give no stars and change no progress.
@@ -30,10 +30,11 @@ class TrainingLesson {
         seed: seed,
         difficulty: Difficulty.gentle,
         timingAssist: true,
+        easy: goal == LessonGoal.uppercut,
       );
 }
 
-/// The six lessons in teaching order, and the rule that counts progress.
+/// The seven lessons in teaching order, and the rule that counts progress.
 abstract final class TrainingLessons {
   static const List<TrainingLesson> all = <TrainingLesson>[
     TrainingLesson(id: 'guard', struggleId: 'fear', seed: 101, goal: LessonGoal.guard, target: 3),
@@ -42,6 +43,8 @@ abstract final class TrainingLessons {
     TrainingLesson(id: 'combo', struggleId: 'worry', seed: 104, goal: LessonGoal.combo, target: 2),
     TrainingLesson(id: 'breath', struggleId: 'fear', seed: 105, goal: LessonGoal.breath, target: 1),
     TrainingLesson(id: 'fake', struggleId: 'doubt', seed: 106, goal: LessonGoal.readFake, target: 2),
+    // The tap game: a guard-up opponent (tier 3) and the uppercut that goes through his guard.
+    TrainingLesson(id: 'uppercut', struggleId: 'bitterness', seed: 107, goal: LessonGoal.uppercut, target: 3),
   ];
 
   static TrainingLesson? byId(String id) {
@@ -65,7 +68,7 @@ abstract final class TrainingLessons {
 
   /// How far the player is: the count of exchanges that meet the goal, capped
   /// at the target. [breathUsed] is true once Breath has been used.
-  static int progress(TrainingLesson lesson, List<ExchangeRecord> history, {required bool breathUsed}) {
+  static int progress(TrainingLesson lesson, List<ExchangeRecord> history, {required bool breathUsed, int uppercuts = 0}) {
     int n = 0;
     switch (lesson.goal) {
       case LessonGoal.breath:
@@ -78,12 +81,14 @@ abstract final class TrainingLessons {
         n = history.where((ExchangeRecord r) => r.counter == OpeningAction.strike && r.outcome.damageDealt > 0).length;
       case LessonGoal.combo:
         n = history.where((ExchangeRecord r) => r.counter == OpeningAction.combo && r.outcome.damageDealt > 0).length;
+      case LessonGoal.uppercut:
+        n = uppercuts;
       case LessonGoal.readFake:
         n = history.where((ExchangeRecord r) => r.move.kind == MoveKind.fake && r.response == Response.takeIt && r.outcome.damageTaken == 0).length;
     }
     return n > lesson.target ? lesson.target : n;
   }
 
-  static bool isMet(TrainingLesson lesson, List<ExchangeRecord> history, {required bool breathUsed}) =>
-      progress(lesson, history, breathUsed: breathUsed) >= lesson.target;
+  static bool isMet(TrainingLesson lesson, List<ExchangeRecord> history, {required bool breathUsed, int uppercuts = 0}) =>
+      progress(lesson, history, breathUsed: breathUsed, uppercuts: uppercuts) >= lesson.target;
 }

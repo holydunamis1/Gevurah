@@ -444,5 +444,8 @@
   "commentaryWin1": "הניצחון שלכם!",
   "commentaryLoss0": "זה לא הסוף. קומו שוב.",
   "commentaryLoss1": "נערו את זה. נסו שוב.",
-  "settingsCommentary": "פרשנות מדוברת"
+  "settingsCommentary": "פרשנות מדוברת",
+  "fightUppercut": "אפרקאט",
+  "lessonUppercutTitle": "אפרקאט",
+  "lessonUppercutGoal": "הקש כדי למלא את מד הכוח. כשהוא מרים הגנה, החלק למעלה או לחץ «אפרקאט». בצע {count} אפרקאטים."
 }

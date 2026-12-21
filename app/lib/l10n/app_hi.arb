@@ -444,5 +444,8 @@
   "commentaryWin1": "जीत आपकी है!",
   "commentaryLoss0": "यह अंत नहीं है। फिर उठिए।",
   "commentaryLoss1": "झटक दीजिए। फिर कोशिश कीजिए।",
-  "settingsCommentary": "बोलकर कमेंट्री"
+  "settingsCommentary": "बोलकर कमेंट्री",
+  "fightUppercut": "अपरकट",
+  "lessonUppercutTitle": "अपरकट",
+  "lessonUppercutGoal": "ताकत भरने के लिए टैप करें। जब वह गार्ड उठाए, ऊपर स्वाइप करें या अपरकट दबाएँ। {count} अपरकट मारें।"
 }

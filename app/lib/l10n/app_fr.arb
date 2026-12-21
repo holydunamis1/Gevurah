@@ -444,5 +444,8 @@
   "commentaryWin1": "La victoire est à vous !",
   "commentaryLoss0": "Ce n'est pas la fin. Relevez-vous.",
   "commentaryLoss1": "Secouez-vous. Réessayez.",
-  "settingsCommentary": "Commentaires parlés"
+  "settingsCommentary": "Commentaires parlés",
+  "fightUppercut": "UPPERCUT",
+  "lessonUppercutTitle": "Uppercut",
+  "lessonUppercutGoal": "Touche pour charger la puissance. Quand il lève sa garde, glisse vers le haut ou appuie sur UPPERCUT. Lance {count} uppercuts."
 }

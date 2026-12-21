@@ -29,7 +29,7 @@ class FightArena extends StatelessWidget {
       children: <Widget>[
         if (game.render3d) Stage3d(game: game, palette: game.palette),
         GameWidget<BoxingGame>(game: game),
-        FightTouchLayer(onGesture: controller.gesture, nowMs: controller.nowMs, onTapSide: simple ? (bool left) => controller.tapPunch(left: left) : null, child: const SizedBox.expand()),
+        FightTouchLayer(onGesture: controller.gesture, nowMs: controller.nowMs, onTapSide: simple ? (bool left) => controller.tapPunch(left: left) : null, onSwipeUp: simple ? controller.uppercut : null, child: const SizedBox.expand()),
         FightHud(controller: controller, labels: labels, locale: locale, onPause: onPause, simple: simple),
       ],
     );

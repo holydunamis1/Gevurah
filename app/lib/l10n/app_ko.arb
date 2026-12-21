@@ -444,5 +444,8 @@
   "commentaryWin1": "승리입니다!",
   "commentaryLoss0": "끝이 아닙니다. 다시 일어나세요.",
   "commentaryLoss1": "털어내고 다시 해 보세요.",
-  "settingsCommentary": "음성 해설"
+  "settingsCommentary": "음성 해설",
+  "fightUppercut": "어퍼컷",
+  "lessonUppercutTitle": "어퍼컷",
+  "lessonUppercutGoal": "탭해서 파워를 모으세요. 상대가 가드를 올리면 위로 스와이프하거나 어퍼컷을 누르세요. 어퍼컷을 {count}번 성공하세요."
 }

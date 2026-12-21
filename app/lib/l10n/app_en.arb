@@ -2044,5 +2044,22 @@
   "settingsCommentary": "Spoken commentary",
   "@settingsCommentary": {
     "description": "Settings switch for spoken commentary during bouts"
+  },
+  "fightUppercut": "UPPERCUT",
+  "@fightUppercut": {
+    "description": "The button that throws the uppercut when the power meter has enough power"
+  },
+  "lessonUppercutTitle": "Uppercut",
+  "@lessonUppercutTitle": {
+    "description": "Lesson title"
+  },
+  "lessonUppercutGoal": "Tap to build power. When he raises his guard, swipe up or press UPPERCUT. Throw {count} uppercuts.",
+  "@lessonUppercutGoal": {
+    "description": "Lesson goal",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

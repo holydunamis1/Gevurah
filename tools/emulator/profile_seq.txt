@@ -1,6 +1,6 @@
 wait 10
 probe
-back
+tapf 0.125 0.156
 wait 3
 shot p00
 taptext Your boxer

@@ -20,9 +20,8 @@ abstract final class FightTuning {
   static const int rewardStamina = 20;
 
   /// The one-tap game's struggles have this many times their Weight, so a bout
-  /// lasts a minute or more rather than a few exchanges. Scaled with the 60-second round
-  /// (it was 60 for 90-second rounds) so a knockout takes the same taps a second.
-  static const int easyWeightFactor = 40;
+  /// lasts a minute or more rather than a few exchanges.
+  static const int easyWeightFactor = 60;
 
   /// The percent of a move's damage that reaches the player in the tap game,
   /// by tier 1 to 4: a stronger opponent hits harder (and attacks more often,

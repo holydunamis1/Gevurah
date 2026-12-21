@@ -64,7 +64,9 @@ abstract final class GameTuning {
 
   /// How many taps wear down the opponent of each tier (1 to 4) when none is
   /// blocked or super: the damage of one tap is the starting Weight divided by this.
-  static const List<int> tapsToKo = <int>[800, 1050, 1300, 1600];
+  /// Two thirds of the old 800/1050/1300/1600 when rounds went from 90 to 60 seconds,
+  /// so a knockout still takes the same taps a second (about 3).
+  static const List<int> tapsToKo = <int>[533, 700, 867, 1067];
 
   /// The power meter (0 to 100): each tap, a good block, a perfect block. A
   /// full meter lets the SUPER button throw a punch of [superPercent] of the

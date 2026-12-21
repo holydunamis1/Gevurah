@@ -1,12 +1,5 @@
-wait 10
+wait 12
 probe
-tapf 0.12 0.075
-wait 3
 shot p00
-tapf 0.62 0.075
 wait 3
 shot p01
-dump
-taptext Your boxer
-wait 5
-shot p02

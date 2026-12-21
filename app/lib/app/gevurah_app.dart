@@ -117,6 +117,14 @@ class _GevurahAppState extends State<GevurahApp> {
     // The fight sounds load in the background once the first screen is up, so
     // the first bout starts with every sound ready.
     WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(app.audio?.preload(GameTuning.allSounds) ?? Future<void>.value()));
+    // Test builds only (dart-define OPEN_PROFILE): open the boxer's profile first.
+    if (const bool.fromEnvironment('OPEN_PROFILE')) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _openProfile();
+        }
+      });
+    }
     // Test builds only (dart-define ENDURANCE_TEST): hold a Head start and a Revive boost and go
     // straight into Endurance, so both can be checked on an emulator without ads or unlocks.
     if (const bool.fromEnvironment('ENDURANCE_TEST')) {

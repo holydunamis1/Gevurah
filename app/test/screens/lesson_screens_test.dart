@@ -18,7 +18,7 @@ void main() {
     expect(back, 1);
   });
 
-  testWidgets('Training lists six lessons and calls back', (WidgetTester t) async {
+  testWidgets('Training lists the lessons and calls back', (WidgetTester t) async {
     final r = await makeApp();
     final List<String> log = <String>[];
     await t.pumpWidget(host(

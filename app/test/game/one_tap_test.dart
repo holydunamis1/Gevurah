@@ -110,6 +110,45 @@ void main() {
       await c.dispose();
     });
 
+    test('the uppercut costs power, hits for four taps, and stops punching for a moment', () async {
+      final Rigging r = await makeApp();
+      r.app.fight.start(easyConfig());
+      final _Clock clock = _Clock();
+      final FightController c = FightController(fight: r.app.fight, input: OneTapStrategy(), nowMs: clock.read, autoCounter: true, restMs: GameTuning.easyRestMs);
+      final List<FightEvent> seen = <FightEvent>[];
+      c.events.listen(seen.add);
+      c.begin();
+      c.uppercut();
+      expect(seen.whereType<PlayerUppercut>(), isEmpty, reason: 'no power yet');
+      expect(c.recovering, isFalse, reason: 'a refused uppercut starts no recovery');
+      for (int i = 0; i < 40 && c.powerNotifier.value < GameTuning.uppercutPowerCost; i++) {
+        c.tapPunch(left: i.isEven);
+      }
+      final double power = c.powerNotifier.value;
+      expect(power, greaterThanOrEqualTo(GameTuning.uppercutPowerCost));
+      final int tier = r.app.fight.value!.struggle.tier;
+      final int startWeight = r.app.fight.value!.state.startingWeight;
+      final int tap = (startWeight / GameTuning.tapsToKo[tier - 1]).ceil();
+      final int before = r.app.fight.value!.state.weight;
+      c.uppercut();
+      expect(seen.whereType<PlayerUppercut>(), hasLength(1));
+      expect(c.uppercutsThrown, 1);
+      expect(c.powerNotifier.value, closeTo(power - GameTuning.uppercutPowerCost, 0.001));
+      expect(before - r.app.fight.value!.state.weight, tap * GameTuning.uppercutTaps);
+      expect(c.recovering, isTrue);
+      final int punches = seen.whereType<PlayerPunched>().length;
+      c.tapPunch(left: true);
+      expect(seen.whereType<PlayerPunched>(), hasLength(punches), reason: 'recovering: the tap does nothing');
+      clock.now += GameTuning.uppercutRecoveryMs + 1;
+      expect(c.recovering, isFalse);
+      c.tapPunch(left: true);
+      expect(seen.whereType<PlayerPunched>(), hasLength(punches + 1));
+      c.blockDown();
+      c.uppercut();
+      expect(seen.whereType<PlayerUppercut>(), hasLength(1), reason: 'BLOCK is held: no uppercut');
+      await c.dispose();
+    });
+
     test('the SUPER punch needs a full power meter, spends it, and hits hard', () async {
       final Rigging r = await makeApp();
       r.app.fight.start(easyConfig());

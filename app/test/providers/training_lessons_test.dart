@@ -19,6 +19,11 @@ const BeatOffset perfect = BeatOffset(0);
 bool runLesson(Rigging r, TrainingLesson lesson) {
   final FightProvider fight = r.app.fight;
   expect(fight.start(lesson.config), isTrue);
+  if (lesson.goal == LessonGoal.uppercut) {
+    // The tap game: uppercuts are thrown by the controller (see one_tap_test), not answered per exchange.
+    expect(lesson.config.easy, isTrue);
+    return TrainingLessons.isMet(lesson, const <ExchangeRecord>[], breathUsed: false, uppercuts: lesson.target);
+  }
   bool breathUsed = false;
   for (int i = 0; i < 400; i++) {
     final FightView v = fight.value!;
@@ -56,9 +61,9 @@ bool runLesson(Rigging r, TrainingLesson lesson) {
 
 void main() {
   group('lesson catalog', () {
-    test('six lessons in teaching order, each against a known struggle, ids unique', () {
+    test('seven lessons in teaching order, each against a known struggle, ids unique', () {
       expect(TrainingLessons.all.map((TrainingLesson l) => l.goal), LessonGoal.values);
-      expect(TrainingLessons.all.map((TrainingLesson l) => l.id).toSet(), hasLength(6));
+      expect(TrainingLessons.all.map((TrainingLesson l) => l.id).toSet(), hasLength(7));
       for (final TrainingLesson l in TrainingLessons.all) {
         expect(StruggleCatalog.byId(l.struggleId), isNotNull, reason: l.id);
         expect(l.target, greaterThan(0));
@@ -70,7 +75,8 @@ void main() {
 
     test('after() walks the order and ends after the last', () {
       expect(TrainingLessons.after('guard')?.id, 'slip');
-      expect(TrainingLessons.after('fake'), isNull);
+      expect(TrainingLessons.after('fake')?.id, 'uppercut');
+      expect(TrainingLessons.after('uppercut'), isNull);
       expect(TrainingLessons.byId('combo')?.goal, LessonGoal.combo);
       expect(TrainingLessons.byId('nope'), isNull);
     });

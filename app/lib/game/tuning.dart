@@ -85,7 +85,7 @@ abstract final class GameTuning {
   static const int uppercutTaps = 4;
   static const double uppercutRecoveryMs = 900;
   static const double uppercutSwipePx = 60;
-  static const double uppercutSwipeMs = 250;
+  static const double uppercutSwipeMs = 400;
 
   /// A block held when the tell begins lands this long before the beat, as a
   /// good (never perfect) block.

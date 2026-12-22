@@ -39,7 +39,7 @@ sys.exit(1)
 PY
 then read -r x y < /tmp/tap.txt; adb shell input tap "$x" "$y" < /dev/null; echo "taptext $a $b -> $x $y" >> /tmp/shots/start_time.txt; break; fi; sleep 1; done ;;
     probe) probe ;;
-    swipef) read -r x1 y1 < <(frac "$a" "$b"); read -r x2 y2 < <(frac "$c" "$d"); adb shell input swipe "$x1" "$y1" "$x2" "$y2" 300 < /dev/null ;;
+    swipef) read -r x1 y1 < <(frac "$a" "$b"); read -r x2 y2 < <(frac "$c" "$d"); adb shell input swipe "$x1" "$y1" "$x2" "$y2" 200 < /dev/null ;;
     swipe) adb shell input swipe "$a" "$b" "$c" "$d" 200 < /dev/null ;;
     back) adb shell input keyevent 4 < /dev/null ;;
     swipeup) read -r x y < <(frac 0.5 0.7); read -r x2 y2 < <(frac 0.5 0.25); adb shell input swipe "$x" "$y" "$x2" "$y2" 300 < /dev/null ;;

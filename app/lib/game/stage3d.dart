@@ -92,6 +92,7 @@ class _Stage3dState extends State<Stage3d> {
   _Actor? _foe;
   DateTime? _playerSettleAt;
   DateTime? _playerPunchAt;
+  DateTime? _playerSlipAt;
   DateTime? _foeLungeAt;
   String? _error;
   late final CharacterSpec _spec = CharacterSpec.forId(widget.game.struggleId);
@@ -221,6 +222,10 @@ class _Stage3dState extends State<Stage3d> {
   static const double _closeIn = 0.36;
   static const double _lungeReach = 0.24;
 
+  /// The slip: how far he steps back and how much lower he gets (share of his height).
+  static const double _slipBack = 0.30;
+  static const double _slipDip = 0.12;
+
   /// 0 to 1: a punch thrown [since] ago, peaking at [peak] seconds.
   static double _bump(DateTime? since, double peak) {
     if (since == null) {
@@ -325,6 +330,7 @@ class _Stage3dState extends State<Stage3d> {
         case FighterPose.guard:
           pa.play('block', loop: true, speed: 1.5);
         case FighterPose.slip:
+          _playerSlipAt = DateTime.now();
           pa.play('block', speed: 1.6);
         case FighterPose.jab:
           _playerPunchAt = DateTime.now();
@@ -343,10 +349,12 @@ class _Stage3dState extends State<Stage3d> {
           pa.play('dying', speed: 1.6, from: _fallFrom);
       }
     }
+    // A slip has no clip of its own (it plays the guard clip): he also steps back and ducks.
+    final double slip = _bump(_playerSlipAt, 0.12);
     pa.node.localTransform = vm.Matrix4.identity()
-      ..translateByVector3(vm.Vector3((fighter.position.x - cx) * s + _closeIn + _lungeReach * _bump(_playerPunchAt, _punchLead / _punchSpeed), (cy - fighter.position.y) * s, 0))
+      ..translateByVector3(vm.Vector3((fighter.position.x - cx) * s + _closeIn + _lungeReach * _bump(_playerPunchAt, _punchLead / _punchSpeed) - _slipBack * slip, (cy - fighter.position.y) * s, 0))
       ..rotateY(_faceRight)
-      ..scaleByVector3(vm.Vector3.all(_charScale));
+      ..scaleByVector3(vm.Vector3(_charScale, _charScale * (1 - _slipDip * slip), _charScale));
 
     // Opponent.
     if (shadow.state == ShadowState.tell) {

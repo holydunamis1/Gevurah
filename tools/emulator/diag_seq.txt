@@ -1,0 +1,12 @@
+wait 8
+shot d00
+tapf 0.5 0.1875
+wait 3
+shot d01
+tapf 0.5 0.847
+wait 3
+shot d02
+wait 3
+shot d03
+wait 5
+shot d04

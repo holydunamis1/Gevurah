@@ -3,14 +3,12 @@ probe
 tapf 0.5 0.1875
 wait 4
 tapf 0.5 0.847
-wait 5
-burst 12
-burst 12
+wait 4
 shot u00
 tapf 0.93 0.85
 shot u01
 shot u02
-wait 1
 shot u03
-burst 6
+tapf 0.93 0.85
 shot u04
+shot u05

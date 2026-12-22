@@ -46,6 +46,7 @@ class _Actor {
   final Map<String, AnimationClip> clips = <String, AnimationClip>{};
   String? current;
   int count = -1;
+  double _speed = 1;
 
   AnimationClip _clip(String name) => clips.putIfAbsent(name, () => node.createAnimationClip(node.findAnimationByName(name)!)..loop = false);
 
@@ -65,7 +66,17 @@ class _Actor {
       ..playbackTimeScale = speed
       ..seek(from)
       ..play();
+    _speed = speed;
     current = name;
+  }
+
+  /// Runs the playing clip at [k] times its own speed (the knockout's slow motion).
+  void applyScale(double k) {
+    final String? name = current;
+    final AnimationClip? c = name == null ? null : clips[name];
+    if (c != null) {
+      c.playbackTimeScale = _speed * k;
+    }
   }
 
   /// Plays [name] backwards from its last frame so that it takes [seconds]
@@ -293,6 +304,9 @@ class _Stage3dState extends State<Stage3d> {
       return;
     }
     final double s = _modelHeight / figH;
+    final double timeScale = widget.game.fightWorld.timeScale;
+    pa.applyScale(timeScale);
+    fa.applyScale(timeScale);
     if (!_rootAdded) {
       _rootAdded = true;
       _scene.add(_ringRoot);

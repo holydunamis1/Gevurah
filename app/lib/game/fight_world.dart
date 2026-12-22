@@ -66,6 +66,11 @@ class FightWorld extends PositionComponent {
   /// 0 to 1: how strong the white knock-out flash is now.
   double get whiteFlash => (_whiteMs / _whiteTotalMs).clamp(0.0, 1.0);
 
+  /// How fast the world runs now: 1, slower in a knockout, nearly stopped in a hit-stop.
+  /// The 3D boxers scale their animation by it.
+  double _timeScale = 1;
+  double get timeScale => _timeScale;
+
   /// How far the camera is punched in (0 = none), for tests.
   double get zoom => _zoom;
 
@@ -340,6 +345,7 @@ class FightWorld extends PositionComponent {
         scale = 0.35;
       }
     }
+    _timeScale = scale;
     final double sdt = realDt * scale;
     super.update(sdt);
     _clockMs += sdt * 1000;

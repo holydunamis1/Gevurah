@@ -157,7 +157,7 @@ class FightController {
 
   /// The power meter, 0 to [GameTuning.powerMax], for the SUPER button.
   /// Test builds only (dart-define START_POWER): start the bout with some power, so the uppercut and SUPER can be tried on an emulator at once.
-  final ValueNotifier<double> powerNotifier = ValueNotifier<double>(const double.fromEnvironment('START_POWER'));
+  final ValueNotifier<double> powerNotifier = ValueNotifier<double>(const int.fromEnvironment('START_POWER').toDouble());
 
   /// True while the BLOCK button is held.
   final ValueNotifier<bool> blockNotifier = ValueNotifier<bool>(false);

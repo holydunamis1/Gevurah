@@ -345,6 +345,29 @@ void main() {
       expect(t.takeException(), isNull);
     });
 
+    testWidgets('falls back to the 2D fight when the 3D scene cannot be shown', (WidgetTester t) async {
+      final ct.Rig r = ct.Rig(skill: ct.Skill.never);
+      final BoxingGame game = BoxingGame(controller: r.controller, palette: pal, struggleId: StruggleCatalog.career.first.id, render3d: true);
+      await t.pumpWidget(themed(Align(alignment: Alignment.topLeft, child: SizedBox(width: 360, height: 640, child: GameWidget<BoxingGame>(game: game)))));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 16));
+      expect(game.render3d, isTrue);
+      expect(game.fightWorld.fighter.hidden, isTrue);
+      expect(game.fightWorld.ring.isMounted, isFalse);
+      expect(game.backgroundColor().a, 0);
+      game.fallBackTo2d();
+      await t.pump(const Duration(milliseconds: 16));
+      expect(game.render3d, isFalse);
+      expect(game.use3d.value, isFalse);
+      expect(game.fightWorld.fighter.hidden, isFalse);
+      expect(game.fightWorld.shadow.hidden, isFalse);
+      expect(game.fightWorld.ring.isMounted, isTrue);
+      expect(game.backgroundColor(), pal.bgPrimary);
+      game.fallBackTo2d();
+      await t.pump(const Duration(milliseconds: 16));
+      expect(t.takeException(), isNull);
+    });
+
     testWidgets('the world reacts to a full bout: poses, effects and the defeat', (WidgetTester t) async {
       final ct.Rig r = ct.Rig();
       final BoxingGame game = BoxingGame(controller: r.controller, palette: pal, struggleId: StruggleCatalog.career.first.id);

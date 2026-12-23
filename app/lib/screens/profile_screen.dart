@@ -59,7 +59,7 @@ class ProfileScreen extends StatelessWidget {
                 child: kRender3d
                     ? ClipRRect(
                         borderRadius: BorderRadius.circular(Radii.card),
-                        child: BoxerPreview3d(look: LookMapper.boxer(worn), background: theme.palette.bgSecondary),
+                        child: BoxerPreview3d(look: LookMapper.boxer(worn), background: theme.palette.bgSecondary, fallback: CustomPaint(painter: _BoxerPreview(LookMapper.boxer(worn)))),
                       )
                     : CustomPaint(painter: _BoxerPreview(LookMapper.boxer(worn))),
               ),

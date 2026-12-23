@@ -27,7 +27,10 @@ class FightArena extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
-        if (game.render3d) Stage3d(game: game, palette: game.palette),
+        ValueListenableBuilder<bool>(
+          valueListenable: game.use3d,
+          builder: (BuildContext _, bool on, Widget? __) => on ? Stage3d(game: game, palette: game.palette) : const SizedBox.shrink(),
+        ),
         GameWidget<BoxingGame>(game: game),
         FightTouchLayer(onGesture: controller.gesture, nowMs: controller.nowMs, onTapSide: simple ? (bool left) => controller.tapPunch(left: left) : null, onSwipeUp: simple ? controller.uppercut : null, child: const SizedBox.expand()),
         FightHud(controller: controller, labels: labels, locale: locale, onPause: onPause, simple: simple),

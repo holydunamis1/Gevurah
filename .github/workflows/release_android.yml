@@ -85,7 +85,7 @@ jobs:
           set -e
           flutter pub get --enforce-lockfile
           flutter gen-l10n
-          DEFS="--build-number=${{ github.run_number }}"
+          DEFS="--build-number=${{ github.run_number }} --dart-define=PROTO_3D=true"
           if [ -n "$APP" ] && [ -n "$B" ] && [ -n "$I" ] && [ -n "$R" ]; then
             echo "AdMob: production ids"
             DEFS="$DEFS --dart-define=ADMOB_BANNER=$B --dart-define=ADMOB_INTERSTITIAL=$I --dart-define=ADMOB_REWARDED=$R"

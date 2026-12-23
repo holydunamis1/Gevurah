@@ -236,7 +236,7 @@ class _Stage3dState extends State<Stage3d> {
   /// metres into the bone's own space (the same shift the model's own hair carries).
   static vm.Matrix4 _asBone(double x, double y, double z) => vm.Matrix4.translation(vm.Vector3(x, y, z))..scaleByDouble(100.0, 100.0, 100.0, 1.0);
 
-  /// A band round the forehead, just above the eyes, with a knot and two tails at the back.
+  /// A band round the forehead, just above the eyes.
   static Node _headband(Color c) {
     final Node holder = Node(localTransform: _asBone(-0.0096, -160.075, 0.3408));
     const int segs = 16;
@@ -258,13 +258,6 @@ class _Stage3dState extends State<Stage3d> {
         localTransform: vm.Matrix4.translation(vm.Vector3((x0 + x1) / 2, cy, (z0 + z1) / 2))..rotateY(yaw),
       ));
     }
-    final UnlitMaterial tm = UnlitMaterial()..baseColorFactor = _v4(BoxerArt.shade(c, 0.12));
-    for (final double dx in <double>[-0.018, 0.018]) {
-      holder.add(Node(
-        mesh: Mesh(CuboidGeometry(vm.Vector3(0.022, 0.1, 0.012)), tm),
-        localTransform: vm.Matrix4.translation(vm.Vector3(dx, cy - 0.05, -rz - 0.012))..rotateZ(dx < 0 ? 0.18 : -0.18),
-      ));
-    }
     return holder;
   }
 
@@ -273,7 +266,7 @@ class _Stage3dState extends State<Stage3d> {
   static Node _badge(String kind, Color c, int side) {
     // Hips bone: its own frame is world-aligned at one hundredth scale, origin 0.998 m up.
     final Node holder = Node(
-      localTransform: vm.Matrix4.translation(vm.Vector3(side * 20.8, 4.4, -1.0))
+      localTransform: vm.Matrix4.translation(vm.Vector3(side * 17.8, 0.4, -1.0))
         ..rotateY(side * math.pi / 2)
         ..scaleByDouble(100.0, 100.0, 100.0, 1.0),
     );
@@ -660,7 +653,7 @@ class _BoxerPreview3dState extends State<BoxerPreview3d> {
     try {
       final Node n = await loadScene('assets/3d/boxer.glb');
       _Stage3dState._dressPlayer(n, widget.look);
-      n.localTransform = vm.Matrix4.identity()..rotateY(-0.45);
+      n.localTransform = vm.Matrix4.identity()..rotateY(-0.45 + const int.fromEnvironment('PREVIEW_YAW') * math.pi / 180);
       final Scene scene = Scene()
         ..add(_Stage3dState._box(widget.background, 40, 40, 0.1, 0, 0, 8))
         ..add(n);

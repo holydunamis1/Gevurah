@@ -8,7 +8,7 @@ import 'package:vector_math/vector_math.dart' as vm;
 
 import '../theme/tokens.dart';
 import 'boxing_game.dart';
-import 'components/boxer_art.dart' show BoxerLook;
+import 'components/boxer_art.dart' show BoxerArt, BoxerLook;
 import 'components/character.dart';
 import 'components/fighter.dart';
 import 'components/shadow.dart';
@@ -204,11 +204,106 @@ class _Stage3dState extends State<Stage3d> {
     });
   }
 
-  /// The player keeps his own skin; the gloves and trunks are the ones he wears.
-  /// (The model has no headband or emblem, so those two show only in 2D.)
+  /// The player keeps his own skin; the gloves and trunks are the ones he wears, and the
+  /// headband and emblem he has chosen are built from plain blocks and fixed to his head and hips.
   static void _dressPlayer(Node root, BoxerLook look) {
     _tint(root, null, look.trunks, look.glove);
     _keepOnly(root, const <String>{'v_eyes_player', 'v_mouth_smirk', 'v_hair_player'});
+    final Color? band = look.headband;
+    if (band != null) {
+      root.getChildByName('mixamorig:Head')?.add(_headband(band));
+    }
+    if (look.emblem.isNotEmpty) {
+      final Node? hips = root.getChildByName('mixamorig:Hips');
+      if (hips != null) {
+        // The camera sees one side of him or the other, so the badge sits on both hips.
+        hips.add(_badge(look.emblem, look.emblemColor, -1));
+        hips.add(_badge(look.emblem, look.emblemColor, 1));
+      }
+    }
+  }
+
+  /// One flat block of [c]: [w] x [h] x [d] metres at ([x], [y]), turned [rot] about its own depth axis.
+  static Node _part(Color c, double w, double h, double d, double x, double y, [double rot = 0]) {
+    final UnlitMaterial m = UnlitMaterial()..baseColorFactor = _v4(c);
+    return Node(
+      mesh: Mesh(CuboidGeometry(vm.Vector3(w, h, d)), m),
+      localTransform: vm.Matrix4.translation(vm.Vector3(x, y, 0))..rotateZ(rot),
+    );
+  }
+
+  /// Model parts sit in a rig that is in centimetres: this carries a child from model
+  /// metres into the bone's own space (the same shift the model's own hair carries).
+  static vm.Matrix4 _asBone(double x, double y, double z) => vm.Matrix4.translation(vm.Vector3(x, y, z))..scale(100.0);
+
+  /// A band round the forehead, just above the eyes, with a knot and two tails at the back.
+  static Node _headband(Color c) {
+    final Node holder = Node(localTransform: _asBone(-0.0096, -160.075, 0.3408));
+    const int segs = 16;
+    const double rx = 0.126;
+    const double rz = 0.172;
+    const double cy = 1.80;
+    for (int i = 0; i < segs; i++) {
+      final double a0 = 2 * math.pi * i / segs;
+      final double a1 = 2 * math.pi * (i + 1) / segs;
+      final double x0 = rx * math.sin(a0);
+      final double z0 = rz * math.cos(a0);
+      final double x1 = rx * math.sin(a1);
+      final double z1 = rz * math.cos(a1);
+      final double len = math.sqrt((x1 - x0) * (x1 - x0) + (z1 - z0) * (z1 - z0)) * 1.08;
+      final double yaw = math.atan2(x1 - x0, z1 - z0);
+      final UnlitMaterial m = UnlitMaterial()..baseColorFactor = _v4(c);
+      holder.add(Node(
+        mesh: Mesh(CuboidGeometry(vm.Vector3(0.014, 0.034, len)), m),
+        localTransform: vm.Matrix4.translation(vm.Vector3((x0 + x1) / 2, cy, (z0 + z1) / 2))..rotateY(yaw),
+      ));
+    }
+    final UnlitMaterial tm = UnlitMaterial()..baseColorFactor = _v4(BoxerArt.shade(c, 0.12));
+    for (final double dx in <double>[-0.018, 0.018]) {
+      holder.add(Node(
+        mesh: Mesh(CuboidGeometry(vm.Vector3(0.022, 0.1, 0.012)), tm),
+        localTransform: vm.Matrix4.translation(vm.Vector3(dx, cy - 0.05, -rz - 0.012))..rotateZ(dx < 0 ? 0.18 : -0.18),
+      ));
+    }
+    return holder;
+  }
+
+  /// A small badge on the outer side of the hip ([side] -1 or 1), drawn from blocks in the
+  /// same five shapes as the 2D emblems.
+  static Node _badge(String kind, Color c, int side) {
+    // Hips bone: its own frame is world-aligned at one hundredth scale, origin 0.998 m up.
+    final Node holder = Node(
+      localTransform: vm.Matrix4.translation(vm.Vector3(side * 20.8, 4.4, -1.0))
+        ..rotateY(side * math.pi / 2)
+        ..scale(100.0),
+    );
+    const double d = 0.012;
+    switch (kind) {
+      case 'cross':
+        holder
+          ..add(_part(c, 0.02, 0.09, d, 0, 0))
+          ..add(_part(c, 0.07, 0.02, d, 0, 0.012));
+      case 'star':
+        holder
+          ..add(_part(c, 0.06, 0.06, d, 0, 0))
+          ..add(_part(c, 0.06, 0.06, d, 0, 0, math.pi / 4));
+      case 'crown':
+        holder
+          ..add(_part(c, 0.085, 0.022, d, 0, -0.03))
+          ..add(_part(c, 0.018, 0.05, d, -0.032, -0.005))
+          ..add(_part(c, 0.018, 0.07, d, 0, 0.005))
+          ..add(_part(c, 0.018, 0.05, d, 0.032, -0.005));
+      case 'flame':
+        holder
+          ..add(_part(c, 0.05, 0.05, d, 0, 0, math.pi / 4))
+          ..add(_part(c, 0.03, 0.03, d, 0, 0.035, math.pi / 4));
+      case 'laurel':
+        for (int i = 0; i < 9; i++) {
+          final double a = math.pi * 0.7 + i * math.pi * 1.6 / 8;
+          holder.add(_part(c, 0.022, 0.022, d, 0.042 * math.cos(a), 0.042 * math.sin(a), a));
+        }
+    }
+    return holder;
   }
 
   static const double _modelHeight = 2.2;

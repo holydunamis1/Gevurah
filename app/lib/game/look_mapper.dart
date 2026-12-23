@@ -7,7 +7,14 @@ import 'components/fighter.dart';
 
 /// Turns the saved [Look] (cosmetic ids) into the colours the artist draws.
 abstract final class LookMapper {
+  /// Test builds only: wear this band / emblem whatever the saved look says.
+  static const String _testBand = String.fromEnvironment('TEST_BAND');
+  static const String _testEmblem = String.fromEnvironment('TEST_EMBLEM');
+
   static BoxerLook boxer(Look look, {bool gloveTrial = false}) {
+    if (_testBand.isNotEmpty || _testEmblem.isNotEmpty) {
+      look = look.copyWith(band: _testBand.isEmpty ? look.band : _testBand, emblem: _testEmblem.isEmpty ? look.emblem : _testEmblem);
+    }
     BoxerLook out = Fighter.standardLook;
     final CosmeticDef? glove = CosmeticCatalog.byId(gloveTrial ? CosmeticCatalog.trialGlove : look.glove);
     if (glove != null) {

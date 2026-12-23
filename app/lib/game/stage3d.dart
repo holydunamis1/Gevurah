@@ -8,7 +8,7 @@ import 'package:vector_math/vector_math.dart' as vm;
 
 import '../theme/tokens.dart';
 import 'boxing_game.dart';
-import 'components/boxer_art.dart' show BoxerArt, BoxerLook;
+import 'components/boxer_art.dart' show BoxerLook;
 import 'components/character.dart';
 import 'components/fighter.dart';
 import 'components/shadow.dart';

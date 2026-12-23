@@ -234,7 +234,7 @@ class _Stage3dState extends State<Stage3d> {
 
   /// Model parts sit in a rig that is in centimetres: this carries a child from model
   /// metres into the bone's own space (the same shift the model's own hair carries).
-  static vm.Matrix4 _asBone(double x, double y, double z) => vm.Matrix4.translation(vm.Vector3(x, y, z))..scale(100.0);
+  static vm.Matrix4 _asBone(double x, double y, double z) => vm.Matrix4.translation(vm.Vector3(x, y, z))..scaleByDouble(100.0, 100.0, 100.0, 1.0);
 
   /// A band round the forehead, just above the eyes, with a knot and two tails at the back.
   static Node _headband(Color c) {
@@ -275,7 +275,7 @@ class _Stage3dState extends State<Stage3d> {
     final Node holder = Node(
       localTransform: vm.Matrix4.translation(vm.Vector3(side * 20.8, 4.4, -1.0))
         ..rotateY(side * math.pi / 2)
-        ..scale(100.0),
+        ..scaleByDouble(100.0, 100.0, 100.0, 1.0),
     );
     const double d = 0.012;
     switch (kind) {

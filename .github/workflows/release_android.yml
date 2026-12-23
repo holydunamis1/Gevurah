@@ -1,13 +1,15 @@
 name: release_android
 
-# Manual. Builds the signed Android App Bundle (for Google Play) and a signed APK,
-# with production AdMob ids. Refuses to run without the signing secrets, the AdMob
-# values, or if the result is signed with a debug key. If the PLAY_SERVICE_ACCOUNT_JSON
-# secret exists it also uploads the bundle to the chosen Play track.
+# Manual. Builds the signed Android App Bundle (for Google Play) and a signed APK.
+# Refuses to run without the signing secrets or if the result is signed with a debug
+# key. AdMob: with the four variables set the build uses those production ids; with
+# none set it uses Google's sample ids (test ads), which is fine for store submission
+# until the app is live. If the PLAY_SERVICE_ACCOUNT_JSON secret exists it also
+# uploads the bundle to the chosen Play track.
 #
 # Repository secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
 #   ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD, optional PLAY_SERVICE_ACCOUNT_JSON.
-# Repository variables: ADMOB_ANDROID_APP_ID, ADMOB_ANDROID_BANNER,
+# Optional repository variables (all four or none): ADMOB_ANDROID_APP_ID, ADMOB_ANDROID_BANNER,
 #   ADMOB_ANDROID_INTERSTITIAL, ADMOB_ANDROID_REWARDED.
 
 on:
@@ -37,22 +39,13 @@ jobs:
           KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KA: ${{ secrets.ANDROID_KEY_ALIAS }}
           KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          APP: ${{ vars.ADMOB_ANDROID_APP_ID }}
-          B: ${{ vars.ADMOB_ANDROID_BANNER }}
-          I: ${{ vars.ADMOB_ANDROID_INTERSTITIAL }}
-          R: ${{ vars.ADMOB_ANDROID_REWARDED }}
         run: |
           missing=""
           [ -n "$KS" ]  || missing="$missing ANDROID_KEYSTORE_BASE64"
           [ -n "$KSP" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD"
           [ -n "$KA" ]  || missing="$missing ANDROID_KEY_ALIAS"
           [ -n "$KP" ]  || missing="$missing ANDROID_KEY_PASSWORD"
-          [ -n "$APP" ] || missing="$missing ADMOB_ANDROID_APP_ID"
-          [ -n "$B" ]   || missing="$missing ADMOB_ANDROID_BANNER"
-          [ -n "$I" ]   || missing="$missing ADMOB_ANDROID_INTERSTITIAL"
-          [ -n "$R" ]   || missing="$missing ADMOB_ANDROID_REWARDED"
           if [ -n "$missing" ]; then echo "::error::Missing:$missing"; exit 1; fi
-          case "$APP$B$I$R" in *3940256099942544*) echo "::error::A Google sample AdMob id is set; use the production ids"; exit 1;; esac
 
       - uses: actions/setup-java@v5
         with:
@@ -92,8 +85,14 @@ jobs:
           set -e
           flutter pub get --enforce-lockfile
           flutter gen-l10n
-          DEFS="--build-number=${{ github.run_number }} --dart-define=ADMOB_BANNER=$B --dart-define=ADMOB_INTERSTITIAL=$I --dart-define=ADMOB_REWARDED=$R"
-          export ORG_GRADLE_PROJECT_admobAppId="$APP"
+          DEFS="--build-number=${{ github.run_number }}"
+          if [ -n "$APP" ] && [ -n "$B" ] && [ -n "$I" ] && [ -n "$R" ]; then
+            echo "AdMob: production ids"
+            DEFS="$DEFS --dart-define=ADMOB_BANNER=$B --dart-define=ADMOB_INTERSTITIAL=$I --dart-define=ADMOB_REWARDED=$R"
+            export ORG_GRADLE_PROJECT_admobAppId="$APP"
+          else
+            echo "AdMob: Google sample ids (test ads)"
+          fi
           flutter build appbundle --release $DEFS
           flutter build apk --release $DEFS
 
@@ -102,7 +101,6 @@ jobs:
           set -e
           keytool -printcert -jarfile app/build/app/outputs/flutter-apk/app-release.apk | tee /tmp/cert.txt
           if grep -qi "Android Debug" /tmp/cert.txt; then echo "::error::Signed with a debug key"; exit 1; fi
-          unzip -p app/build/app/outputs/bundle/release/app-release.aab base/manifest/AndroidManifest.xml | strings | grep -q "ca-app-pub-3940256099942544" && { echo "::error::Sample AdMob app id in the bundle"; exit 1; } || true
 
       - uses: actions/upload-artifact@v4
         with:

@@ -92,7 +92,7 @@ class GevurahApp extends StatefulWidget {
   State<GevurahApp> createState() => _GevurahAppState();
 }
 
-class _GevurahAppState extends State<GevurahApp> {
+class _GevurahAppState extends State<GevurahApp> with WidgetsBindingObserver {
   final GlobalKey<NavigatorState> _navigator = GlobalKey<NavigatorState>();
   StreamSubscription<void>? _taps;
   String? _syncedLanguage;
@@ -107,8 +107,10 @@ class _GevurahAppState extends State<GevurahApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     unawaited(widget.setOrientations(FightScreen.menuOrientations));
     _stage.addListener(_music);
+    app.fightPaused.addListener(_music);
     app.settings.addListener(_music);
     _taps = widget.dailyTaps?.listen((_) => _openDaily());
     unawaited(_openDailyIfColdStart());
@@ -140,12 +142,31 @@ class _GevurahAppState extends State<GevurahApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    app.fightPaused.removeListener(_music);
     app.locale.removeListener(_syncReminder);
     _stage.removeListener(_music);
     app.settings.removeListener(_music);
     _stage.dispose();
     unawaited(_taps?.cancel());
     super.dispose();
+  }
+
+  bool _inBackground = false;
+
+  /// Leaving the app (home button, another app, screen off) silences the music and the voice;
+  /// coming back starts the music again if a fight is on.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final bool away = state != AppLifecycleState.resumed;
+    if (away == _inBackground) {
+      return;
+    }
+    _inBackground = away;
+    if (away) {
+      unawaited(app.speech?.stop() ?? Future<void>.value());
+    }
+    _music();
   }
 
   bool _musicPlaying = false;
@@ -158,7 +179,7 @@ class _GevurahAppState extends State<GevurahApp> {
       return;
     }
     final SettingsModel s = app.settings.settings;
-    final bool want = _stage.value == _Stage.fight && s.soundOn && s.musicOn;
+    final bool want = _stage.value == _Stage.fight && s.soundOn && s.musicOn && !app.fightPaused.value && !_inBackground;
     if (want == _musicPlaying) {
       return;
     }

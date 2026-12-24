@@ -129,13 +129,22 @@ class FlameAudioDriver implements AudioDriver {
     }
   }
 
+  /// Starting the music takes a moment (the file loads first). A stop that arrives in that
+  /// moment must win, or the music starts afterwards and plays on with no way to stop it.
+  int _loopToken = 0;
+
   @override
   Future<void> startLoop(String path, double volume) async {
+    final int token = ++_loopToken;
     await FlameAudio.bgm.play(path, volume: volume);
+    if (token != _loopToken) {
+      await FlameAudio.bgm.stop();
+    }
   }
 
   @override
   Future<void> stopLoop() async {
+    _loopToken++;
     await FlameAudio.bgm.stop();
   }
 }

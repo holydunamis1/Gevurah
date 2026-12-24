@@ -480,6 +480,8 @@ class _FightScreenState extends State<FightScreen> {
     }
     _sheetOpen = true;
     c.pause();
+    _app?.fightPaused.value = true;
+    unawaited(_app?.speech?.stop() ?? Future<void>.value());
     final bool leave = await showAppBottomSheet<bool>(
           context,
           barrierLabel: l.fightResume,
@@ -491,6 +493,7 @@ class _FightScreenState extends State<FightScreen> {
       return;
     }
     if (!leave) {
+      _app?.fightPaused.value = false;
       c.resume();
       return;
     }
@@ -512,6 +515,7 @@ class _FightScreenState extends State<FightScreen> {
       AppScope.of(context).fight.abandon();
       widget.onLeave();
     } else {
+      _app?.fightPaused.value = false;
       c.resume();
     }
   }
@@ -743,6 +747,7 @@ class _FightScreenState extends State<FightScreen> {
     _captionTimer?.cancel();
     _caption.dispose();
     unawaited(_app?.speech?.stop() ?? Future<void>.value());
+    _app?.fightPaused.value = false;
     final AppProviders? appRef = _app;
     if (appRef != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => appRef.immersive.value = false);

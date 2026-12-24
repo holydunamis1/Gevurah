@@ -142,6 +142,9 @@ class AppProviders {
   /// has the whole screen and nothing in the header can be tapped mid-bout.
   final ValueNotifier<bool> immersive = ValueNotifier<bool>(false);
 
+  /// True while the player has the fight paused: the music and the commentary voice stay quiet.
+  final ValueNotifier<bool> fightPaused = ValueNotifier<bool>(false);
+
   Future<void> startUp() async {
     await startUpFirstScreen();
     await startUpBackground();

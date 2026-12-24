@@ -8,6 +8,12 @@ enum CommentaryMoment {
   combo,
   superPunch,
   hurt,
+  weightThree,
+  weightHalf,
+  weightQuarter,
+  uppercutLanded,
+  blocked,
+  lastSeconds,
   foeDown,
   playerDown,
   getUp,
@@ -56,12 +62,18 @@ class CommentaryEngine {
       case CommentaryMoment.superPunch:
       case CommentaryMoment.getUp:
       case CommentaryMoment.roundEnd:
+      case CommentaryMoment.weightQuarter:
+      case CommentaryMoment.uppercutLanded:
+      case CommentaryMoment.lastSeconds:
         return 2;
       case CommentaryMoment.roundStart:
       case CommentaryMoment.windUp:
       case CommentaryMoment.perfectBlock:
       case CommentaryMoment.combo:
       case CommentaryMoment.hurt:
+      case CommentaryMoment.weightThree:
+      case CommentaryMoment.weightHalf:
+      case CommentaryMoment.blocked:
         return 1;
     }
   }

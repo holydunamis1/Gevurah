@@ -346,6 +346,8 @@ class _FightScreenState extends State<FightScreen> {
     _controller = c;
     if (widget.lesson != null) {
       app.fight.addListener(_checkLesson);
+    } else {
+      app.fight.addListener(_watchBout);
     }
     final FightView? first = app.fight.value;
     // Boosts the player already holds can be switched on before the bell; the bell waits for the
@@ -372,6 +374,31 @@ class _FightScreenState extends State<FightScreen> {
   }
 
   /// Ends the lesson the moment its goal is met.
+  int _weightLevel = 0;
+  int _tenSecondsRound = 0;
+
+  /// Calls the bout's milestones: the opponent's Weight passing three quarters, half and a quarter,
+  /// and the last ten seconds of a round (counted as the round clock on screen counts them).
+  void _watchBout() {
+    final FightView? v = _app?.fight.value;
+    if (v == null || widget.lesson != null || v.state.end != null) {
+      return;
+    }
+    final double left = v.state.startingWeight <= 0 ? 1 : v.state.weight / v.state.startingWeight;
+    final int level = left <= 0.25 ? 3 : (left <= 0.5 ? 2 : (left <= 0.75 ? 1 : 0));
+    if (level > _weightLevel) {
+      _weightLevel = level;
+      _call(const <CommentaryMoment>[CommentaryMoment.weightThree, CommentaryMoment.weightHalf, CommentaryMoment.weightQuarter][level - 1]);
+    }
+    final int done = v.history.where((ExchangeRecord r) => r.round == v.state.round).length;
+    final int total = v.state.exchangesPerRound;
+    final double secondsLeft = GameTuning.roundSeconds * (total - done.clamp(0, total)) / total;
+    if (secondsLeft <= 10 && secondsLeft > 0 && _tenSecondsRound != v.state.round) {
+      _tenSecondsRound = v.state.round;
+      _call(CommentaryMoment.lastSeconds);
+    }
+  }
+
   void _checkLesson() {
     final LessonRun? run = widget.lesson;
     final FightView? v = _lessonView;
@@ -444,6 +471,8 @@ class _FightScreenState extends State<FightScreen> {
       case ResponseRegistered(:final Quality quality):
         if (quality == Quality.perfect) {
           _call(CommentaryMoment.perfectBlock);
+        } else if (quality == Quality.good) {
+          _call(CommentaryMoment.blocked);
         }
         _blockLearned = true;
         _setHint(FightHintKind.none);
@@ -461,6 +490,7 @@ class _FightScreenState extends State<FightScreen> {
           _call(CommentaryMoment.hurt);
         }
       case PlayerUppercut():
+        _call(CommentaryMoment.uppercutLanded);
         setState(() => _uppercuts = _controller?.uppercutsThrown ?? _uppercuts + 1);
         _checkLesson();
       case PowerPunched():
@@ -753,6 +783,7 @@ class _FightScreenState extends State<FightScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) => appRef.immersive.value = false);
     }
     _app?.fight.removeListener(_checkLesson);
+    _app?.fight.removeListener(_watchBout);
     unawaited(_sub?.cancel());
     unawaited(_controller?.dispose());
     unawaited(widget.setOrientations(FightScreen.menuOrientations));

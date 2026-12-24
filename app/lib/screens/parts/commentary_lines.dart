@@ -20,6 +20,18 @@ String commentaryText(AppLocalizations l, CommentaryLine line) {
         return line.variant == 0 ? l.commentarySuperPunch0 : l.commentarySuperPunch1;
       case CommentaryMoment.hurt:
         return line.variant == 0 ? l.commentaryHurt0 : l.commentaryHurt1;
+      case CommentaryMoment.weightThree:
+        return line.variant == 0 ? l.commentaryWeightThree0 : l.commentaryWeightThree1;
+      case CommentaryMoment.weightHalf:
+        return line.variant == 0 ? l.commentaryWeightHalf0 : l.commentaryWeightHalf1;
+      case CommentaryMoment.weightQuarter:
+        return line.variant == 0 ? l.commentaryWeightQuarter0 : l.commentaryWeightQuarter1;
+      case CommentaryMoment.uppercutLanded:
+        return line.variant == 0 ? l.commentaryUppercutLanded0 : l.commentaryUppercutLanded1;
+      case CommentaryMoment.blocked:
+        return line.variant == 0 ? l.commentaryBlocked0 : l.commentaryBlocked1;
+      case CommentaryMoment.lastSeconds:
+        return line.variant == 0 ? l.commentaryLastSeconds0 : l.commentaryLastSeconds1;
       case CommentaryMoment.foeDown:
         return line.variant == 0 ? l.commentaryFoeDown0 : l.commentaryFoeDown1;
       case CommentaryMoment.playerDown:

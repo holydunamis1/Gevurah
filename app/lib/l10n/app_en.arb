@@ -1985,6 +1985,54 @@
   "@commentarySuperPunch1": {
     "description": "Spoken commentary line"
   },
+  "commentaryWeightThree0": "He is feeling that!",
+  "@commentaryWeightThree0": {
+    "description": "Commentary line (1 of 2): The opponent is down to three quarters of his Weight"
+  },
+  "commentaryWeightThree1": "You are getting through!",
+  "@commentaryWeightThree1": {
+    "description": "Commentary line (2 of 2): The opponent is down to three quarters of his Weight"
+  },
+  "commentaryWeightHalf0": "Halfway there!",
+  "@commentaryWeightHalf0": {
+    "description": "Commentary line (1 of 2): The opponent is down to half his Weight"
+  },
+  "commentaryWeightHalf1": "He is slowing down!",
+  "@commentaryWeightHalf1": {
+    "description": "Commentary line (2 of 2): The opponent is down to half his Weight"
+  },
+  "commentaryWeightQuarter0": "He is hurting! Finish it!",
+  "@commentaryWeightQuarter0": {
+    "description": "Commentary line (1 of 2): The opponent is down to a quarter of his Weight"
+  },
+  "commentaryWeightQuarter1": "One more push!",
+  "@commentaryWeightQuarter1": {
+    "description": "Commentary line (2 of 2): The opponent is down to a quarter of his Weight"
+  },
+  "commentaryUppercutLanded0": "What an uppercut!",
+  "@commentaryUppercutLanded0": {
+    "description": "Commentary line (1 of 2): The player lands an uppercut"
+  },
+  "commentaryUppercutLanded1": "Straight through his guard!",
+  "@commentaryUppercutLanded1": {
+    "description": "Commentary line (2 of 2): The player lands an uppercut"
+  },
+  "commentaryBlocked0": "Nice guard!",
+  "@commentaryBlocked0": {
+    "description": "Commentary line (1 of 2): The player blocks a strike"
+  },
+  "commentaryBlocked1": "He could not get through!",
+  "@commentaryBlocked1": {
+    "description": "Commentary line (2 of 2): The player blocks a strike"
+  },
+  "commentaryLastSeconds0": "Ten seconds left!",
+  "@commentaryLastSeconds0": {
+    "description": "Commentary line (1 of 2): Ten seconds left in the round"
+  },
+  "commentaryLastSeconds1": "Last ten seconds, keep going!",
+  "@commentaryLastSeconds1": {
+    "description": "Commentary line (2 of 2): Ten seconds left in the round"
+  },
   "commentaryHurt0": "Stay on your feet!",
   "@commentaryHurt0": {
     "description": "Spoken commentary line"

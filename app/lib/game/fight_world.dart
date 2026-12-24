@@ -31,8 +31,7 @@ class FightWorld extends PositionComponent {
   final bool reduceMotion;
 
   /// A 3D view draws the ring and both boxers; this world keeps the effects.
-  /// It turns false if the 3D scene cannot be shown ([showTwoD]).
-  bool render3d;
+  final bool render3d;
   final Ring ring;
   final Fighter fighter;
   final Shadow shadow;
@@ -116,21 +115,6 @@ class FightWorld extends PositionComponent {
     fighter.hidden = render3d;
     shadow.hidden = render3d;
     await addAll(<Component>[if (!render3d) ring, shadow, fighter, _HurtFlash(this), _WhiteFlash(this)]);
-    _layout();
-  }
-
-  /// The 3D scene could not be shown: draw the ring and both boxers here instead.
-  void showTwoD() {
-    if (!render3d) {
-      return;
-    }
-    render3d = false;
-    fighter.hidden = false;
-    shadow.hidden = false;
-    if (!ring.isMounted) {
-      ring.priority = -10;
-      add(ring);
-    }
     _layout();
   }
 

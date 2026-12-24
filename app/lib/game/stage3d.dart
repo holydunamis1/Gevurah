@@ -137,7 +137,6 @@ class _Stage3dState extends State<Stage3d> {
       });
     } catch (e, st) {
       debugPrint('STAGE3D_ERROR $e\n$st');
-      widget.game.fallBackTo2d();
       if (mounted) {
         setState(() => _error = '$e\n$st');
       }
@@ -623,13 +622,10 @@ class _FaceGalleryState extends State<_FaceGallery> {
 /// The boxer of the profile screen: the fight's own 3D model, standing in his
 /// guard, wearing the gloves and trunks he has chosen.
 class BoxerPreview3d extends StatefulWidget {
-  const BoxerPreview3d({super.key, required this.look, required this.background, required this.fallback});
+  const BoxerPreview3d({super.key, required this.look, required this.background});
 
   final BoxerLook look;
   final Color background;
-
-  /// Shown instead when the 3D scene cannot be loaded.
-  final Widget fallback;
 
   @override
   State<BoxerPreview3d> createState() => _BoxerPreview3dState();
@@ -639,7 +635,6 @@ class _BoxerPreview3dState extends State<BoxerPreview3d> {
   Scene? _scene;
   _Actor? _actor;
   int _token = 0;
-  bool _failed = false;
 
   @override
   void initState() {
@@ -673,17 +668,11 @@ class _BoxerPreview3dState extends State<BoxerPreview3d> {
       }
     } catch (e, st) {
       debugPrint('BoxerPreview3d $e\n$st');
-      if (mounted && token == _token) {
-        setState(() => _failed = true);
-      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_failed) {
-      return widget.fallback;
-    }
     final Scene? scene = _scene;
     if (scene == null || _actor == null) {
       return ColoredBox(color: widget.background);

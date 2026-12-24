@@ -44,8 +44,21 @@ class BoxingGame extends FlameGame {
     await add(fightWorld);
   }
 
+  /// A phone that draws the 3D fight too slowly (frames over a tenth of a second, many in a
+  /// row) switches to the light 2D fight instead of freezing the app. Normal hitches
+  /// (a shader compiling, the first frames) are shorter runs and are ignored.
+  static const double slowFrameSeconds = 0.1;
+  static const int slowFramesToFallBack = 12;
+  int _slowFrames = 0;
+
   @override
   void update(double dt) {
+    if (render3d) {
+      _slowFrames = dt > slowFrameSeconds ? _slowFrames + 1 : 0;
+      if (_slowFrames >= slowFramesToFallBack) {
+        fallBackTo2d();
+      }
+    }
     controller.tick();
     super.update(dt);
   }

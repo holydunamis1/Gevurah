@@ -185,7 +185,7 @@ class _GevurahAppState extends State<GevurahApp> with WidgetsBindingObserver {
     }
     _musicPlaying = want;
     if (want) {
-      unawaited(a.startLoop(GameTuning.soundMusic, volume: 0.35));
+      unawaited(a.startLoop(GameTuning.soundMusic, volume: 0.22));
     } else {
       unawaited(a.stopLoop());
     }

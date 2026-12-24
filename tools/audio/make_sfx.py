@@ -105,6 +105,15 @@ def thump(rng, f0=110, f1=48, ms=240, bright=2600, slap=0.8, boom=1.0):
     return mix(body, sl, click)
 
 
+def crack(rng, ms=90, lo=900, hi=4500, pop=300, g=1.0):
+    """The mid-range 'smack' of a glove landing. Phone speakers play almost nothing below 150 Hz,
+    so the contact has to live at 300 Hz to 4 kHz to be heard at all."""
+    n = int(RATE * ms / 1000)
+    snap = bandpass(noise(rng, ms), lo, hi) * env(n, 0.3, 14)
+    body = sine(pop, ms, pop * 0.6) * env(n, 0.5, 9)
+    return g * mix(snap * 1.3, body * 0.8)
+
+
 def whoosh(rng, ms=160, lo=500, hi=3200, peak=0.45):
     n = int(RATE * ms / 1000)
     x = bandpass(noise(rng, ms), lo, hi)
@@ -198,13 +207,13 @@ def build(rng):
     s["tell_heavy"] = mix(drum(rng, 95, 42, 400, 4.5, 0.3, 700) * 1.0, whoosh(rng, 380, 200, 1800, 1.8) * 0.8)
     s["tell_flurry"] = np.concatenate([mix(tick(rng, 1100 + 120 * k, 70, 7) * 0.9, np.zeros(int(RATE * 0.1))) for k in range(3)])
     # your punches
-    s["punch"] = mix(whoosh(rng, 120, 800, 3600, 1.2) * 0.7, later(thump(rng, 150, 70, 110, 1800, 0.6, 0.7), 45))
+    s["punch"] = mix(whoosh(rng, 120, 800, 3600, 1.2) * 0.7, later(mix(thump(rng, 150, 70, 110, 1800, 0.6, 0.5), crack(rng, 70, 1000, 4200, 320, 0.9)), 45))
     for i, (f0, bright) in enumerate(((115, 2600), (135, 3000), (100, 2200))):
         name = "hit" if i == 0 else f"hit{i + 1}"
-        s[name] = thump(rng, f0, 50, 230, bright, 0.9, 1.0)
-    s["hit_taken"] = mix(thump(rng, 90, 36, 380, 1800, 0.9, 1.4), sine(60, 420, 30) * env(int(RATE * 0.42), 2, 5) * 0.8)
+        s[name] = mix(thump(rng, f0, 50, 230, bright, 0.9, 0.25), crack(rng, 110, 800 + 100 * i, 4600, 260 + 40 * i, 2.4))
+    s["hit_taken"] = mix(crack(rng, 150, 600, 4000, 220, 2.6), thump(rng, 90, 36, 380, 1800, 0.9, 0.35), sine(60, 420, 30) * env(int(RATE * 0.42), 2, 5) * 0.25)
     s["grunt"] = mix(breath(rng, 260, 350, 1500) * 0.8, drum(rng, 110, 70, 200, 8, 0.1) * 0.5)
-    s["guard"] = mix(thump(rng, 200, 120, 130, 1500, 0.5, 0.7), later(bandpass(noise(rng, 60), 900, 2600) * env(int(RATE * 0.06), 0.2, 14) * 0.5, 4))
+    s["guard"] = mix(crack(rng, 80, 1200, 5000, 420, 0.9), thump(rng, 200, 120, 130, 1500, 0.5, 0.5), later(bandpass(noise(rng, 60), 900, 2600) * env(int(RATE * 0.06), 0.2, 14) * 0.5, 4))
     s["guard_up"] = mix(bandpass(noise(rng, 170), 1500, 4200) * env(int(RATE * 0.17), 10, 6) * 0.8, drum(rng, 240, 150, 120, 10, 0.2) * 0.5)
     s["slip"] = whoosh(rng, 220, 300, 2200, 0.9) * 0.8
     # a clean block: a soft double tap and a short glassy ring
@@ -268,36 +277,45 @@ def music(rng):
         if end > o:
             out[o:end] += x[: end - o]
 
-    def skin(f0, f1, ms, g):
-        n = int(r * ms / 1000)
-        body = np.sin(2 * np.pi * np.cumsum(np.linspace(f0, f1, n)) / r) * np.exp(-7 * np.arange(n) / n)
-        slap = lowpass(rng.uniform(-1, 1, n), 2200, 2, r) * np.exp(-18 * np.arange(n) / n) * 0.7
-        return g * (body + slap)
+    def kick(g):
+        n = int(r * 0.22)
+        body = np.sin(2 * np.pi * np.cumsum(np.linspace(190, 70, n)) / r) * np.exp(-9 * np.arange(n) / n)
+        click = lowpass(rng.uniform(-1, 1, n), 3000, 2, r) * np.exp(-60 * np.arange(n) / n) * 0.5
+        return g * (body + click)
 
-    def shaker(g):
-        n = int(r * 0.07)
-        return g * bandpass(rng.uniform(-1, 1, n), 5000, 9000, 2, r) * np.exp(-14 * np.arange(n) / n)
+    def snare(g):
+        n = int(r * 0.2)
+        body = np.sin(2 * np.pi * 210 * np.arange(n) / r) * np.exp(-16 * np.arange(n) / n)
+        crack = bandpass(rng.uniform(-1, 1, n), 1400, 5200, 2, r) * np.exp(-11 * np.arange(n) / n)
+        return g * (0.5 * body + 0.9 * crack)
 
-    def sub(f, beats):
+    def hat(g):
+        n = int(r * 0.05)
+        return g * bandpass(rng.uniform(-1, 1, n), 5500, 10000, 2, r) * np.exp(-18 * np.arange(n) / n)
+
+    def bass(f, beats, g):
         n = int(r * beat * beats)
         t = np.arange(n) / r
-        shape = np.minimum(1.0, np.arange(n) / (r * 0.05)) * np.minimum(1.0, (n - np.arange(n)) / (r * 0.12))
-        return 0.12 * (np.sin(2 * np.pi * 2 * f * t) + 0.6 * np.sin(2 * np.pi * 3 * f * t) + 0.3 * np.sin(2 * np.pi * 4 * f * t)) * shape
+        x = (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * 2 * f * t) + 0.25 * np.sin(2 * np.pi * 3 * f * t)) * np.exp(-5 * t / (beat * beats))
+        return g * x * np.minimum(1.0, np.arange(n) / (r * 0.008))
 
-    chords = [(220.0, 261.6, 329.6), (174.6, 220.0, 261.6), (196.0, 246.9, 293.7), (220.0, 261.6, 329.6)]  # Am F G Am, an octave up so phone speakers carry it
-    roots = [55.0, 43.65, 49.0, 55.0]
+    chords = [(220.0, 261.6, 329.6), (174.6, 220.0, 261.6), (196.0, 246.9, 293.7), (220.0, 261.6, 329.6)]  # Am F G Am
+    roots = [110.0, 87.3, 98.0, 110.0]  # bass sits at 90-110 Hz plus its overtones, so a phone speaker still plays it
     for bar in range(bars):
         b0 = bar * 4
         ci = bar % 4
-        put(b0, skin(260, 110, 260, 1.0))  # the low drum on one
-        put(b0 + 2.5, skin(260, 120, 240, 0.7))
-        put(b0 + 3.0, skin(300, 150, 200, 0.55))  # a higher skin on four
+        put(b0, kick(1.0))  # a plain backbeat: kick on 1 and 3, snare on 2 and 4
+        put(b0 + 2, kick(0.9))
         if bar % 2 == 1:
-            put(b0 + 3.5, skin(260, 130, 200, 0.4))
+            put(b0 + 3.5, kick(0.6))
+        put(b0 + 1, snare(0.9))
+        put(b0 + 3, snare(1.0))
         for e in range(8):
-            put(b0 + e * 0.5, shaker(0.5 if e % 2 else 0.8))
-        put(b0, sub(roots[ci], 4))
-        put(b0, pad_chord_music(chords[ci], beat * 4, r))
+            put(b0 + e * 0.5, hat(0.45 if e % 2 else 0.7))
+        put(b0, bass(roots[ci], 1.5, 0.5))
+        put(b0 + 2, bass(roots[ci], 1.0, 0.4))
+        put(b0 + 3, bass(roots[ci] * 1.5, 0.75, 0.3))
+        put(b0, pad_chord_music(chords[ci], beat * 4, r) * 0.45)
     out = out[:total]
     out = lowpass(out, 6000, 2, r)
     return np.tanh(out * 1.15)

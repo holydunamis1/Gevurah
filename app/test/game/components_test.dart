@@ -368,6 +368,24 @@ void main() {
       expect(t.takeException(), isNull);
     });
 
+    testWidgets('a long run of slow frames drops the 3D fight to 2D; a short one does not', (WidgetTester t) async {
+      final ct.Rig r = ct.Rig(skill: ct.Skill.never);
+      final BoxingGame game = BoxingGame(controller: r.controller, palette: pal, struggleId: StruggleCatalog.career.first.id, render3d: true);
+      await t.pumpWidget(themed(Align(alignment: Alignment.topLeft, child: SizedBox(width: 360, height: 640, child: GameWidget<BoxingGame>(game: game)))));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 16));
+      for (int i = 0; i < BoxingGame.slowFramesToFallBack - 1; i++) {
+        game.update(0.2);
+      }
+      game.update(0.016);
+      for (int i = 0; i < BoxingGame.slowFramesToFallBack - 1; i++) {
+        game.update(0.2);
+      }
+      expect(game.render3d, isTrue);
+      game.update(0.2);
+      expect(game.render3d, isFalse);
+    });
+
     testWidgets('the world reacts to a full bout: poses, effects and the defeat', (WidgetTester t) async {
       final ct.Rig r = ct.Rig();
       final BoxingGame game = BoxingGame(controller: r.controller, palette: pal, struggleId: StruggleCatalog.career.first.id);

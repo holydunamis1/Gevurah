@@ -80,7 +80,7 @@ class FlameAudioDriver implements AudioDriver {
   Future<void> _loadOne(String path) async {
     try {
       if (path.contains('music')) {
-        await FlameAudio.audioCache.load(path).timeout(_loadTimeout);
+        await _prepareMusic(path);
       } else {
         final AudioContext context = AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build();
         final List<AudioPlayer> players = <AudioPlayer>[];
@@ -129,23 +129,51 @@ class FlameAudioDriver implements AudioDriver {
     }
   }
 
-  /// Starting the music takes a moment (the file loads first). A stop that arrives in that
-  /// moment must win, or the music starts afterwards and plays on with no way to stop it.
+  /// The music is one player, prepared ahead of the fight (loaded, set to loop) and then only
+  /// resumed and paused, so it starts at once and a stop is a plain pause. (The background-music
+  /// helper loaded the file at the first start, a few seconds into the bout.)
+  AudioPlayer? _music;
+  String? _musicPath;
+  Future<void>? _musicReady;
+
+  Future<void> _prepareMusic(String path) {
+    return _musicReady ??= () async {
+      try {
+        final AudioPlayer player = AudioPlayer()..audioCache = FlameAudio.audioCache;
+        await player.setReleaseMode(ReleaseMode.loop).timeout(_loadTimeout);
+        await player.setSource(AssetSource(path)).timeout(_loadTimeout);
+        _music = player;
+        _musicPath = path;
+      } on Object {
+        _musicReady = null;
+        rethrow;
+      }
+    }();
+  }
+
+  /// A stop that arrives while the music is still being prepared must win.
   int _loopToken = 0;
 
   @override
   Future<void> startLoop(String path, double volume) async {
     final int token = ++_loopToken;
-    await FlameAudio.bgm.play(path, volume: volume);
+    await _prepareMusic(path);
+    final AudioPlayer? player = _music;
+    if (player == null || _musicPath != path || token != _loopToken) {
+      return;
+    }
+    await player.setVolume(volume);
+    await player.seek(Duration.zero);
+    await player.resume();
     if (token != _loopToken) {
-      await FlameAudio.bgm.stop();
+      await player.pause();
     }
   }
 
   @override
   Future<void> stopLoop() async {
     _loopToken++;
-    await FlameAudio.bgm.stop();
+    await _music?.pause();
   }
 }
 

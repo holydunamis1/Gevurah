@@ -202,18 +202,20 @@ def pad_chord(freqs, ms, vol=1.0, cutoff=1100, rate=RATE):
 
 def build(rng):
     s = {}
+    # the glove smacks draw from their own stream, so the music (built from `rng` last) stays exactly as it was
+    crng = np.random.default_rng(SEED + 99)
     # opponent tells (they must be easy to read as warnings): a rising whoosh and a drum, no beeps
     s["tell"] = mix(whoosh(rng, 170, 700, 3800, 1.6) * 0.8, drum(rng, 190, 120, 170, 9, 0.2) * 0.7)
     s["tell_heavy"] = mix(drum(rng, 95, 42, 400, 4.5, 0.3, 700) * 1.0, whoosh(rng, 380, 200, 1800, 1.8) * 0.8)
     s["tell_flurry"] = np.concatenate([mix(tick(rng, 1100 + 120 * k, 70, 7) * 0.9, np.zeros(int(RATE * 0.1))) for k in range(3)])
     # your punches
-    s["punch"] = mix(whoosh(rng, 120, 800, 3600, 1.2) * 0.7, later(mix(thump(rng, 150, 70, 110, 1800, 0.6, 0.5), crack(rng, 70, 1000, 4200, 320, 0.9)), 45))
+    s["punch"] = mix(whoosh(rng, 120, 800, 3600, 1.2) * 0.7, later(mix(thump(rng, 150, 70, 110, 1800, 0.6, 0.5), crack(crng, 70, 1000, 4200, 320, 0.9)), 45))
     for i, (f0, bright) in enumerate(((115, 2600), (135, 3000), (100, 2200))):
         name = "hit" if i == 0 else f"hit{i + 1}"
-        s[name] = mix(thump(rng, f0, 50, 230, bright, 0.9, 0.25), crack(rng, 110, 800 + 100 * i, 4600, 260 + 40 * i, 2.4))
-    s["hit_taken"] = mix(crack(rng, 150, 600, 4000, 220, 2.6), thump(rng, 90, 36, 380, 1800, 0.9, 0.35), sine(60, 420, 30) * env(int(RATE * 0.42), 2, 5) * 0.25)
+        s[name] = mix(thump(rng, f0, 50, 230, bright, 0.9, 0.25), crack(crng, 110, 800 + 100 * i, 4600, 260 + 40 * i, 2.4))
+    s["hit_taken"] = mix(crack(crng, 150, 600, 4000, 220, 2.6), thump(rng, 90, 36, 380, 1800, 0.9, 0.35), sine(60, 420, 30) * env(int(RATE * 0.42), 2, 5) * 0.25)
     s["grunt"] = mix(breath(rng, 260, 350, 1500) * 0.8, drum(rng, 110, 70, 200, 8, 0.1) * 0.5)
-    s["guard"] = mix(crack(rng, 80, 1200, 5000, 420, 0.9), thump(rng, 200, 120, 130, 1500, 0.5, 0.5), later(bandpass(noise(rng, 60), 900, 2600) * env(int(RATE * 0.06), 0.2, 14) * 0.5, 4))
+    s["guard"] = mix(crack(crng, 80, 1200, 5000, 420, 0.9), thump(rng, 200, 120, 130, 1500, 0.5, 0.5), later(bandpass(noise(rng, 60), 900, 2600) * env(int(RATE * 0.06), 0.2, 14) * 0.5, 4))
     s["guard_up"] = mix(bandpass(noise(rng, 170), 1500, 4200) * env(int(RATE * 0.17), 10, 6) * 0.8, drum(rng, 240, 150, 120, 10, 0.2) * 0.5)
     s["slip"] = whoosh(rng, 220, 300, 2200, 0.9) * 0.8
     # a clean block: a soft double tap and a short glassy ring
@@ -261,10 +263,11 @@ def build(rng):
 
 # ---------------------------------------------------------------- music
 def music(rng):
-    """A driving 8-bar loop at 104 BPM in A minor: kick, snare, hat, riff bass
-    and a plucked lead. Mono, 22.05 kHz to stay small."""
+    """A tense, steady 8-bar loop at 100 BPM in A minor: soft skin drums, a shaker, a low
+    sub note and a slow warm pad. No melody and no pitched lead, so it never 'sings' over the fight.
+    Mono, 22.05 kHz to stay small. Every bar starts and ends silent in the pad, so it loops cleanly."""
     r = MUSIC_RATE
-    bpm = 104
+    bpm = 100
     beat = 60.0 / bpm
     bars = 8
     total = int(r * beat * 4 * bars)
@@ -273,52 +276,53 @@ def music(rng):
     def put(start_beat, x):
         o = int(r * beat * start_beat)
         end = min(len(out), o + len(x))
-        out[o:end] += x[: end - o]
+        if end > o:
+            out[o:end] += x[: end - o]
 
-    def kick():
-        n = int(r * 0.22)
-        return 0.9 * np.sin(2 * np.pi * np.cumsum(np.linspace(150, 48, n)) / r) * np.exp(-9 * np.arange(n) / n)
+    def skin(f0, f1, ms, g):
+        n = int(r * ms / 1000)
+        body = np.sin(2 * np.pi * np.cumsum(np.linspace(f0, f1, n)) / r) * np.exp(-7 * np.arange(n) / n)
+        slap = lowpass(rng.uniform(-1, 1, n), 2200, 2, r) * np.exp(-18 * np.arange(n) / n) * 0.7
+        return g * (body + slap)
 
-    def snare(g):
-        n = int(r * 0.2)
-        nz = highpass(rng.uniform(-1, 1, n), 1500, 2, r) * np.exp(-12 * np.arange(n) / n)
-        tone = np.sin(2 * np.pi * 190 * np.arange(n) / r) * np.exp(-16 * np.arange(n) / n)
-        return g * (0.6 * nz + 0.35 * tone)
+    def shaker(g):
+        n = int(r * 0.07)
+        return g * bandpass(rng.uniform(-1, 1, n), 5000, 9000, 2, r) * np.exp(-14 * np.arange(n) / n)
 
-    def hat(g, open_=False):
-        n = int(r * (0.12 if open_ else 0.04))
-        return g * highpass(rng.uniform(-1, 1, n), 6000, 2, r) * np.exp(-(8 if open_ else 22) * np.arange(n) / n)
+    def sub(f, beats):
+        n = int(r * beat * beats)
+        t = np.arange(n) / r
+        shape = np.minimum(1.0, np.arange(n) / (r * 0.05)) * np.minimum(1.0, (n - np.arange(n)) / (r * 0.12))
+        return 0.12 * (np.sin(2 * np.pi * 2 * f * t) + 0.6 * np.sin(2 * np.pi * 3 * f * t) + 0.3 * np.sin(2 * np.pi * 4 * f * t)) * shape
 
-    def bass(f, ms):
-        x = pluck(f, ms, 0.55, r, 700)
-        return x
-
-    root = {0: 55.0, 1: 55.0, 2: 43.65, 3: 49.0}  # A1 A1 F1 G1
-    riff = [0, 0, 7, 0, 10, 0, 7, 5]  # semitone offsets, eighth notes
-    lead_notes = [
-        (0.0, 440.0), (1.5, 523.25), (2.0, 659.25), (3.0, 587.33),
-    ]
+    chords = [(220.0, 261.6, 329.6), (174.6, 220.0, 261.6), (196.0, 246.9, 293.7), (220.0, 261.6, 329.6)]  # Am F G Am, an octave up so phone speakers carry it
+    roots = [55.0, 43.65, 49.0, 55.0]
     for bar in range(bars):
         b0 = bar * 4
-        base = root[bar % 4]
-        for k in range(4):
-            if k in (0, 2) or (bar % 2 == 1 and k == 3):
-                put(b0 + k, kick())
-            if k in (1, 3):
-                put(b0 + k, snare(1.0))
+        ci = bar % 4
+        put(b0, skin(260, 110, 260, 1.0))  # the low drum on one
+        put(b0 + 2.5, skin(260, 120, 240, 0.7))
+        put(b0 + 3.0, skin(300, 150, 200, 0.55))  # a higher skin on four
+        if bar % 2 == 1:
+            put(b0 + 3.5, skin(260, 130, 200, 0.4))
         for e in range(8):
-            put(b0 + e * 0.5, hat(0.35 if e % 2 else 0.5))
-        put(b0 + 3.5, hat(0.5, True))
-        for e in range(8):
-            put(b0 + e * 0.5, bass(base * 2 ** (riff[e] / 12), 260))
-        # a pentatonic lead line on the last four bars
-        if bar >= 4:
-            for ofs, f in lead_notes:
-                put(b0 + ofs, pluck(f * (1.0 if bar % 4 != 2 else 0.8909), 420, 0.28, r, 3200))
+            put(b0 + e * 0.5, shaker(0.5 if e % 2 else 0.8))
+        put(b0, sub(roots[ci], 4))
+        put(b0, pad_chord_music(chords[ci], beat * 4, r))
     out = out[:total]
-    out = lowpass(out, 6500, 2, r)
-    out = np.tanh(out * 1.3)  # a little glue so the drums and bass sit together
-    return out
+    out = lowpass(out, 6000, 2, r)
+    return np.tanh(out * 1.15)
+
+
+def pad_chord_music(freqs, secs, r):
+    n = int(r * secs)
+    t = np.arange(n) / r
+    x = np.zeros(n)
+    for f in freqs:
+        for det in (-0.004, 0.0, 0.004):
+            x += signal.sawtooth(2 * np.pi * f * (1 + det) * t) / (3 * len(freqs))
+    shape = np.sin(np.pi * t / secs) ** 1.5
+    return 0.5 * lowpass(x, 1800, 2, r) * shape
 
 
 # ---------------------------------------------------------------- output

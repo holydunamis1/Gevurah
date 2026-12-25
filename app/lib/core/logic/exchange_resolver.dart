@@ -35,6 +35,7 @@ class ExchangeContext {
     this.costly = false,
     this.struggleDamageTakenPercent = 100,
     this.incomingDamagePercent = 100,
+    this.goodGuardPercent = 50,
   });
 
   final Modifiers modifiers;
@@ -52,25 +53,28 @@ class ExchangeContext {
   /// Percent of the move's damage that reaches the player, a per-struggle
   /// balance value from StruggleTuning (100 is unchanged).
   final int incomingDamagePercent;
+
+  /// Percent of the damage a good (not perfect) guard still lets through: 50 normally.
+  final int goodGuardPercent;
 }
 
 /// Resolves one exchange. A pure function: the same inputs always give the same
 /// outcome. It never reads time, randomness or any state outside its arguments.
 abstract final class ExchangeResolver {
   /// The fraction of a move's damage taken after [response] at quality [q], in percent.
-  static int takenPercent(MoveKind kind, Response response, Quality q, Modifiers m) {
+  static int takenPercent(MoveKind kind, Response response, Quality q, Modifiers m, {int goodGuardPercent = 50}) {
     if (response == Response.takeIt || q == Quality.miss) {
       return 100;
     }
     final bool perfect = q == Quality.perfect;
     if (response == Response.guard) {
       if (kind == MoveKind.heavy) {
-        return perfect ? 25 : 65;
+        return perfect ? 25 : goodGuardPercent + 15;
       }
       if (perfect) {
         return 0;
       }
-      final int p = 50 - m.goodGuardReductionDeltaPercent;
+      final int p = goodGuardPercent - m.goodGuardReductionDeltaPercent;
       return p < 0 ? 0 : (p > 100 ? 100 : p);
     }
     // Slip.
@@ -115,7 +119,7 @@ abstract final class ExchangeResolver {
     // 2. Damage and Stamina drain taken.
     final bool isFake = move.kind == MoveKind.fake;
     final bool isBait = move.kind == MoveKind.bait;
-    int takenPercent = ExchangeResolver.takenPercent(move.kind, response, quality, m);
+    int takenPercent = ExchangeResolver.takenPercent(move.kind, response, quality, m, goodGuardPercent: context.goodGuardPercent);
     if (isFake) {
       takenPercent = 0;
     }

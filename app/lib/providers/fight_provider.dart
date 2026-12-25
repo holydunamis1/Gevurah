@@ -351,6 +351,7 @@ class FightProvider extends ValueNotifier<FightView?> {
         assist: v.config.timingAssist,
         costly: v.struggle.hasTrait(StruggleTrait.costly),
         incomingDamagePercent: _incoming(v),
+        goodGuardPercent: v.config.easy ? FightTuning.tapGoodGuard(v.state.round) : 50,
         struggleDamageTakenPercent: StruggleAi.damageTakenPercent(v.struggle, v.history),
       ),
     );

@@ -34,6 +34,12 @@ abstract final class FightTuning {
   /// Percent of that damage in rounds 1, 2 and 3: the opponent hits harder as the bout goes on.
   static const List<int> roundHitPercent = <int>[100, 115, 130];
 
+  /// In the tap game a good (not perfect) block lets this much of the damage through, by round:
+  /// only a block pressed right on the beat is worth a lot.
+  static const List<int> tapGoodGuardPercent = <int>[70, 75, 80];
+
+  static int tapGoodGuard(int round) => tapGoodGuardPercent[(round < 1 ? 1 : (round > tapGoodGuardPercent.length ? tapGoodGuardPercent.length : round)) - 1];
+
   static int roundHit(int round) => roundHitPercent[(round < 1 ? 1 : (round > roundHitPercent.length ? roundHitPercent.length : round)) - 1];
 
   static int tapIncoming(int tier) => tapIncomingPercent[(tier < 1 ? 1 : (tier > 4 ? 4 : tier)) - 1];

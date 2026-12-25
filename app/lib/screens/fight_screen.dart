@@ -375,6 +375,8 @@ class _FightScreenState extends State<FightScreen> {
 
   /// Ends the lesson the moment its goal is met.
   int _weightLevel = 0;
+  int _commentRound = 0;
+  double _roundStartWeight = 0;
   int _tenSecondsRound = 0;
 
   /// Calls the bout's milestones: the opponent's Weight passing three quarters, half and a quarter,
@@ -384,7 +386,13 @@ class _FightScreenState extends State<FightScreen> {
     if (v == null || widget.lesson != null || v.state.end != null) {
       return;
     }
-    final double left = v.state.startingWeight <= 0 ? 1 : v.state.weight / v.state.startingWeight;
+    if (v.state.round != _commentRound) {
+      // Each round has its own milestones: the Weight he loses in this round (round one counts from the full Weight).
+      _commentRound = v.state.round;
+      _roundStartWeight = v.state.round <= 1 ? v.state.startingWeight : v.state.weight;
+      _weightLevel = 0;
+    }
+    final double left = _roundStartWeight <= 0 ? 1 : v.state.weight / _roundStartWeight;
     final int level = left <= 0.25 ? 3 : (left <= 0.5 ? 2 : (left <= 0.75 ? 1 : 0));
     if (level > _weightLevel) {
       _weightLevel = level;
@@ -392,7 +400,7 @@ class _FightScreenState extends State<FightScreen> {
     }
     final int done = v.history.where((ExchangeRecord r) => r.round == v.state.round).length;
     final int total = v.state.exchangesPerRound;
-    final double secondsLeft = GameTuning.roundSeconds * (total - done.clamp(0, total)) / total;
+    final double secondsLeft = GameTuning.roundSecondsFor(v.state.round) * (total - done.clamp(0, total)) / total;
     if (secondsLeft <= 10 && secondsLeft > 0 && _tenSecondsRound != v.state.round) {
       _tenSecondsRound = v.state.round;
       _call(CommentaryMoment.lastSeconds);
@@ -542,6 +550,8 @@ class _FightScreenState extends State<FightScreen> {
       return;
     }
     if (sure) {
+      // Portrait first, so the menu never shows in landscape while the fight screen closes.
+      unawaited(widget.setOrientations(FightScreen.menuOrientations));
       AppScope.of(context).fight.abandon();
       widget.onLeave();
     } else {

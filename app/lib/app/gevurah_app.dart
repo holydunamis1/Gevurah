@@ -110,6 +110,7 @@ class _GevurahAppState extends State<GevurahApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     unawaited(widget.setOrientations(FightScreen.menuOrientations));
     _stage.addListener(_music);
+    _stage.addListener(_orient);
     app.fightPaused.addListener(_music);
     app.settings.addListener(_music);
     _taps = widget.dailyTaps?.listen((_) => _openDaily());
@@ -146,6 +147,7 @@ class _GevurahAppState extends State<GevurahApp> with WidgetsBindingObserver {
     app.fightPaused.removeListener(_music);
     app.locale.removeListener(_syncReminder);
     _stage.removeListener(_music);
+    _stage.removeListener(_orient);
     app.settings.removeListener(_music);
     _stage.dispose();
     unawaited(_taps?.cancel());
@@ -167,6 +169,13 @@ class _GevurahAppState extends State<GevurahApp> with WidgetsBindingObserver {
       unawaited(app.speech?.stop() ?? Future<void>.value());
     }
     _music();
+  }
+
+  /// Only the fight is landscape: every other stage asks for portrait as soon as it shows.
+  void _orient() {
+    if (_stage.value != _Stage.fight) {
+      unawaited(widget.setOrientations(FightScreen.menuOrientations));
+    }
   }
 
   bool _musicPlaying = false;

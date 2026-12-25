@@ -121,7 +121,7 @@ void main() {
       c.uppercut();
       expect(seen.whereType<PlayerUppercut>(), isEmpty, reason: 'no power yet');
       expect(c.recovering, isFalse, reason: 'a refused uppercut starts no recovery');
-      for (int i = 0; i < 40 && c.powerNotifier.value < GameTuning.uppercutPowerCost; i++) {
+      for (int i = 0; i < 120 && c.powerNotifier.value < GameTuning.uppercutPowerCost; i++) {
         c.tapPunch(left: i.isEven);
       }
       final double power = c.powerNotifier.value;

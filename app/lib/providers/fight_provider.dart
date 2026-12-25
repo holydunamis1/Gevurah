@@ -331,7 +331,7 @@ class FightProvider extends ValueNotifier<FightView?> {
   /// The percent of a move's damage that reaches the player: the tier's, a
   /// little more from a boss, a little less at a higher level.
   int _incoming(FightView v) {
-    int percent = v.config.easy ? FightTuning.tapIncoming(v.struggle.tier) : StruggleTuning.incomingDamagePercent(v.struggle);
+    int percent = v.config.easy ? FightTuning.tapIncoming(v.struggle.tier) * FightTuning.roundHit(v.state.round) ~/ 100 : StruggleTuning.incomingDamagePercent(v.struggle);
     if (v.config.boss) {
       percent = percent * ProfileTuning.bossIncomingPercent ~/ 100;
     }

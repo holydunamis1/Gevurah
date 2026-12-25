@@ -31,21 +31,32 @@ abstract final class GameTuning {
   /// A short breath between exchanges.
   static const double interExchangeMs = 250;
 
-  /// A round of the tap game, as the clock shows it.
-  static const int roundSeconds = 60;
+  /// A round of the tap game, as the clock shows it: 45, 40 and 35 seconds. Every round has the
+  /// same number of exchanges; the opponent attacks faster in the later rounds ([roundPace]), which is
+  /// what makes them shorter.
+  static const List<int> roundSecondsByRound = <int>[45, 40, 35];
+
+  static int roundSecondsFor(int round) => roundSecondsByRound[(round < 1 ? 1 : (round > roundSecondsByRound.length ? roundSecondsByRound.length : round)) - 1];
+
+  /// The share of a first-round cycle that round [round] takes (1 for round one, then 40/45, 35/45).
+  static double roundPace(int round) => roundSecondsFor(round) / roundSecondsByRound.first;
+
+  /// A raised BLOCK absorbs the tell only in the first [heldBlockMaxMs] of a hold; after that the
+  /// player must let go and press again.
+  static const double heldBlockMaxMs = 2000;
 
   /// The tap game: one attack cycle (tell, hit, rest) by tier 1 to 4, in
   /// milliseconds. A stronger opponent attacks more often. FightTuning's
-  /// tapExchangesPerRound is 60 seconds divided by these.
+  /// tapExchangesPerRound is 45 seconds divided by these.
   static const List<double> tapCycleMs = <double>[2000, 1700, 1450, 1200];
   static const double minRestMs = 150;
   static const double easyRestMs = 600;
 
-  /// Guard-up opponents (tier 3 and 4): in the rest after every Nth exchange
+  /// Guard-up opponents (every tier): in the rest after every Nth exchange
   /// the opponent holds his guard up for [guardMs]; a tap does only
   /// [guardTapPercent] of its damage then.
-  static const int guardFromTier = 3;
-  static const List<int> guardEvery = <int>[0, 0, 3, 2];
+  static const int guardFromTier = 1;
+  static const List<int> guardEvery = <int>[4, 3, 3, 2];
   static const double guardMs = 650;
 
   /// Good taps credited when Second wind gets the player back up.
@@ -64,9 +75,9 @@ abstract final class GameTuning {
 
   /// How many taps wear down the opponent of each tier (1 to 4) when none is
   /// blocked or super: the damage of one tap is the starting Weight divided by this.
-  /// Two thirds of the old 800/1050/1300/1600 when rounds went from 90 to 60 seconds,
+  /// 4/9 of the old 800/1050/1300/1600 (three rounds of 90 seconds, now 45, 40 and 35),
   /// so a knockout still takes the same taps a second (about 3).
-  static const List<int> tapsToKo = <int>[533, 700, 867, 1067];
+  static const List<int> tapsToKo = <int>[356, 467, 578, 711];
 
   /// The power meter (0 to 100): each tap, a good block, a perfect block. A
   /// full meter lets the SUPER button throw a punch of [superPercent] of the
@@ -81,7 +92,7 @@ abstract final class GameTuning {
   /// does [uppercutTaps] taps' damage even through a raised guard, and the player cannot
   /// punch for [uppercutRecoveryMs] after it. A swipe is at least [uppercutSwipePx] up,
   /// mostly vertical, within [uppercutSwipeMs].
-  static const double uppercutPowerCost = 10;
+  static const double uppercutPowerCost = 25;
   static const int uppercutTaps = 4;
   static const double uppercutRecoveryMs = 900;
   static const double uppercutSwipePx = 60;

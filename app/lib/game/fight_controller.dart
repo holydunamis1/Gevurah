@@ -153,6 +153,7 @@ class FightController {
 
   bool _answered = false;
   bool _blockHeld = false;
+  double _blockSince = 0;
   double _lastTapSound = -1000;
 
   /// The power meter, 0 to [GameTuning.powerMax], for the SUPER button.
@@ -300,7 +301,7 @@ class FightController {
           _startTelegraph(now);
         }
       case ControllerPhase.waitingResponse:
-        if (autoCounter && _blockHeld && !_answered && now >= _beat - GameTuning.heldBlockLeadMs) {
+        if (autoCounter && _blockHeld && !_answered && now - _blockSince <= GameTuning.heldBlockMaxMs && now >= _beat - GameTuning.heldBlockLeadMs) {
           _answered = true;
           _onResponse(ResponseEvent(Response.guard, _offsetFor(Quality.good)));
         }
@@ -471,6 +472,9 @@ class FightController {
     if (!autoCounter || _phase == ControllerPhase.idle || _phase == ControllerPhase.paused) {
       return;
     }
+    if (!_blockHeld) {
+      _blockSince = nowMs();
+    }
     _blockHeld = true;
     blockNotifier.value = true;
     if (_phase == ControllerPhase.waitingResponse && !_answered) {
@@ -605,7 +609,7 @@ class FightController {
     }
   }
 
-  /// Tier 3 and 4 hold their guard up in the rest after every Nth exchange.
+  /// Opponents hold their guard up in the rest after every Nth exchange (by tier).
   void _raiseGuardIfDue(FightView v, double now) {
     if (!autoCounter) {
       return;
@@ -628,7 +632,7 @@ class FightController {
     }
     final int tier = v.struggle.tier.clamp(1, GameTuning.tapCycleMs.length);
     final double tell = (fight.telegraphMs ?? 700).toDouble();
-    final double rest = GameTuning.tapCycleMs[tier - 1] - tell - GameTuning.resolveShowMs;
+    final double rest = GameTuning.tapCycleMs[tier - 1] * GameTuning.roundPace(v.state.round) - tell - GameTuning.resolveShowMs;
     return rest < GameTuning.minRestMs ? GameTuning.minRestMs : rest;
   }
 

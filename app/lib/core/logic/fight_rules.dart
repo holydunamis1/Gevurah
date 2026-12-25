@@ -8,9 +8,9 @@ abstract final class FightTuning {
   static const int exchangesPerRound = FightState.defaultExchangesPerRound;
 
   /// Exchanges in a round of the tap game, by tier (1 to 4): a stronger
-  /// opponent attacks more often, and the round still lasts about 60 seconds
+  /// opponent attacks more often, and the round still lasts about 45 seconds
   /// (see GameTuning.tapCycleMs).
-  static const List<int> tapExchangesPerRound = <int>[30, 35, 41, 50];
+  static const List<int> tapExchangesPerRound = <int>[22, 26, 31, 37];
 
   static int tapExchanges(int tier) => tapExchangesPerRound[(tier < 1 ? 1 : (tier > 4 ? 4 : tier)) - 1];
   static const int downsToEnd = 3;
@@ -29,6 +29,11 @@ abstract final class FightTuning {
   /// seconds so the Resolve lost a second stays the same. Replaces the per-struggle numbers, which were
   /// tuned for a player timing every block by hand. Set by the balance test.
   static const List<int> tapIncomingPercent = <int>[16, 20, 18, 11];
+
+  /// Percent of that damage in rounds 1, 2 and 3: the opponent hits harder as the bout goes on.
+  static const List<int> roundHitPercent = <int>[100, 115, 130];
+
+  static int roundHit(int round) => roundHitPercent[(round < 1 ? 1 : (round > roundHitPercent.length ? roundHitPercent.length : round)) - 1];
 
   static int tapIncoming(int tier) => tapIncomingPercent[(tier < 1 ? 1 : (tier > 4 ? 4 : tier)) - 1];
 

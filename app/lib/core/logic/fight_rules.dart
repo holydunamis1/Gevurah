@@ -25,10 +25,11 @@ abstract final class FightTuning {
 
   /// The percent of a move's damage that reaches the player in the tap game,
   /// by tier 1 to 4: a stronger opponent hits harder (and attacks more often,
-  /// see tapExchangesPerRound). Raised by half when rounds went from 90 to 60
-  /// seconds so the Resolve lost a second stays the same. Replaces the per-struggle numbers, which were
+  /// see tapExchangesPerRound). Raised by 40% when the bout went from three 60-second rounds to
+  /// 45, 40 and 35 seconds: with a third fewer exchanges the player was losing a third less Resolve
+  /// over a bout, which made the foe too easy to beat (rounds two and three add [roundHitPercent]). Replaces the per-struggle numbers, which were
   /// tuned for a player timing every block by hand. Set by the balance test.
-  static const List<int> tapIncomingPercent = <int>[16, 20, 18, 11];
+  static const List<int> tapIncomingPercent = <int>[22, 28, 25, 15];
 
   /// Percent of that damage in rounds 1, 2 and 3: the opponent hits harder as the bout goes on.
   static const List<int> roundHitPercent = <int>[100, 115, 130];

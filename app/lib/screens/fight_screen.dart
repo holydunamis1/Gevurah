@@ -376,7 +376,7 @@ class _FightScreenState extends State<FightScreen> {
   /// Ends the lesson the moment its goal is met.
   int _weightLevel = 0;
   int _commentRound = 0;
-  double _roundStartWeight = 0;
+  int _roundStartWeight = 0;
   int _tenSecondsRound = 0;
 
   /// Calls the bout's milestones: the opponent's Weight passing three quarters, half and a quarter,

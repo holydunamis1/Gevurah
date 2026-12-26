@@ -36,6 +36,7 @@ class ExchangeContext {
     this.struggleDamageTakenPercent = 100,
     this.incomingDamagePercent = 100,
     this.goodGuardPercent = 50,
+    this.dither,
   });
 
   final Modifiers modifiers;
@@ -56,6 +57,11 @@ class ExchangeContext {
 
   /// Percent of the damage a good (not perfect) guard still lets through: 50 normally.
   final int goodGuardPercent;
+
+  /// A number in [0, 1) that rounds the damage taken up or down so that, over a bout, the average is
+  /// exact (a 1.4 hit costs 1 two times in three and 2 the rest). Without it every hit rounds to a
+  /// whole number and the small tap-game damages lose their differences. Null rounds normally.
+  final double? dither;
 }
 
 /// Resolves one exchange. A pure function: the same inputs always give the same
@@ -131,7 +137,7 @@ abstract final class ExchangeResolver {
     if (player.resolve < ExchangeTuning.lowResolveBelow && m.lowResolveDamageReducePercent > 0) {
       damage = damage * (100 - m.lowResolveDamageReducePercent) / 100;
     }
-    int damageTaken = damage.round();
+    int damageTaken = context.dither == null ? damage.round() : (damage + context.dither!).floor();
     final int drain = (move.staminaDrain * takenPercent / 100).round();
     stamina -= drain;
 

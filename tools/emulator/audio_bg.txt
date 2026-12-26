@@ -1,0 +1,12 @@
+wait 16
+probe
+shot b00
+audio fight_playing
+wait 2
+audio fight_playing2
+home
+wait 3
+shot b01
+audio after_home
+wait 5
+audio after_home5

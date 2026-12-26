@@ -77,7 +77,7 @@ abstract final class GameTuning {
   /// blocked or super: the damage of one tap is the starting Weight divided by this.
   /// 4/9 of the old 800/1050/1300/1600 (three rounds of 90 seconds, now 45, 40 and 35),
   /// so a knockout still takes the same taps a second (about 3).
-  static const List<int> tapsToKo = <int>[340, 400, 400, 460];
+  static const List<int> tapsToKo = <int>[360, 420, 440, 500];
 
   /// The power meter (0 to 100): each tap, a good block, a perfect block. A
   /// full meter lets the SUPER button throw a punch of [superPercent] of the
@@ -85,8 +85,8 @@ abstract final class GameTuning {
   static const double powerMax = 100;
   static const double powerPerTap = 0.6;
   static const double powerGoodBlock = 2;
-  static const double powerPerfectBlock = 6;
-  static const int superPercent = 6;
+  static const double powerPerfectBlock = 3;
+  static const int superPercent = 5;
 
   /// The uppercut (swipe up, or its button): it costs [uppercutPowerCost] of the power meter,
   /// does [uppercutTaps] taps' damage even through a raised guard, and the player cannot

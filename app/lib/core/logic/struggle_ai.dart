@@ -105,7 +105,7 @@ abstract final class StruggleAi {
         if (last != null && last.outcome.damageDealt > 0) {
           // Capped: in the tap game a landed counter is large, and the bonus must stay a nudge.
           final int bonus = last.outcome.damageDealt ~/ 4;
-          return m.copyWith(damage: m.damage + (bonus > m.damage ~/ 3 ? m.damage ~/ 3 : bonus));
+          return m.copyWith(damage: m.damage + (bonus > m.damage ~/ 6 ? m.damage ~/ 6 : bonus));
         }
         return m;
       case StruggleTrait.countering:

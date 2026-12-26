@@ -40,6 +40,10 @@ abstract final class FightTuning {
 
   static int tapGoodGuard(int round) => tapGoodGuardPercent[(round < 1 ? 1 : (round > tapGoodGuardPercent.length ? tapGoodGuardPercent.length : round)) - 1];
 
+  /// The last struggle's moves are mostly fakes, baits and drains, so its average hit is half the
+  /// other last-tier foes'. In the tap game its damage is doubled to make up for it.
+  static const int finalIncomingPercent = 200;
+
   static int roundHit(int round) => roundHitPercent[(round < 1 ? 1 : (round > roundHitPercent.length ? roundHitPercent.length : round)) - 1];
 
   static int tapIncoming(int tier) => tapIncomingPercent[(tier < 1 ? 1 : (tier > 4 ? 4 : tier)) - 1];

@@ -332,6 +332,9 @@ class FightProvider extends ValueNotifier<FightView?> {
   /// little more from a boss, a little less at a higher level.
   int _incoming(FightView v) {
     int percent = v.config.easy ? FightTuning.tapIncoming(v.struggle.tier) * FightTuning.roundHit(v.state.round) ~/ 100 : StruggleTuning.incomingDamagePercent(v.struggle);
+    if (v.config.easy && v.struggle.isFinal) {
+      percent = percent * FightTuning.finalIncomingPercent ~/ 100;
+    }
     if (v.config.boss) {
       percent = percent * ProfileTuning.bossIncomingPercent ~/ 100;
     }

@@ -17,7 +17,14 @@ class _Clock {
 /// A simulated player. [tapsPerSecond] 0 never taps; [blockShare] is the share
 /// of the opponent's moves he blocks, and he blocks right at the beat.
 class _Bot {
-  const _Bot(this.name, {required this.tapsPerSecond, required this.blockShare});
+  const _Bot(this.name, {required this.tapsPerSecond, required this.blockShare, this.blockAt = 0.97, this.holdMs = 200, this.uppercut = false});
+
+  /// How far into the tell he presses BLOCK (0.97 is right on the beat), and for how long.
+  final double blockAt;
+  final double holdMs;
+
+  /// Throws an uppercut whenever the power bar allows one.
+  final bool uppercut;
 
   final String name;
   final double tapsPerSecond;
@@ -25,8 +32,10 @@ class _Bot {
 }
 
 class _Result {
-  const _Result({required this.won, required this.seconds, required this.rounds, required this.exchanges, required this.resolve, required this.weightLeft, required this.downs});
+  const _Result({required this.rounds2, required this.won, required this.seconds, required this.rounds, required this.exchanges, required this.resolve, required this.weightLeft, required this.downs});
 
+  /// The Resolve at the end of each round, e.g. '82/61/40'.
+  final String rounds2;
   final bool won;
   final double seconds;
   final int rounds;
@@ -68,6 +77,8 @@ Future<_Result> _play(StruggleDef s, _Bot bot, {bool boss = false}) async {
   int moveNo = 0;
   bool blockThis = false;
   bool seenTell = false;
+  int lastRound = 1;
+  final List<int> perRound = <int>[];
   for (int i = 0; i < 600000; i++) {
     clock.now += 8;
     c.tick();
@@ -76,6 +87,8 @@ Future<_Result> _play(StruggleDef s, _Bot bot, {bool boss = false}) async {
       c.tapPunch(left: left = !left);
       if (c.powerNotifier.value >= GameTuning.powerMax) {
         c.superPunch();
+      } else if (bot.uppercut && c.powerNotifier.value >= GameTuning.uppercutPowerCost) {
+        c.uppercut();
       }
     }
     if (c.phase == ControllerPhase.waitingResponse) {
@@ -85,9 +98,9 @@ Future<_Result> _play(StruggleDef s, _Bot bot, {bool boss = false}) async {
         // A deterministic share of the moves is blocked.
         blockThis = (moveNo * bot.blockShare).floor() > ((moveNo - 1) * bot.blockShare).floor();
       }
-      if (blockThis && c.telegraphProgress >= 0.97 && releaseAt < 0) {
+      if (blockThis && c.telegraphProgress >= bot.blockAt && releaseAt < 0) {
         c.blockDown();
-        releaseAt = clock.now + 200;
+        releaseAt = clock.now + bot.holdMs;
       }
     } else {
       seenTell = false;
@@ -96,12 +109,19 @@ Future<_Result> _play(StruggleDef s, _Bot bot, {bool boss = false}) async {
       c.blockUp();
       releaseAt = -1;
     }
+    final int round = r.app.fight.value!.state.round;
+    if (round != lastRound) {
+      perRound.add(r.app.fight.value!.state.player.resolve);
+      lastRound = round;
+    }
     if (r.app.fight.value!.finished && c.phase == ControllerPhase.paused) {
       break;
     }
   }
   final v = r.app.fight.value!;
+  perRound.add(v.state.player.resolve);
   final _Result out = _Result(
+    rounds2: perRound.join('/'),
     won: v.won,
     seconds: clock.now / 1000,
     rounds: v.state.round,
@@ -115,6 +135,26 @@ Future<_Result> _play(StruggleDef s, _Bot bot, {bool boss = false}) async {
 }
 
 void main() {
+  // A player who blocks early in the tell (never on the beat), taps steadily and throws an uppercut
+  // when the bar allows: the way a person plays. Printed for every opponent, plain and as the boss.
+  test('every opponent against a steady player who blocks early and uppercuts (report)', () async {
+    const _Bot steady = _Bot('steady', tapsPerSecond: 3, blockShare: 1, blockAt: 0.3, holdMs: 500, uppercut: true);
+    const _Bot sloppy = _Bot('sloppy', tapsPerSecond: 3, blockShare: 0.7, blockAt: 0.4, holdMs: 400, uppercut: true);
+    final StringBuffer table = StringBuffer();
+    for (final StruggleDef s in StruggleCatalog.all) {
+      final List<String> cells = <String>[];
+      for (final _Bot b in <_Bot>[steady, sloppy]) {
+        for (final bool boss in <bool>[false, true]) {
+          final _Result r = await _play(s, b, boss: boss);
+          cells.add('${b.name}${boss ? "+boss" : ""}=${r.won ? "W" : "L"}${r.seconds.round()}s[${r.rounds2}]d${r.downs}');
+        }
+      }
+      table.writeln('REPORT ${s.id} t${s.tier} ${s.moves.map((m) => '${m.damage}x${m.hits}').join(",")}: ${cells.join("  ")}');
+    }
+    // ignore: avoid_print
+    print(table);
+  }, timeout: const Timeout(Duration(minutes: 12)));
+
   const _Bot skilled = _Bot('skilled', tapsPerSecond: 3, blockShare: 1);
   const _Bot casual = _Bot('casual', tapsPerSecond: 2, blockShare: 0.5);
   const _Bot tapOnly = _Bot('tapOnly', tapsPerSecond: 3, blockShare: 0);

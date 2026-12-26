@@ -8,6 +8,9 @@ abstract class AudioPort {
 
   Future<void> stopLoop();
 
+  /// True while the app is not on screen: nothing may start, and the music is silenced.
+  void setSuspended(bool suspended);
+
   /// Mutes every effect and the loop.
   void setMuted(bool muted);
 }

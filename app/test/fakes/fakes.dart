@@ -92,6 +92,9 @@ class FakeHaptics implements HapticsPort {
 }
 
 class FakeAudio implements AudioPort {
+  @override
+  void setSuspended(bool suspended) {}
+
   final List<String> played = <String>[];
   final List<String> preloaded = <String>[];
   String? loop;

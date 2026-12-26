@@ -173,6 +173,8 @@ class FlameAudioDriver implements AudioDriver {
   @override
   Future<void> stopLoop() async {
     _loopToken++;
+    // Silent first, then paused: if the pause were ever ignored the music still could not be heard.
+    await _music?.setVolume(0);
     await _music?.pause();
   }
 }
@@ -198,6 +200,7 @@ class AudioService implements AudioPort {
   final String extension;
 
   bool _muted = false;
+  bool _suspended = false;
   final Set<String> _loaded = <String>{};
 
   String _path(String id) => '$basePath$id$extension';
@@ -228,7 +231,7 @@ class AudioService implements AudioPort {
 
   @override
   Future<void> play(String id, {double volume = 1}) async {
-    if (_muted) {
+    if (_muted || _suspended) {
       return;
     }
     await _safe('play $id', () => _driver.play(_path(id), volume.clamp(0.0, 1.0)));
@@ -236,7 +239,7 @@ class AudioService implements AudioPort {
 
   @override
   Future<void> startLoop(String id, {double volume = 0.5}) async {
-    if (_muted) {
+    if (_muted || _suspended) {
       return;
     }
     await _safe('loop $id', () => _driver.startLoop(_path(id), volume.clamp(0.0, 1.0)));
@@ -244,6 +247,14 @@ class AudioService implements AudioPort {
 
   @override
   Future<void> stopLoop() => _safe('stop loop', _driver.stopLoop);
+
+  @override
+  void setSuspended(bool suspended) {
+    _suspended = suspended;
+    if (suspended) {
+      _safe('stop loop', _driver.stopLoop);
+    }
+  }
 
   @override
   void setMuted(bool muted) {

@@ -108,6 +108,7 @@ class _GevurahAppState extends State<GevurahApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _watchdog = Timer.periodic(const Duration(seconds: 1), _checkAway);
     unawaited(widget.setOrientations(FightScreen.menuOrientations));
     _stage.addListener(_music);
     _stage.addListener(_orient);
@@ -144,6 +145,7 @@ class _GevurahAppState extends State<GevurahApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _watchdog?.cancel();
     app.fightPaused.removeListener(_music);
     app.locale.removeListener(_syncReminder);
     _stage.removeListener(_music);
@@ -165,9 +167,7 @@ class _GevurahAppState extends State<GevurahApp> with WidgetsBindingObserver {
       return;
     }
     _inBackground = away;
-    if (away) {
-      unawaited(app.speech?.stop() ?? Future<void>.value());
-    }
+    _silenceWhenAway();
     _music();
   }
 
@@ -175,6 +175,31 @@ class _GevurahAppState extends State<GevurahApp> with WidgetsBindingObserver {
   void _orient() {
     if (_stage.value != _Stage.fight) {
       unawaited(widget.setOrientations(FightScreen.menuOrientations));
+    }
+  }
+
+  /// Everything that makes a sound is stopped and held while the app is not on screen.
+  void _silenceWhenAway() {
+    app.audio?.setSuspended(_inBackground);
+    if (_inBackground) {
+      unawaited(app.speech?.stop() ?? Future<void>.value());
+    }
+  }
+
+  Timer? _watchdog;
+
+  /// A second check, in case a lifecycle event is missed or late: the framework's own state decides.
+  void _checkAway(Timer _) {
+    final AppLifecycleState? s = WidgetsBinding.instance.lifecycleState;
+    if (s == null) {
+      return;
+    }
+    final bool away = s != AppLifecycleState.resumed;
+    if (away != _inBackground) {
+      didChangeAppLifecycleState(s);
+    } else if (away) {
+      _silenceWhenAway();
+      unawaited(app.audio?.stopLoop() ?? Future<void>.value());
     }
   }
 

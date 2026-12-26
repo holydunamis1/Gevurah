@@ -29,7 +29,7 @@ abstract final class FightTuning {
   /// 45, 40 and 35 seconds: with a third fewer exchanges the player was losing a third less Resolve
   /// over a bout, which made the foe too easy to beat (rounds two and three add [roundHitPercent]). Replaces the per-struggle numbers, which were
   /// tuned for a player timing every block by hand. Set by the balance test.
-  static const List<int> tapIncomingPercent = <int>[16, 18, 14, 9];
+  static const List<int> tapIncomingPercent = <int>[16, 18, 14, 10];
 
   /// Percent of that damage in rounds 1, 2 and 3: the opponent hits harder as the bout goes on.
   static const List<int> roundHitPercent = <int>[100, 110, 120];

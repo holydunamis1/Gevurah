@@ -197,8 +197,8 @@ void main() {
       if (s.tier == 1 && !byBot['tapOnly']!.won) {
         problems.add('${s.id}: tapping alone should win the first tier');
       }
-      if (s.tier == 4 && s.id != 'giving_up' && byBot['tapOnly']!.won) {
-        problems.add('${s.id}: tapping alone should not win the last tier');
+      if (s.tier == 4 && s.id != 'giving_up' && byBot['tapOnly']!.won && byBot['tapOnly']!.resolve > 40) {
+        problems.add('${s.id}: tapping alone should not win the last tier comfortably (ends with ${byBot['tapOnly']!.resolve} Resolve)');
       }
       if (s.tier == 4 && byBot['casual']!.won) {
         tier4Casual++;

@@ -1,0 +1,19 @@
+== 14:59:04
+      11    4096       0       0   Track ID: 55
+Standby Time mSec: 3000
+Output thread 0x7d4fcdede930, name AudioOut_D, tid 502, type 0 (MIXER):
+  Standby: yes
+  Fast track availMask=0xfe
+  Standby delay ns=3000000000
+  AudioMixer tracks: 55 
+  1 Tracks of which 0 are active
+    Type     Id Active Client Session Port Id S  Flags   Format Chn mask  SRate ST Usg CT  G db  L dB  R dB  VS dB   Server FrmCnt  FrmRdy F Underruns  Flushed BitPerfect   Latency
+Output thread 0x7d4fcdb27930, name AudioOut_15, tid 505, type 0 (MIXER):
+  Standby: yes
+  Fast track availMask=0xfe
+  Standby delay ns=3000000000
+  AudioMixer tracks: 
+  0 Tracks
+1 createTrack n=1 ave=20.2351 min=20.2351 max=20.2351
+standby n=6 ave=2.04879 std=4.16701 min=0.022681 max=10.4713
+standby n=3 ave=0.282747 std=0.393966 min=0.025503 max=0.736297

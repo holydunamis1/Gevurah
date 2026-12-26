@@ -1,0 +1,80 @@
+12-26 14:57:57.837   524  1777 I ActivityManager: Force stopping com.zdmgold.gevurah appid=10192 user=0: from pid 2589
+12-26 14:57:58.338   850   905 V WindowManagerShell: Transition requested: android.os.BinderProxy@ae7a3a8 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.zdmgol
+12-26 14:57:58.340   524  1979 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.zdmgold.gevurah/.MainActivity} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-26 14:57:58.444   524  1786 D CoreBackPreview: Window{db013ce u0 Splash Screen com.zdmgold.gevurah}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@82561e8, mPriority=0, mIsAnimationCallback=false}
+12-26 14:57:58.483   524   545 V WindowManager: Sent Transition #6 createdAt=12-26 14:57:58.303 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.zdmg
+12-26 14:57:58.493   524   545 V WindowManager:     info={id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{e212f32 Task{b851a04 #8 type=standard I=com.zdmgold.gevurah/.MainActivity}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xce6cea6 sb=Rect(0, 
+12-26 14:57:58.659   524   558 I ActivityManager: Start proc 2668:com.zdmgold.gevurah/u0a192 for next-top-activity {com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity}
+12-26 14:57:58.664  2668  2668 I zdmgold.gevurah: Using CollectorTypeCC GC.
+12-26 14:57:58.665  2668  2668 W zdmgold.gevurah: Unexpected CPU variant for x86: x86_64.
+12-26 14:57:58.665  2668  2668 W zdmgold.gevurah: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-26 14:57:58.668  2668  2668 E zdmgold.gevurah: Not starting debugger since process cannot load the jdwp agent.
+12-26 14:57:58.729  2668  2668 D nativeloader: Configuring clns-6 for other apk /data/app/~~5m9Ybgl0MflssYO3CPP-6A==/com.zdmgold.gevurah-bkf5E5CCZqMeYOiSJymlCA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~5m9Ybgl0MflssYO3CPP-6A=
+12-26 14:57:58.748  2668  2668 V GraphicsEnvironment: ANGLE GameManagerService for com.zdmgold.gevurah: false
+12-26 14:57:58.748  2668  2668 V GraphicsEnvironment: com.zdmgold.gevurah is not listed in per-application setting
+12-26 14:57:59.130  2668  2668 W zdmgold.gevurah: type=1400 audit(0.0:15): avc:  denied  { read } for  name="max_map_count" dev="proc" ino=53725 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:proc_max_map_count:s0 tclass=file permissive=
+12-26 14:57:59.587   524  2204 D CoreBackPreview: Window{b9a6fa1 u0 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@19527f, mPriority=0, mIsAnimat
+12-26 14:58:01.726   524   545 I ActivityTaskManager: Displayed com.zdmgold.gevurah/.MainActivity for user 0: +3s437ms
+12-26 14:58:01.726   524   545 I ActivityTaskManager: Fully drawn com.zdmgold.gevurah/.MainActivity: +3s437ms
+12-26 14:58:01.795   524   602 D CoreBackPreview: Window{db013ce u0 Splash Screen com.zdmgold.gevurah EXITING}: Setting back callback null
+12-26 14:58:01.796   524  2218 W InputManager-JNI: Input channel object 'db013ce Splash Screen com.zdmgold.gevurah (client)' was disposed without first being removed with the input manager!
+12-26 14:58:01.868   524  1786 I ImeTracker: com.zdmgold.gevurah:c6eb0d75: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 14:58:01.868   524  1786 I ImeTracker: com.zdmgold.gevurah:c6eb0d75: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 14:58:01.960  1571  1571 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 init
+12-26 14:58:02.024   524   819 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.zdmgold.gevurah, mAppProcessToken='null'}
+12-26 14:58:03.427   524  1922 E JobScheduler.JobStatus: App com.zdmgold.gevurah became active but still in NEVER bucket
+12-26 14:58:03.540  2668  2668 D nativeloader: Configuring clns-7 for other apk . target_sdk_version=36, uses_libraries=, library_path=/data/app/~~5m9Ybgl0MflssYO3CPP-6A==/com.zdmgold.gevurah-bkf5E5CCZqMeYOiSJymlCA==/lib/x86_64:/data/app/~~5m9Ybgl0MflssYO3CPP-
+12-26 14:58:03.987   524  1926 D CoreBackPreview: Window{b9a6fa1 u0 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity}: Setting back callback null
+12-26 14:58:03.988   524  1926 W InputManager-JNI: Input channel object 'b9a6fa1 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 14:58:04.114   524  1777 D CoreBackPreview: Window{4b716f7 u0 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a1787d0, mPriority=0, mIsAnima
+12-26 14:58:04.313   524  2216 I WindowManager: finishDrawing of relaunch: Window{4b716f7 u0 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity} 818ms
+12-26 14:58:04.336   524   602 I ImeTracker: com.zdmgold.gevurah:b07fc567: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 14:58:04.337   524   602 I ImeTracker: com.zdmgold.gevurah:b07fc567: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 14:58:04.342  1571  1571 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 init
+12-26 14:58:04.359  2668  2880 W zdmgold.gevurah: Entry not found
+12-26 14:58:04.760  1061  1061 D CarrierSvcBindHelper: onPackageAdded: com.zdmgold.gevurah
+12-26 14:58:05.263  2668  3068 D ProfileInstaller: Installing profile for com.zdmgold.gevurah
+12-26 14:58:05.292  1061  1363 D ImsResolver: maybeAddedImsService, packageName: com.zdmgold.gevurah
+12-26 14:58:05.299  1061  1061 D CarrierSvcBindHelper: onHandleForceStop: [com.zdmgold.gevurah]
+12-26 14:58:05.336  2668  3078 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.zdmgold.gevurah/app_webview/variations_seed_new"
+12-26 14:58:05.336  2668  3078 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.zdmgold.gevurah/app_webview/variations_seed"
+12-26 14:58:05.422  1061  1061 D CarrierSvcBindHelper: onPackageModified: com.zdmgold.gevurah
+12-26 14:58:05.497  1061  1363 D ImsResolver: maybeAddedImsService, packageName: com.zdmgold.gevurah
+12-26 14:58:07.352  1571  1571 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 init
+12-26 14:58:07.490   524   548 I BLASTSyncEngine: Unfinished container: Task{b851a04 #8 type=standard I=com.zdmgold.gevurah/.MainActivity}
+12-26 14:58:07.981   524   545 V WindowManager:     info={id=7 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{e212f32 Task{b851a04 #8 type=standard I=com.zdmgold.gevurah/.MainActivity}}} m=CHANGE f=NONE p=WCT{RemoteToken{3b472ba DefaultTaskDisplayA
+12-26 14:58:08.502   524   558 I ActivityManager: Start proc 3156:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.zdmgold.gevurah/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 14:58:08.862  2668  2676 I zdmgold.gevurah: Background concurrent copying GC freed 371061(18MB) AllocSpace objects, 8(352KB) LOS objects, 49% free, 3154KB/6309KB, paused 32us,11us total 181.415ms
+12-26 14:58:09.927   851   851 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.zdmgold.gevurah, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-26 14:58:11.221  2668  2880 D SharedPreferencesImpl: Time required to fsync /data/user/0/com.zdmgold.gevurah/shared_prefs/__GOOGLE_FUNDING_CHOICE_SDK_INTERNAL__.xml: [<1: 0, <2: 0, <4: 2, <8: 0, <16: 0, <32: 0, <64: 1, <128: 0, <256: 0, <512: 1, <1024: 0, <
+12-26 14:58:11.798  2668  2676 I zdmgold.gevurah: Background young concurrent copying GC freed 12453(893KB) AllocSpace objects, 31(1704KB) LOS objects, 39% free, 3797KB/6309KB, paused 67us,12us total 196.100ms
+12-26 14:58:11.820  1061  1061 D CarrierSvcBindHelper: onPackageModified: com.zdmgold.gevurah
+12-26 14:58:12.307  1061  1363 D ImsResolver: maybeAddedImsService, packageName: com.zdmgold.gevurah
+12-26 14:58:14.868   524  1758 D ConnectivityService: requestNetwork for uid/pid:10192/2668 activeRequest: null callbackRequest: 80 [NetworkRequest [ REQUEST id=81, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 
+12-26 14:58:14.870   524   771 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=81, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: Null] ]
+12-26 14:58:14.870   524   771 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=81, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: Null]
+12-26 14:58:14.870   524   771 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=81, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: Null] ]
+12-26 14:58:14.870   524   771 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=81, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.zdmgold.gevurah UnderlyingNetworks: N
+12-26 14:58:20.052   524   557 E ActivityManager: Timeout waiting for provider com.google.android.gms/10128 for provider com.google.android.gms.fonts caller=ProcessRecord{a802abc 2668:com.zdmgold.gevurah/u0a192}
+12-26 14:58:22.474  2668  2676 I zdmgold.gevurah: Background concurrent copying GC freed 17952(971KB) AllocSpace objects, 17(2288KB) LOS objects, 49% free, 4063KB/8127KB, paused 31us,18us total 1.917s
+12-26 14:58:25.959   524   633 W InputDispatcher: Window 4b716f7 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity (server) is unresponsive: 4b716f7 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity (server) is not responding. Waited 5001ms for MotionEve
+12-26 14:58:25.959   524   633 W InputDispatcher: Canceling events for 4b716f7 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity (server) because it is unresponsive
+12-26 14:58:25.963   524   633 I WindowManager: ANR in Window{4b716f7 u0 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity}. Reason:Input dispatching timed out (4b716f7 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity (server) is not responding. Waited 
+12-26 14:58:25.999  2668  2673 I zdmgold.gevurah: Thread[2,tid=2673,WaitingInMainSignalCatcherLoop,Thread*=0x7892db60bf00,peer=0x146c0888,"Signal Catcher"]: reacting to signal 3
+12-26 14:58:25.999  2668  2673 I zdmgold.gevurah: 
+12-26 14:58:27.407  2668  2673 I zdmgold.gevurah: Wrote stack traces to tombstoned
+12-26 14:58:33.941   524  3810 E ActivityManager: ANR in com.zdmgold.gevurah (com.zdmgold.gevurah/.MainActivity)
+12-26 14:58:33.941   524  3810 E ActivityManager: Reason: Input dispatching timed out (4b716f7 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity (server) is not responding. Waited 5001ms for MotionEvent(deviceId=-1, eventTime=85424000000, source=TOUCHSCREEN
+12-26 14:58:33.941   524  3810 E ActivityManager: Parent: com.zdmgold.gevurah/.MainActivity
+12-26 14:58:33.941   524  3810 E ActivityManager:   55% 2668/com.zdmgold.gevurah: 3.4% user + 51% kernel / faults: 3034 minor 90 major
+12-26 14:58:33.941   524  3810 E ActivityManager:   57% 2668/com.zdmgold.gevurah: 10% user + 46% kernel / faults: 543 minor 29 major
+12-26 14:58:33.954   524  3810 D ActivityManager: Completed ANR of com.zdmgold.gevurah in 7949ms, latency 40ms
+12-26 14:58:34.117   524   546 D CoreBackPreview: Window{b29b91b u0 Application Not Responding: com.zdmgold.gevurah}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.WindowOnBackInvokedDispatcher$OnBackInvokedCallbackWrapper@6ae81fc, m
+12-26 14:58:39.728   524  1979 I WindowManager: finishDrawing of orientation change: Window{4b716f7 u0 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity} 32601ms
+12-26 14:58:39.728   524   633 I InputDispatcher: 4b716f7 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity (server) spent 18736ms processing MotionEvent(deviceId=-1, eventTime=85424000000, source=TOUCHSCREEN, displayId=0, action=UP, actionButton=0x00000000
+12-26 14:58:39.728   524   633 I InputDispatcher: 4b716f7 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity (server) spent 3164ms processing FocusEvent(hasFocus=false)
+12-26 14:58:40.080   524  4096 E ActivityManager:   39% 2668/com.zdmgold.gevurah: 2.3% user + 36% kernel / faults: 197 minor 16 major
+12-26 14:58:44.755   524   633 W InputDispatcher: Window b29b91b Application Not Responding: com.zdmgold.gevurah (server) is unresponsive: b29b91b Application Not Responding: com.zdmgold.gevurah (server) is not responding. Waited 5004ms for FocusEvent(hasFocus
+12-26 14:58:44.755   524   633 W InputDispatcher: Canceling events for b29b91b Application Not Responding: com.zdmgold.gevurah (server) because it is unresponsive
+12-26 14:58:44.787   524   633 I WindowManager: ANR in Window{b29b91b u0 Application Not Responding: com.zdmgold.gevurah}. Reason:Input dispatching timed out (b29b91b Application Not Responding: com.zdmgold.gevurah (server) is not responding. Waited 5004ms for
+12-26 14:58:56.073  2668  4195 W zdmgold.gevurah: Long monitor contention with owner ThreadPoolForeg (3159) at void android.app.ActivityThread.handleUnstableProviderDied(android.os.IBinder, boolean)(ActivityThread.java:7602) waiters=0 in android.content.IConte

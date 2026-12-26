@@ -1,0 +1,38 @@
+== 14:59:35
+Other state:
+  players:
+(not logged)  AudioPlaybackConfiguration piid:135 deviceId:0 type:android.media.SoundPool u/pid:1000/524 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:0 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+  AudioPlaybackConfiguration piid:143 deviceId:0 type:android.media.SoundPool u/pid:10168/850 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:0 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+  AudioPlaybackConfiguration piid:151 deviceId:0 type:android.media.MediaPlayer u/pid:10130/2568 state:idle attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null sessionId:153 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x0, sampleRate=0}
+12-26 14:57:41:656 new player piid:135 uid/pid:1000/524 type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null session:0
+12-26 14:57:45:569 new player piid:143 uid/pid:10168/850 type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null session:0
+12-26 14:57:59:460 new player piid:151 uid/pid:10130/2568 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:153
+12-26 14:58:03:401 new player piid:159 uid/pid:10192/2668 type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_MUSIC flags=0x800 tags= bundle=null session:0
+12-26 14:58:04:647 new player piid:167 uid/pid:10192/2668 type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_MUSIC flags=0x800 tags= bundle=null session:0
+12-26 14:58:10:558 new player piid:175 uid/pid:10192/2668 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:169
+12-26 14:59:27:761 new player piid:183 uid/pid:10192/2668 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:177
+  mScoAudioState: SCO_STATE_INACTIVE
+12-26 14:57:41:655 effects loading started
+12-26 14:57:40:798 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to muteRingerModeStreams() from u/pid:1000/524
+12-26 14:57:41:658 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to muteRingerModeStreams() from u/pid:1000/524
+12-26 14:57:44:660 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to muteRingerModeStreams() from u/pid:1000/524
+12-26 14:57:45:593 setForceUse(FOR_VIBRATE_RINGING, FORCE_NONE) due to muteRingerModeStreams() from u/pid:1000/524
+	mState:1
+      11    4096       0       0   Track ID: 55
+Standby Time mSec: 3000
+Output thread 0x7d4fcdede930, name AudioOut_D, tid 502, type 0 (MIXER):
+  Standby: yes
+  Fast track availMask=0xfe
+  Standby delay ns=3000000000
+  AudioMixer tracks: 55 
+  1 Tracks of which 0 are active
+    Type     Id Active Client Session Port Id S  Flags   Format Chn mask  SRate ST Usg CT  G db  L dB  R dB  VS dB   Server FrmCnt  FrmRdy F Underruns  Flushed BitPerfect   Latency
+Output thread 0x7d4fcdb27930, name AudioOut_15, tid 505, type 0 (MIXER):
+  Standby: yes
+  Fast track availMask=0xfe
+  Standby delay ns=3000000000
+  AudioMixer tracks: 
+  0 Tracks
+1 createTrack n=1 ave=20.2351 min=20.2351 max=20.2351
+standby n=6 ave=2.04879 std=4.16701 min=0.022681 max=10.4713
+standby n=3 ave=0.282747 std=0.393966 min=0.025503 max=0.736297

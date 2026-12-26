@@ -1,0 +1,3 @@
+12-26 14:59:27.785   524  4192 E ActivityManager:   0.4% 133/lmkd: 0% user + 0.4% kernel
+12-26 14:59:27.785   524  4192 E ActivityManager:     0.4% 133/lmkd: 0% user + 0.4% kernel
+12-26 14:59:28.083   524   557 I ActivityManager: Killing 2668:com.zdmgold.gevurah/u0a192 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj 0)

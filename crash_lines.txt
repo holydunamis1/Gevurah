@@ -1,0 +1,120 @@
+12-26 14:58:15.076  2668  2668 I flutter : GevurahAudio: could not load assets/audio/tell_heavy.wav: TimeoutException after 0:00:10.000000: Future not completed
+12-26 14:58:15.076  2668  2668 I flutter : GevurahAudio: could not load assets/audio/tell_flurry.wav: TimeoutException after 0:00:10.000000: Future not completed
+12-26 14:58:15.076  2668  2668 I flutter : GevurahAudio: could not load assets/audio/hit.wav: TimeoutException after 0:00:10.000000: Future not completed
+12-26 14:58:15.076  2668  2668 I flutter : GevurahAudio: could not load assets/audio/tell.wav: TimeoutException after 0:00:10.000000: Future not completed
+12-26 14:58:15.088  3156  3242 W SystemServiceRegistry: No service published for: uimode
+12-26 14:58:15.090  1636  2923 W ogle.android.as: Long monitor contention with owner aiai-autofill-0 (2871) at java.lang.Object erb.b()(PG:2) waiters=0 in java.lang.Object erb.b() for 6.802s
+12-26 14:58:15.096   524   778 D ConnectivityService: [100 WIFI] EVENT_NETWORK_INFO_CHANGED, going from CONNECTED to DISCONNECTED
+12-26 14:58:15.097   524   778 D ConnectivityService: [100 WIFI] disconnected, was satisfying 42
+12-26 14:58:15.111   524   771 D WifiClientModeImpl[46347:wlan0]: ClientModeImpl: Leaving Connected state
+12-26 14:58:15.112   524  1758 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10134. pid: 3397
+12-26 14:58:15.116  1474  3479 W ConfigFileUtils: Failed to read asset ChimeraModuleSetList.pb: java.io.FileNotFoundException: ChimeraModuleSetList.pb
+12-26 14:58:15.119   524   771 D WifiCountryCode: evaluateAllCmmStateAndApplyIfAllReady: {ConcreteClientModeManager{id=46095 iface=wlan0 role=ROLE_CLIENT_PRIMARY}=true}
+12-26 14:58:15.119   524   771 D WifiCountryCode: updateCountryCode to US
+12-26 14:58:15.119   524   771 D WifiCountryCode: setCountryCodeNative: US, isClientModeOnly: true mDriverCountryCode: US
+12-26 14:58:15.123   524   771 D WifiNative: onSetCountryCodeSucceeded: US
+12-26 14:58:15.123   524   771 I WifiCountryCode: Receive onSetCountryCodeSucceeded US
+12-26 14:58:15.123   482   482 I wificond: Receive notifyCountryCodeChanged
+12-26 14:58:15.123   482   482 I wificond: UpdateBandInfo
+12-26 14:58:15.127  1636  2049 I SP.AiAi : Scheduling: download stopped, 0 started, 0 paused, 1 scheduled, 3 pending: manifests:kg_collections_table-21051103 @ {W:b:u:l, bg}, manifests:actions-ranking-table-211005 @ {W:b:u:l, bg}, manifests:spelling_correction-22110320 * {W:b:I:l, bg}
+12-26 14:58:15.128   482   482 I wificond: 2.4Ghz frequencies: 2412 2417 2422 2427 2432 2437 2442 2447 2452 2457 2462 2467 2472 2484
+12-26 14:58:15.128   482   482 I wificond: 5Ghz non-DFS frequencies:
+12-26 14:58:15.128   482   482 I wificond: 5Ghz DFS frequencies: 5180 5200 5220 5240 5260 5280 5300 5320 5500 5520 5540 5560 5580 5600 5620 5640 5660 5680 5700 5745 5765 5785 5805 5825
+12-26 14:58:15.128   482   482 I wificond: 6Ghz frequencies:
+12-26 14:58:15.128   482   482 I wificond: 60Ghz frequencies:
+12-26 14:58:15.129  1636  2049 W AiAiTextClassifier: Model sync failed.
+12-26 14:58:15.129  1636  2049 W AiAiTextClassifier: kit: Request of 1 packs for webref-2-en-us-manifest failed
+12-26 14:58:15.129  1636  2049 W AiAiTextClassifier: 	at cjq.call(PG:126)
+12-26 14:58:15.129  1636  2049 W AiAiTextClassifier: 	at oeh.a(Unknown Source:2)
+12-26 14:58:15.129  1636  2049 W AiAiTextClassifier: 	at ofj.run(PG:3)
+12-26 14:58:15.129  1636  2049 W AiAiTextClassifier: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 14:58:15.129  1636  2049 W AiAiTextClassifier: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 14:58:15.129  1636  2049 W AiAiTextClassifier: 	at java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:307)
+12-26 14:58:15.129  1636  2049 W AiAiTextClassifier: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 14:58:15.129  1636  2049 W AiAiTextClassifier: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+--
+12-26 14:58:20.411  2668  2668 I flutter : GevurahAudio: loop music failed: TimeoutException after 0:00:10.000000: Future not completed
+12-26 14:58:20.425   524   524 D CompatibilityChangeReporter: Compat change id reported: 175319604; UID 1000; state: ENABLED
+12-26 14:58:20.425   524   524 D CompatibilityChangeReporter: Compat change id reported: 195579280; UID 1000; state: ENABLED
+12-26 14:58:20.426   524   524 D CompatibilityChangeReporter: Compat change id reported: 175319604; UID 10168; state: ENABLED
+12-26 14:58:20.426   524   524 D CompatibilityChangeReporter: Compat change id reported: 195579280; UID 10168; state: ENABLED
+12-26 14:58:20.436  1106  1106 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=320.0, y[0]=182.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=85424, downTime=85424, deviceId=-1, source=0x1002, displayId=0, eventId=-68216941 }
+12-26 14:58:20.538  1474  1489 W SQLiteLog: (28) double-quoted string literal: "1798124300538"
+12-26 14:58:20.538  1474  1489 W SQLiteLog: (28) double-quoted string literal: "1"
+12-26 14:58:20.549  1636  1846 I SP.AiAi : Successfully got manifest for kg_collections_table-manifest: manifests:kg_collections_table-21051103
+12-26 14:58:20.571   524   524 D CompatibilityChangeReporter: Compat change id reported: 175319604; UID 10127; state: ENABLED
+12-26 14:58:20.603  2811  3033 I SP      : Sync for en-us succeeded in 10144 ms: {added: [en-us-x-multi-r53], metadata: false
+12-26 14:58:20.611  1636  3596 I AiAiTextClassifier: [ResourceDownloaderImpl]: downloadResource(): Successfully loaded embedded superpacks manifest for 'kg_collections_table' (download version 21051103), starting to download superpack.
+12-26 14:58:20.844   524   535 I system_server: Background young concurrent copying GC freed 746978(24MB) AllocSpace objects, 53(1584KB) LOS objects, 39% free, 30MB/51MB, paused 13.216ms,66us total 2.886s
+12-26 14:58:20.869  1474  1474 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.people.contactssync.service.START pkg=com.google.android.gms }
+12-26 14:58:20.887   524  1136 W system_server: Long monitor contention with owner binder:524_1 (539) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1195) waiters=0 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 336ms
+12-26 14:58:20.895   524   524 D CompatibilityChangeReporter: Compat change id reported: 195579280; UID 10127; state: ENABLED
+12-26 14:58:20.895   524   524 W Looper  : Slow dispatch took 469ms main h=com.android.server.notification.NotificationManagerService$WorkerHandler c=com.android.server.notification.NotificationManagerService$NotificationListeners$$ExternalSyntheticLambda5@ed96880 m=0
+12-26 14:58:20.895   524   524 D CompatibilityChangeReporter: Compat change id reported: 175319604; UID 10169; state: ENABLED
+12-26 14:58:20.895   524   524 D CompatibilityChangeReporter: Compat change id reported: 195579280; UID 10169; state: ENABLED
+12-26 14:58:20.898   524   524 W Looper  : Drained
+12-26 14:58:20.921   524  1777 I SoundTriggerMiddlewareLogging: LIST_MODULE [client= "com.google.android.googlequicksearchbox"] () -> [ {Id: 0, Implementor: android, Version: 1} ]
+12-26 14:58:20.931  3517  3517 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10098; state: ENABLED
+12-26 14:58:20.950   850   924 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-26 14:58:20.952  2668  2668 I Choreographer: Skipped 504 frames!  The application may be doing too much work on its main thread.
+12-26 14:58:20.956  1106  1106 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=320.0, y[0]=182.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=85424, downTime=85424, deviceId=-1, source=0x1002, displayId=0, eventId=-460334954 }
+12-26 14:58:20.980  2811  3033 I SP      : GC for 'en-us' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-26 14:58:20.992  2811  2983 I VoiceDataDownloader: Superpack download completed.
+12-26 14:58:20.993  2811  2977 I VoiceDataManager: fetchBundledVoice en-us success path: /data/user_de/0/com.google.android.tts/files/superpacks/en-us/en-us-x-multi-r53
+12-26 14:58:20.996  2811  2977 I GoogleTTSServiceImpl: TTS dispatch: en-us-x-iog-lstm-embedded
+12-26 14:58:20.998  2811  2977 I PipelineReaderImpl: Initializing en-us-x-iog-lstm-embedded from disk
+12-26 14:58:21.012  1576  1718 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=47f80daf-301e-4721-ab03-0a21c3c73394, tags={ com.google.apps.tiktok.contrib.work.TikTokListenableWorker, TikTokWorker#com.google.android.apps.wellbeing.winddown.impl.WindDownBedtimeSynchronizerWorker } ]
+--
+12-26 14:58:39.674  2668  2668 I flutter : GevurahAudio: could not load assets/audio/hit2.wav: TimeoutException after 0:00:10.000000: Future not completed
+12-26 14:58:39.684  2668  2668 I flutter : GevurahAudio: could not load assets/audio/hit3.wav: TimeoutException after 0:00:10.000000: Future not completed
+12-26 14:58:39.684  2668  2668 I flutter : GevurahAudio: could not load assets/audio/punch.wav: TimeoutException after 0:00:10.000000: Future not completed
+12-26 14:58:39.685  2668  2668 I flutter : GevurahAudio: could not load assets/audio/hit_taken.wav: TimeoutException after 0:00:10.000000: Future not completed
+12-26 14:58:39.686  4115  4115 V GraphicsEnvironment: Currently set values for:
+12-26 14:58:39.686  4115  4115 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-26 14:58:39.686  4115  4115 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-26 14:58:39.689  4115  4115 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.configupdater: false
+12-26 14:58:39.689  4115  4115 V GraphicsEnvironment: com.google.android.configupdater is not listed in per-application setting
+12-26 14:58:39.689  4115  4115 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-26 14:58:39.702  2668  2974 I OpenGLRenderer: Davey! duration=27115ms; Flags=0, FrameTimelineVsyncId=4062, IntendedVsync=77574289871, Vsync=85974289535, InputEventId=-68216941, HandleInputStart=86000089660, AnimationStart=86000090464, PerformTraversalsStart=86103621726, DrawStart=104675790618, FrameDeadline=77590956537, FrameInterval=85975051513, FrameStartTime=16666666, SyncQueued=104676098402, SyncStart=104676576962, IssueDrawCommandsStart=104676933690, SwapBuffers=104683806304, FrameCompleted=104690392012, DequeueBufferDuration=504533, QueueBufferDuration=1439525, GpuCompleted=104689804521, SwapBuffersCompleted=104690392012, DisplayPresentTime=452980, CommandSubmissionCompleted=104683806304, 
+12-26 14:58:39.715  1474  4107 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+12-26 14:58:39.715  1474  4107 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-26 14:58:39.728   524  1979 I WindowManager: finishDrawing of orientation change: Window{4b716f7 u0 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity} 32601ms
+12-26 14:58:39.728   524   633 I InputDispatcher: 4b716f7 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity (server) spent 18736ms processing MotionEvent(deviceId=-1, eventTime=85424000000, source=TOUCHSCREEN, displayId=0, action=UP, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (138.0, 320.0)]), policyFlags=0x6b000000
+12-26 14:58:39.728   524   633 I InputDispatcher: 4b716f7 com.zdmgold.gevurah/com.zdmgold.gevurah.MainActivity (server) spent 3164ms processing FocusEvent(hasFocus=false)
+12-26 14:58:39.730   850   924 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-26 14:58:39.741   850   924 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-26 14:58:39.779   524  1982 W system_server: Long monitor contention with owner ActivityManager (557) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:551) waiters=0 in int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int) for 145ms
+12-26 14:58:39.791   524  2204 E ActivityManager: Sending non-protected broadcast com.android.settings.battery.action.PERIODIC_JOB_RECHECK from system 1063:com.android.settings/1000 pkg com.android.settings
+12-26 14:58:39.791   524  2204 E ActivityManager: java.lang.Throwable
+12-26 14:58:39.791   524  2204 E ActivityManager: 	at com.android.server.am.ActivityManagerService.checkBroadcastFromSystem(ActivityManagerService.java:14306)
+12-26 14:58:39.791   524  2204 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentLockedTraced(ActivityManagerService.java:15131)
+12-26 14:58:39.791   524  2204 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:14370)
+12-26 14:58:39.791   524  2204 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(ActivityManagerService.java:15336)
+12-26 14:58:39.791   524  2204 E ActivityManager: 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2653)
+12-26 14:58:39.791   524  2204 E ActivityManager: 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+12-26 14:58:39.791   524  2204 E ActivityManager: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-26 14:58:39.791   524  2204 E ActivityManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-26 14:58:39.798   524   545 W Looper  : Slow dispatch took 168ms android.fg h=android.os.Handler c=com.android.server.servicewatcher.ServiceWatcherImpl$$ExternalSyntheticLambda0@7b2ca60 m=0
+12-26 14:58:39.799   524  2204 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10129. pid: 4115
+12-26 14:58:39.801  4115  4115 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10129; state: ENABLED
+12-26 14:58:39.801  4115  4115 D CompatibilityChangeReporter: Compat change id reported: 253665015; UID 10129; state: DISABLED
+12-26 14:58:39.812   524  1781 D CompatibilityChangeReporter: Compat change id reported: 253665015; UID 10129; state: DISABLED
+--
+12-26 14:59:27.716  2668  2668 I flutter : GevurahAudio: could not load assets/audio/ref_knockout.wav: TimeoutException after 0:00:10.000000: Future not completed
+12-26 14:59:27.716   524  1245 W JobScheduler: Job didn't exist in JobStore: 8a99e2f #u0a130/16 com.google.android.dialer/androidx.work.impl.background.systemjob.SystemJobService
+12-26 14:59:27.717   524   621 D ActivityManager: freezing 3656 com.android.traceur
+12-26 14:59:27.718   524   545 W Looper  : Drained
+12-26 14:59:27.719  2668  2668 I flutter : GevurahAudio: could not load assets/audio/music.wav: TimeoutException after 0:00:10.000000: Future not completed
+12-26 14:59:27.719  2668  2668 I flutter : GevurahAudio: could not load assets/audio/ref_fight.wav: TimeoutException after 0:00:10.000000: Future not completed
+12-26 14:59:28.234     0     0 I init    : Untracked pid 4458 exited with status 0
+12-26 14:59:28.235     0     0 I init    : Untracked pid 4458 did not have an associated service entry and will not be reaped
+12-26 14:59:27.728   524  4192 W ProcessCpuTracker: Failed to stat(/proc/4458): android.system.ErrnoException: stat failed: ENOENT (No such file or directory)
+12-26 14:59:28.242     0     0 I init    : Untracked pid 4463 exited with status 0
+12-26 14:59:28.243     0     0 I init    : Untracked pid 4463 did not have an associated service entry and will not be reaped
+12-26 14:59:27.736   524  4192 W ProcessCpuTracker: Skipping unknown process pid 4458
+12-26 14:59:27.739   524  4192 W ProcessCpuTracker: Failed to stat(/proc/4463): android.system.ErrnoException: stat failed: ENOENT (No such file or directory)
+12-26 14:59:27.739   524  4192 W ProcessCpuTracker: Skipping unknown process pid 4463
+12-26 14:59:27.763  2668  2668 V MediaPlayer: resetDrmState:  mDrmInfo=null mDrmProvisioningThread=null mPrepareDrmInProgress=false mActiveDrmScheme=false
+12-26 14:59:27.765  2668  2668 V MediaPlayer: cleanDrmObj: mDrmObj=null mDrmSessionId=null
+12-26 14:59:27.766   850   924 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-26 14:59:27.766   850   925 D EGL_emulation: app_time_stats: avg=19968.74ms min=72.16ms max=39865.33ms count=2

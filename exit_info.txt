@@ -1,0 +1,13 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.zdmgold.gevurah
+    Historical Process Exit for uid=10192
+        ApplicationExitInfo #0:
+          timestamp=2026-12-26 14:59:28.083 pid=2668 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.zdmgold.gevurah reason=12 (DEPENDENCY DIED) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=186MB rss=327MB description=depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj 0) state=empty trace=/data/system/procexitstore/anr_2026-12-26-14-58-26-010.gz
+    Historical Process Exit for uid=99000
+        ApplicationExitInfo #0:
+          timestamp=2026-12-26 14:59:28.387 pid=3156 realUid=99000 packageUid=10192 definingUid=10134 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=1 (EXIT_SELF) subreason=0 (UNKNOWN) status=0
+          importance=100 pss=0.00 rss=0.00 description=null state=empty trace=null

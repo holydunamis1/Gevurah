@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gevurah/core/catalog/struggle_catalog.dart';
+import 'package:gevurah/core/logic/fight_rules.dart';
 import 'package:gevurah/core/input/one_tap_strategy.dart';
 import 'package:gevurah/core/models/fight_config.dart';
 import 'package:gevurah/core/models/struggle_def.dart';
@@ -32,10 +33,13 @@ class _Bot {
 }
 
 class _Result {
-  const _Result({required this.rounds2, required this.won, required this.seconds, required this.rounds, required this.exchanges, required this.resolve, required this.weightLeft, required this.downs});
+  const _Result({required this.race, required this.rounds2, required this.won, required this.seconds, required this.rounds, required this.exchanges, required this.resolve, required this.weightLeft, required this.downs});
 
   /// The Resolve at the end of each round, e.g. '82/61/40'.
   final String rounds2;
+
+  /// 'you-foe' every five seconds of the first round: the score race as it is on screen.
+  final String race;
   final bool won;
   final double seconds;
   final int rounds;
@@ -79,6 +83,8 @@ Future<_Result> _play(StruggleDef s, _Bot bot, {bool boss = false}) async {
   bool seenTell = false;
   int lastRound = 1;
   final List<int> perRound = <int>[];
+  final List<String> raceLog = <String>[];
+  int nextRace = 5000;
   for (int i = 0; i < 600000; i++) {
     clock.now += 8;
     c.tick();
@@ -109,6 +115,11 @@ Future<_Result> _play(StruggleDef s, _Bot bot, {bool boss = false}) async {
       c.blockUp();
       releaseAt = -1;
     }
+    if (clock.now >= nextRace && nextRace <= 45000) {
+      final st = r.app.fight.value!.state;
+      raceLog.add('${FightRules.playerPoints(st.startingWeight, st.weight)}-${FightRules.struggleStrength(st.player)}');
+      nextRace += 5000;
+    }
     final int round = r.app.fight.value!.state.round;
     if (round != lastRound) {
       perRound.add(r.app.fight.value!.state.player.resolve);
@@ -122,6 +133,7 @@ Future<_Result> _play(StruggleDef s, _Bot bot, {bool boss = false}) async {
   perRound.add(v.state.player.resolve);
   final _Result out = _Result(
     rounds2: perRound.join('/'),
+    race: raceLog.join(' '),
     won: v.won,
     seconds: clock.now / 1000,
     rounds: v.state.round,
@@ -149,6 +161,8 @@ void main() {
           cells.add('${b.name}${boss ? "+boss" : ""}=${r.won ? "W" : "L"}${r.seconds.round()}s[${r.rounds2}]d${r.downs}');
         }
       }
+      final _Result first = await _play(s, steady, boss: true);
+      table.writeln('RACE ${s.id} t${s.tier} (you-foe each 5 s, steady+boss): ${first.race}');
       table.writeln('REPORT ${s.id} t${s.tier} ${s.moves.map((m) => '${m.damage}x${m.hits}').join(",")}: ${cells.join("  ")}');
     }
     // ignore: avoid_print
